@@ -182,7 +182,7 @@
                                             </td>
                                             <!-- SỐ ĐO -->
                                             <td style="border: 1px solid #ddd; padding: 8px; vertical-align: top; font-size: 8pt;">
-                                                <span t-esc="line.product_size or ''"></span>
+                                                <div style="line-height: 1.25em; max-height: 6.25em; overflow: hidden;" t-esc="line.product_size or ''"></div>
                                             </td>
                                             <!-- GHI CHÚ -->
                                             <td style="border: 1px solid #ddd; padding: 8px; vertical-align: top; font-size: 8pt;">
@@ -190,7 +190,7 @@
                                             </td>
                                             <!-- MÃ VẢI -->
                                             <td style="border: 1px solid #ddd; padding: 8px; text-align: center; vertical-align: top;">
-                                                <span t-esc="line.default_code or ''"></span>
+                                                <span t-esc="(line.code_fabric.default_code or line.code_fabric.name) if line.code_fabric else ''"></span>
                                             </td>
                                             <!-- MÃ HOA TIẾT -->
                                             <td style="border: 1px solid #ddd; padding: 8px; text-align: center; vertical-align: top;">
@@ -264,9 +264,10 @@
                                         <!-- Total Information -->
                                         <table style="width: 100%; font-size: 9pt; margin-bottom: 10px; border-collapse: collapse;">
                                             <tr>
+                                                <t t-set="product_total" t-value="sum(l.price_unit * l.product_uom_qty for l in doc.order_line if not l.display_type and not l.is_downpayment and l.price_unit &gt; 0)"/>
                                                 <td style="padding: 4px 5px;">Tổng tiền</td>
                                                 <td style="text-align: right; padding: 4px 5px;">
-                                                    <span t-out="doc.amount_total or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}">0</span>
+                                                    <span t-out="product_total" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}">0</span>
                                                 </td>
                                             </tr>
                                             <tr>
