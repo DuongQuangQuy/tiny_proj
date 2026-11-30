@@ -362,3 +362,32 @@ class TestMrpReviewFlow(TransactionCase):
         self._run(cut)
         with self.assertRaisesRegex(UserError, 'already finished'):
             cut._tiny_handover(sew)
+
+    def test_11_pause_review_switches_to_review_after(self):
+        production = self._full_production()
+        cut, sew, paint, finish = (self._wo(production, n) for n in ('Cắt', 'May', 'Vẽ', 'Finishing'))
+        self.assertEqual(sew.review_mode, 'before')
+        self._run(cut)
+        self._run(sew)
+        self.assertRegex(paint._get_flow_block_reason(), 'Work order May has not passed review yet')
+
+        # Tạm dừng lượt Kiểm trước: chuyển sang Kiểm sau, công đoạn sau chạy được
+        review = sew.last_review_id.with_user(self.reviewer)
+        review.action_start_review()
+        review.action_pause_review()
+        self.assertEqual(review.state, 'paused')
+        self.assertEqual(review.mode, 'after')
+        self.assertEqual(sew.review_mode, 'after')
+        self.assertEqual(sew.review_mode_user_id, self.reviewer)
+        self.assertFalse(paint._get_flow_block_reason())
+        self._run(paint)
+        self._pass_last_review(paint)
+        self._run(finish)
+        self._pass_last_review(finish)
+
+        # Kiểm sau vẫn chặn xuất xưởng cho tới khi duyệt xong
+        with self.assertRaisesRegex(UserError, 'unfinished reviews or reworks'):
+            production.button_mark_done()
+        review.action_start_review()
+        review.action_pass()
+        self._mark_done(production)

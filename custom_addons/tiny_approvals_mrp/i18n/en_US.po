@@ -1844,3 +1844,9 @@ msgstr "Sent Handovers"
 #: code:addons/tiny_approvals_mrp/controller/main.py:0
 msgid "Replenishment Approval - %s"
 msgstr "Replenishment Approval - %s"
+
+#. module: tiny_approvals_mrp
+#. odoo-python
+#: code:addons/tiny_approvals_mrp/models/mrp_workorder_review.py:0
+msgid "Review of work order %(wo)s (round %(n)s) was paused by %(user)s: switched to Review After, the next work orders can start."
+msgstr "Review of work order %(wo)s (round %(n)s) was paused by %(user)s: switched to Review After, the next work orders can start."

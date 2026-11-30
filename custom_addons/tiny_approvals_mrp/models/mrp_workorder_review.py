@@ -105,7 +105,28 @@ class MrpWorkorderReview(models.Model):
                 raise UserError(_('Only requests under review can be paused.'))
         self._tiny_close_session()
         self.write({'state': 'paused'})
+        self._tiny_switch_to_review_after()
         return True
+
+    def _tiny_switch_to_review_after(self):
+        """Tạm dừng lượt Kiểm trước thì chuyển sang Kiểm sau: công đoạn sau được chạy tiếp,
+        lệnh sản xuất vẫn phải duyệt xong mới xuất xưởng."""
+        to_switch = self.filtered(lambda r: r.mode == 'before')
+        if not to_switch:
+            return
+        now = fields.Datetime.now()
+        to_switch.write({'mode': 'after'})
+        for review in to_switch:
+            # Công đoạn đã hoàn thành nên bỏ qua kiểm tra khi đổi chế độ kiểm
+            review.workorder_id.sudo().with_context(tiny_skip_review_mode_check=True).write({
+                'review_mode': 'after',
+                'review_mode_user_id': self.env.user.id,
+                'review_mode_date': now,
+            })
+            review.production_id.message_post(body=_(
+                'Review of work order %(wo)s (round %(n)s) was paused by %(user)s: switched to Review After, '
+                'the next work orders can start.',
+                wo=review.workorder_id.name, n=review.round_no, user=self.env.user.name))
 
     def action_pass(self):
         self._tiny_check_reviewer()

@@ -164,6 +164,14 @@
                                     <t t-esc="workorder.workcenter_id.name or '—'"/>
                                 </dd>
 
+                                <!-- Định mức = thời lượng dự kiến (phút) quy đổi sang giờ, vd 300 phút -> 5 giờ -->
+                                <dt class="col-sm-5 text-muted">Định mức Sản xuất</dt>
+                                <dd class="col-sm-7">
+                                    <t t-set="standard_hours" t-value="round((workorder.duration_expected or 0.0) / 60.0, 2)"/>
+                                    <t t-esc="('%g' % standard_hours).replace('.', ',')"/>
+                                    <span class="text-muted ms-1">giờ</span>
+                                </dd>
+
                                 <dt class="col-sm-5 text-muted">Số lượng SX</dt>
                                 <dd class="col-sm-7">
                                     <t t-esc="workorder.qty_production"/>

@@ -1034,3 +1034,13 @@ msgstr "Unit"
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__full_name
 msgid "Full Name"
 msgstr "Full Name"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Định mức Sản xuất"
+msgstr "Production Standard"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "giờ"
+msgstr "hours"

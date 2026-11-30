@@ -1029,3 +1029,13 @@ msgstr "Đơn vị"
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__full_name
 msgid "Full Name"
 msgstr "Tên lệnh đầy đủ"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Định mức Sản xuất"
+msgstr "Định mức Sản xuất"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "giờ"
+msgstr "giờ"

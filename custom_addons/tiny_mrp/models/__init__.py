@@ -7,3 +7,4 @@ from . import mrp_workcenter_productivity
 from . import mrp_pause_reason
 from . import mrp_reason
 from . import stock_move
+from . import mrp_bom

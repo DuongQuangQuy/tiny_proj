@@ -1855,3 +1855,9 @@ msgstr "Lệnh sản xuất: %s"
 #: code:addons/tiny_approvals_mrp/models/approval_request.py:0
 msgid "Products:"
 msgstr "Sản phẩm:"
+
+#. module: tiny_approvals_mrp
+#. odoo-python
+#: code:addons/tiny_approvals_mrp/models/mrp_workorder_review.py:0
+msgid "Review of work order %(wo)s (round %(n)s) was paused by %(user)s: switched to Review After, the next work orders can start."
+msgstr "Lượt duyệt công đoạn %(wo)s (lượt %(n)s) được %(user)s tạm dừng: đã chuyển sang Kiểm sau, các công đoạn sau được bắt đầu."
