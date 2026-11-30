@@ -119,8 +119,10 @@ class TestSaleEstimate(TransactionCase):
         self.assertEqual(bom.operation_ids.workcenter_id, self.workcenter)
         self.assertEqual(bom.operation_ids.time_cycle_manual, 30)
         self.assertEqual(line.product_id.code_fabric, self.fabric)
+        self.assertEqual(line.product_id.product_tmpl_id.code_fabric, self.fabric)
         self.assertEqual(line.product_id.seller_ids.partner_id, self.mrp_company.partner_id)
-        self.assertEqual(line.product_id.seller_ids.price, 380000)
+        self.assertEqual(line.purchase_price, 418000)  # giá vốn + 10%
+        self.assertEqual(line.product_id.seller_ids.price, 418000)
         self.assertEqual(line.product_id.with_company(self.mrp_company).standard_price, 380000)
         order_line = estimate.sale_order_id.sudo().order_line
         self.assertEqual(order_line.price_unit, 1800000)
@@ -137,7 +139,7 @@ class TestSaleEstimate(TransactionCase):
         purchase = order._get_purchase_orders()
         self.assertEqual(purchase.partner_id, self.mrp_company.partner_id)
         self.assertEqual(purchase.state, 'purchase')
-        self.assertEqual(purchase.order_line.price_unit, 380000)
+        self.assertEqual(purchase.order_line.price_unit, 418000)
         mrp_order = self.env['sale.order'].sudo().search([('origin', '=', purchase.name)])
         self.assertEqual(mrp_order.company_id, self.mrp_company)
         self.assertEqual(mrp_order.order_line.product_size, '2m x 1m')
@@ -168,7 +170,7 @@ class TestSaleEstimate(TransactionCase):
         self.assertFalse(old_bom.active)
         self.assertEqual(line.sudo().bom_id.bom_line_ids.product_qty, 5)
         self.assertEqual(len(product.sudo().seller_ids), 1)
-        self.assertEqual(product.sudo().seller_ids.price, 580000)
+        self.assertEqual(product.sudo().seller_ids.price, 638000)  # 580000 + 10%
 
     def test_05_copy_keeps_bom_lines_but_not_created_records(self):
         estimate = self._create_estimate()

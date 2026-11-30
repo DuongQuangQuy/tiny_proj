@@ -16,6 +16,7 @@
                     </div>
                     <group>
                         <group string="Giá thành">
+                            <field name="estimate_purchase_markup_rate" widget="percentage"/>
                             <field name="estimate_studio_rate" widget="percentage"/>
                             <field name="estimate_profit_rate_lv1" widget="percentage"/>
                             <field name="estimate_profit_rate_lv2" widget="percentage"/>

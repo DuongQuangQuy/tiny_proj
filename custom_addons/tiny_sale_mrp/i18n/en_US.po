@@ -1895,3 +1895,29 @@ msgstr "Production Order (A5)"
 #: model:ir.actions.report,print_report_name:tiny_sale_mrp.action_report_production_order_a5
 msgid "'Phieu SX - %s' % (object.name or '').replace('/', '_')"
 msgstr "'Production Order - %s' % (object.name or '').replace('/', '_')"
+
+#. module: tiny_sale_mrp
+#: model:ir.model.fields,field_description:tiny_sale_mrp.field_res_company__estimate_purchase_markup_rate
+#: model:ir.model.fields,field_description:tiny_sale_mrp.field_sale_estimate_line__purchase_markup_rate
+msgid "Purchase Price Markup"
+msgstr "Purchase Price Markup"
+
+#. module: tiny_sale_mrp
+#: model:ir.model.fields,help:tiny_sale_mrp.field_res_company__estimate_purchase_markup_rate
+msgid "Purchase price from the manufacturing company = Unit cost x (1 + this rate)."
+msgstr "Purchase price from the manufacturing company = Unit cost x (1 + this rate)."
+
+#. module: tiny_sale_mrp
+#: model:ir.model.fields,field_description:tiny_sale_mrp.field_sale_estimate_line__purchase_price
+msgid "Purchase Price"
+msgstr "Purchase Price"
+
+#. module: tiny_sale_mrp
+#: model:ir.model.fields,help:tiny_sale_mrp.field_sale_estimate_line__purchase_price
+msgid "Vendor price of the manufacturing company = Unit cost x (1 + markup), can be edited manually."
+msgstr "Vendor price of the manufacturing company = Unit cost x (1 + markup), can be edited manually."
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid "Giá mua (công ty sản xuất)"
+msgstr "Purchase price (manufacturing company)"

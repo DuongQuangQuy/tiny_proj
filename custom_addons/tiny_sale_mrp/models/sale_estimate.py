@@ -241,6 +241,12 @@ class SaleEstimateLine(models.Model):
     extra_cost = fields.Monetary(string='Other Costs', help='Per unit of product.')
     cost_unit = fields.Monetary(
         string='Unit Cost', compute='_compute_cost', store=True, help='Cost of goods = materials + operations + other costs.')
+    # Giá mua từ công ty sản xuất (lên tab Mua hàng của sản phẩm): giá vốn cộng thêm tỷ lệ, sửa tay được
+    purchase_markup_rate = fields.Float(
+        string='Purchase Price Markup', default=lambda self: self.env.company.estimate_purchase_markup_rate)
+    purchase_price = fields.Monetary(
+        string='Purchase Price', compute='_compute_purchase_price', store=True, readonly=False, copy=True,
+        help='Vendor price of the manufacturing company = Unit cost x (1 + markup), can be edited manually.')
 
     # ---- Tham số tính giá: mặc định theo công ty, sửa được trên từng dòng ----
     studio_rate = fields.Float(string='Studio Rate', default=lambda self: self.env.company.estimate_studio_rate)
@@ -373,6 +379,12 @@ class SaleEstimateLine(models.Model):
             line.material_cost = sum(line.bom_line_ids.mapped('subtotal'))
             line.operation_cost = sum(line.operation_ids.mapped('subtotal'))
             line.cost_unit = line.material_cost + line.operation_cost + line.extra_cost
+
+    @api.depends('cost_unit', 'purchase_markup_rate')
+    def _compute_purchase_price(self):
+        for line in self:
+            price = line.cost_unit * (1 + line.purchase_markup_rate)
+            line.purchase_price = line.currency_id.round(price) if line.currency_id else price
 
     @api.depends('cost_unit', 'studio_rate', 'profit_rate_lv1', 'profit_rate_lv2',
                  'markup_lv1_1', 'markup_lv1_2', 'markup_lv1_3', 'markup_lv2_1', 'markup_lv2_2', 'markup_lv2_3')
@@ -507,6 +519,9 @@ class SaleEstimateLine(models.Model):
                 'purchase_ok': True,
                 'company_id': False,
             })
+            # code_fabric/note khai báo riêng trên product.product: tạo bằng product.product thì
+            # giá trị chỉ vào biến thể, phải ghi thêm lên template
+            product.product_tmpl_id.write({'code_fabric': self.code_fabric.id, 'note': self.note})
             self.product_id = product
         # code_fabric/note khai báo riêng trên product.product nên phải ghi cả ở biến thể
         product.write({
@@ -516,7 +531,7 @@ class SaleEstimateLine(models.Model):
                 'partner_id': mrp_company.partner_id.id,
                 'company_id': estimate.company_id.id,
                 'currency_id': self.currency_id.id,
-                'price': self.cost_unit,
+                'price': self.purchase_price,
                 'min_qty': 0,
             })],
         })

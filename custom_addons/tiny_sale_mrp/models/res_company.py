@@ -15,6 +15,9 @@ class ResCompany(models.Model):
     # Tham số tính giá (theo sheet bespoke của file báo giá), mặc định cho dòng dự toán mới
     estimate_studio_rate = fields.Float(
         string='Studio Rate', default=1.0, help='Studio cost = Cost x this rate.')
+    estimate_purchase_markup_rate = fields.Float(
+        string='Purchase Price Markup', default=0.10,
+        help='Purchase price from the manufacturing company = Unit cost x (1 + this rate).')
     estimate_profit_rate_lv1 = fields.Float(string='Profit LV1', default=0.20)
     estimate_profit_rate_lv2 = fields.Float(string='Profit LV2', default=0.25)
     estimate_markup_lv1_1 = fields.Float(string='LV1 Factor (1)', default=1.8)

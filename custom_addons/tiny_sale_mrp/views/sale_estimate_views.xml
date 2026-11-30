@@ -167,6 +167,12 @@
                                                         <field name="extra_cost" readonly="state != 'draft'"/>
                                                         <field name="cost_unit" string="GIÁ VỐN" class="fw-bold"/>
                                                     </group>
+                                                    <group>
+                                                        <field name="purchase_markup_rate" widget="percentage" readonly="state != 'draft'"/>
+                                                    </group>
+                                                    <group>
+                                                        <field name="purchase_price" string="Giá mua (công ty sản xuất)" readonly="state != 'draft'"/>
+                                                    </group>
                                                 </group>
                                                 <group string="2. Giá thành" name="pricing_total_cost">
                                                     <group>
