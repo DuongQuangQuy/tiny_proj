@@ -140,6 +140,53 @@
                             </span>
                         </div>
                         <div class="card-body">
+                            <!-- Ảnh sản phẩm giống trang lệnh công việc: tính ngay trong template
+                                 vì trang này được render từ nhiều controller (tiny_approvals_mrp...) -->
+                            <t t-set="production_product" t-value="production.sudo().product_id"/>
+                            <t t-set="production_image_src"
+                               t-value="image_data_uri(production_product.image_1920) if production_product.image_1920 else ''"/>
+                            <div class="d-flex align-items-center gap-3 mb-3 o_production_product_head">
+                                <t t-if="production_image_src">
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#productionProductImageModal"
+                                       style="flex-shrink:0;" title="Nhấn để xem ảnh lớn">
+                                        <img t-att-src="production_image_src"
+                                             class="rounded border"
+                                             style="width:130px;height:130px;object-fit:contain;"
+                                             t-att-alt="production_product.display_name"/>
+                                    </a>
+                                </t>
+                                <div>
+                                    <div class="fw-semibold fs-5">
+                                        <t t-esc="production_product.display_name or '—'"/>
+                                    </div>
+                                    <div class="text-muted small">
+                                        <t t-esc="production.full_name or production.name or ''"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal xem ảnh lớn -->
+                            <t t-if="production_image_src">
+                                <div class="modal fade" id="productionProductImageModal" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-sm-down">
+                                        <div class="modal-content">
+                                            <div class="modal-header py-2">
+                                                <h6 class="modal-title">
+                                                    <t t-esc="production_product.display_name or ''"/>
+                                                </h6>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"/>
+                                            </div>
+                                            <div class="modal-body d-flex align-items-center justify-content-center p-2">
+                                                <img t-att-src="production_image_src"
+                                                     class="img-fluid rounded"
+                                                     style="max-height:85vh;width:100%;object-fit:contain;"
+                                                     t-att-alt="production_product.display_name"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+
                             <dl class="row mb-0">
                                 <dt class="col-sm-5 text-muted">Sản phẩm</dt>
                                 <dd class="col-sm-7">

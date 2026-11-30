@@ -239,6 +239,23 @@
         .col-lg-4 { order: 1; }
     }
 
+    /* Ảnh sản phẩm: full-width dưới 480px (giống trang lệnh công việc) */
+    @media (max-width: 479.98px) {
+        .o_production_product_head {
+            flex-direction: column;
+            align-items: flex-start !important;
+
+            a[data-bs-target="#productionProductImageModal"] {
+                width: 100%;
+            }
+
+            img.rounded.border {
+                width: 100% !important;
+                height: 200px !important;
+            }
+        }
+    }
+
     @media (max-width: 575.98px) {
         .card-header {
             padding: 0.65rem 0.9rem;
