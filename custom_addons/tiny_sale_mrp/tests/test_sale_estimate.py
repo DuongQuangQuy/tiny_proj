@@ -505,3 +505,39 @@ class TestSaleEstimate(TransactionCase):
             # Người dùng cùng công ty vẫn đọc được
             sales_env = self.env(user=self.salesman, context={'allowed_company_ids': self.service_company.ids})
             self.assertEqual(sales_env[model].search([('id', 'in', record.ids)]), record.with_env(sales_env), model)
+
+    def test_30_confirm_price_pushes_to_pricelists(self):
+        Pricelist = self.env['product.pricelist']
+        local = Pricelist.create({'name': 'Local', 'currency_id': self.vnd.id,
+                                  'company_id': self.service_company.id, 'pricelist_type': 'local'})
+        global_pl = Pricelist.create({'name': 'Global', 'currency_id': self.usd.id,
+                                      'company_id': self.service_company.id, 'pricelist_type': 'global'})
+        estimate = self._create_price_estimate()
+        self.usd.sudo().rate_ids.unlink()
+        self.env['res.currency.rate'].create({
+            'currency_id': self.usd.id,
+            'company_id': self.service_company.id,
+            'name': estimate.date_estimate,
+            'rate': 1 / 24000,
+        })
+        line = estimate.line_ids
+        line.write({'price_unit': 12345678, 'rrp_intl': 12500000})
+        estimate.action_done()
+        product = line.product_id
+        self.assertTrue(product)
+        self.assertEqual(local.item_ids.product_tmpl_id, product.product_tmpl_id)
+        self.assertEqual(local.item_ids.fixed_price, 12346000)  # VND làm tròn hàng nghìn
+        self.assertEqual(global_pl.item_ids.fixed_price, 521)  # 12.500.000 / 24.000 = 520,83 -> 521
+
+        # Chốt lại giá: cập nhật dòng cũ, không tạo thêm
+        estimate.action_reset_draft()
+        line.price_unit = 13000000
+        estimate.action_done()
+        self.assertEqual(len(local.item_ids), 1)
+        self.assertEqual(local.item_ids.fixed_price, 13000000)
+        self.assertEqual(line.product_id, product)
+
+        # Chuyển sang dự toán đơn hàng dùng lại sản phẩm đã tạo
+        estimate.partner_id = self.customer
+        order_estimate = estimate.browse(estimate.action_convert_to_order()['res_id'])
+        self.assertEqual(order_estimate.line_ids.product_id, product)

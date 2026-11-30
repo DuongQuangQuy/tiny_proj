@@ -57,6 +57,10 @@ Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo 
   BOM của công ty sản xuất và SO nháp. Sau đó luồng liên công ty giữ nguyên: MO tự tìm thấy BOM vì sản phẩm chỉ có một BOM.
 - Đưa phiếu về nháp rồi tạo đơn lại sẽ dùng lại sản phẩm, lưu trữ BOM cũ và tạo BOM mới.
 - Cấu hình bắt buộc trên công ty thương mại: `estimate_route_ids`.
+- `product.pricelist.pricelist_type` (wholesale/global/local). `action_done` (Chốt giá phiếu tính giá) tạo/cập nhật sản phẩm
+  (`_create_or_update_product`, chưa có BOM) rồi `_push_pricelist_price` ghi giá cố định (`applied_on='1_product'`):
+  `price_unit` -> bảng giá Local, `rrp_intl` -> Global. Quy đổi sang tiền tệ bảng giá; USD làm tròn đơn vị, VND làm tròn nghìn.
+  Thiếu bảng giá/tỷ giá thì bỏ qua và ghi chatter. `action_convert_to_order` chép `product_id` sang phiếu mới.
 
 ## Lưu ý khi sửa code
 

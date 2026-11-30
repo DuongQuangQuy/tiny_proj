@@ -26,6 +26,7 @@ sản phẩm mới, BOM ở công ty sản xuất và đơn bán hàng. Luồng 
         'views/sale_estimate_line_views.xml',
         'views/sale_order_views.xml',
         'views/res_company_views.xml',
+        'views/product_pricelist_views.xml',
         'views/menus.xml',
         'report/mrp_production_report.xml',
     ],

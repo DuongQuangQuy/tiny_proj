@@ -179,6 +179,18 @@ class SaleEstimate(models.Model):
             if not estimate.line_ids:
                 raise UserError(_('The pricing sheet has no products.'))
         self.write({'state': 'done'})
+        for estimate in self:
+            estimate._push_prices_to_pricelists()
+
+    def _push_prices_to_pricelists(self):
+        """Chốt giá: tạo/cập nhật sản phẩm rồi đẩy giá chốt vào bảng giá Local, RRP quốc tế vào Global."""
+        self.ensure_one()
+        mrp_company = self._get_mrp_company()
+        estimate = self.with_company(self.company_id)
+        for line in estimate.line_ids:
+            line._create_or_update_product(mrp_company)
+            line._push_pricelist_price('local', line.price_unit)
+            line._push_pricelist_price('global', line.rrp_intl)
 
     def action_convert_to_order(self):
         """Chép phiếu tính giá sang phiếu dự toán đơn hàng mới, phiếu gốc giữ nguyên để tra cứu."""
@@ -191,6 +203,10 @@ class SaleEstimate(models.Model):
             'estimate_type': 'order',
             'note': self.note,
         })
+        # Dùng lại sản phẩm đã tạo khi chốt giá, tránh tạo trùng sản phẩm lúc tạo đơn bán
+        for line, new_line in zip(self.line_ids, new_estimate.line_ids):
+            if line.product_id:
+                new_line.product_id = line.product_id
         self.message_post(body=_('Converted to order estimate %s.', new_estimate._get_html_link()))
         new_estimate.message_post(body=_('Created from pricing sheet %s.', self._get_html_link()))
         return {
@@ -524,20 +540,69 @@ class SaleEstimateLine(models.Model):
             product.product_tmpl_id.write({'code_fabric': self.code_fabric.id, 'note': self.note})
             self.product_id = product
         # code_fabric/note khai báo riêng trên product.product nên phải ghi cả ở biến thể
-        product.write({
-            'code_fabric': self.code_fabric.id,
-            'note': self.note,
-            'seller_ids': [fields.Command.create({
+        variant_vals = {'code_fabric': self.code_fabric.id, 'note': self.note}
+        if mrp_company:
+            variant_vals['seller_ids'] = [fields.Command.create({
                 'partner_id': mrp_company.partner_id.id,
                 'company_id': estimate.company_id.id,
                 'currency_id': self.currency_id.id,
                 'price': self.purchase_price,
                 'min_qty': 0,
-            })],
-        })
+            })]
+        product.write(variant_vals)
         for company in estimate.company_id | mrp_company:
             product.with_company(company).standard_price = self.currency_id._convert(
                 self.cost_unit, company.currency_id, company, estimate.date_estimate)
+
+    @api.model
+    def _round_pricelist_price(self, amount, currency):
+        """USD làm tròn đến hàng đơn vị, VND làm tròn đến hàng nghìn."""
+        rounding = {'USD': 1.0, 'VND': 1000.0}.get(currency.name)
+        if rounding:
+            return float_round(amount, precision_rounding=rounding)
+        return currency.round(amount)
+
+    def _push_pricelist_price(self, pricelist_type, amount):
+        """Ghi giá cố định của sản phẩm vào bảng giá theo loại. Thiếu bảng giá/tỷ giá thì bỏ qua và ghi chú lên phiếu."""
+        self.ensure_one()
+        estimate = self.estimate_id
+        company = estimate.company_id
+        if not amount or not self.product_id:
+            return
+        Pricelist = self.env['product.pricelist'].sudo()
+        pricelist = Pricelist.search([
+            ('pricelist_type', '=', pricelist_type),
+            ('company_id', '=', company.id),
+        ], limit=1) or Pricelist.search([
+            ('pricelist_type', '=', pricelist_type),
+            ('company_id', '=', False),
+        ], limit=1)
+        if not pricelist:
+            estimate.message_post(body=_('No %(type)s pricelist found, price of %(product)s was not pushed.',
+                                         type=pricelist_type.capitalize(), product=self.name))
+            return
+        price = self.env['sale.estimate']._convert_to_usd(
+            amount, company, pricelist.currency_id, estimate.date_estimate)
+        if not price:
+            estimate.message_post(body=_('Currency %(currency)s has no exchange rate, price of %(product)s was not pushed to pricelist %(pricelist)s.',
+                                         currency=pricelist.currency_id.name, product=self.name, pricelist=pricelist.name))
+            return
+        price = self._round_pricelist_price(price, pricelist.currency_id)
+        template = self.product_id.product_tmpl_id
+        item = pricelist.item_ids.filtered(
+            lambda item: item.applied_on == '1_product' and item.product_tmpl_id == template
+            and item.min_quantity <= 1 and not item.date_start and not item.date_end)[:1]
+        if item:
+            item.write({'compute_price': 'fixed', 'fixed_price': price})
+        else:
+            self.env['product.pricelist.item'].sudo().create({
+                'pricelist_id': pricelist.id,
+                'applied_on': '1_product',
+                'product_tmpl_id': template.id,
+                'compute_price': 'fixed',
+                'fixed_price': price,
+                'min_quantity': 1,
+            })
 
     def _create_bom(self, mrp_company):
         self.ensure_one()

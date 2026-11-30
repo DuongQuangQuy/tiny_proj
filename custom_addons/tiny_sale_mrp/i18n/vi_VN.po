@@ -1911,3 +1911,20 @@ msgstr "Giá nhà cung cấp (công ty sản xuất) = Giá vốn x (1 + tỷ l�
 #: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
 msgid "Giá mua (công ty sản xuất)"
 msgstr "Giá mua (công ty sản xuất)"
+
+#. module: tiny_sale_mrp
+#: model:ir.model.fields,field_description:tiny_sale_mrp.field_product_pricelist__pricelist_type
+msgid "Pricelist Type"
+msgstr "Loại bảng giá"
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "No %(type)s pricelist found, price of %(product)s was not pushed."
+msgstr "Không tìm thấy bảng giá %(type)s, chưa đẩy giá của %(product)s."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Currency %(currency)s has no exchange rate, price of %(product)s was not pushed to pricelist %(pricelist)s."
+msgstr "Tiền tệ %(currency)s chưa có tỷ giá, chưa đẩy giá của %(product)s vào bảng giá %(pricelist)s."
