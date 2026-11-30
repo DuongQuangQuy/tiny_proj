@@ -128,8 +128,8 @@ class SaleEstimate(models.Model):
         mrp_company = self._get_mrp_company()
         self._check_can_create_order(mrp_company)
         estimate = self.with_company(self.company_id)
-        for index, line in enumerate(estimate.line_ids, start=1):
-            line._create_or_update_product(index, mrp_company)
+        for line in estimate.line_ids:
+            line._create_or_update_product(mrp_company)
             line._create_bom(mrp_company)
         sale_order = self.env['sale.order'].with_company(self.company_id).create(estimate._prepare_sale_order_vals())
         self.write({'sale_order_id': sale_order.id, 'state': 'ordered'})
@@ -480,7 +480,7 @@ class SaleEstimateLine(models.Model):
             'context': {'default_estimate_type': self.estimate_type},
         }
 
-    def _create_or_update_product(self, index, mrp_company):
+    def _create_or_update_product(self, mrp_company):
         """Tạo sản phẩm dùng chung 2 công ty. Sudo vì nhân viên bán hàng không có quyền tạo sản phẩm."""
         self.ensure_one()
         estimate = self.estimate_id
@@ -506,7 +506,6 @@ class SaleEstimateLine(models.Model):
                 'sale_ok': True,
                 'purchase_ok': True,
                 'company_id': False,
-                'default_code': '%s-%02d' % (estimate.name, index),
             })
             self.product_id = product
         # code_fabric/note khai báo riêng trên product.product nên phải ghi cả ở biến thể
