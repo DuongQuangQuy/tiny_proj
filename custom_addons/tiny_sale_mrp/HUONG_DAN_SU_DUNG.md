@@ -210,7 +210,7 @@ Trang **Kênh khác** (khối 5):
 Mark up 1        = Giá chốt × 0,7
 Mark up 2        = Mark up 1 × 2,5
 Mark up 2 (LV2)  = Total cost LV2 × 2,8
-RRP showroom     = Mark up 2 làm tròn (sửa tay được)
+RRP showroom     = Mark up 2 (LV2) làm tròn (sửa tay được)
 Giá sỉ / Ecom / Giá sỉ 2 = RRP showroom × 40% / 50% / 42%
 LN ecom   = (Giá ecom - Total cost LV1) / Total cost LV1
 LN sỉ     = (Giá sỉ - Total cost LV1) / Total cost LV1

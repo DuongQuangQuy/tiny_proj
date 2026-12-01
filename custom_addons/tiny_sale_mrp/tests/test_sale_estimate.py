@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
@@ -152,6 +152,12 @@ class TestSaleEstimate(TransactionCase):
         self.assertEqual(production.move_raw_ids.product_uom_qty, 6)
         self.assertEqual(production.workorder_ids.workcenter_id, self.workcenter)
         self.assertEqual(production.workorder_ids.name, 'May TM')
+
+        # Hạn chót lệnh theo ngày giao của SO công ty sản xuất
+        mrp_order.commitment_date = '2027-01-15 10:00:00'
+        self.assertEqual(production.date_deadline, fields.Datetime.to_datetime('2027-01-15 10:00:00'))
+        mrp_order.commitment_date = '2027-02-01 10:00:00'
+        self.assertEqual(production.date_deadline, fields.Datetime.to_datetime('2027-02-01 10:00:00'))
 
     def test_04_reopen_replaces_bom_and_reuses_product(self):
         estimate = self._create_estimate()
@@ -340,13 +346,13 @@ class TestSaleEstimate(TransactionCase):
         self.assertAlmostEqual(line.showroom_markup_1, 8120000)
         self.assertAlmostEqual(line.showroom_markup_2, 20300000)
         self.assertAlmostEqual(line.showroom_markup_3, 17024000)
-        self.assertEqual(line.rrp_showroom, 20300000)
-        self.assertAlmostEqual(line.wsp_price, 8120000)
-        self.assertAlmostEqual(line.ecom_price, 10150000)
-        self.assertAlmostEqual(line.wsp2_price, 8526000)
-        self.assertAlmostEqual(line.profit_ecom_pct, (10150000 - 5836800) / 5836800, places=6)
-        self.assertAlmostEqual(line.profit_wsp_pct, (8120000 - 5836800) / 5836800, places=6)
-        self.assertAlmostEqual(line.compare_vn_pct, 0.75, places=6)
+        self.assertEqual(line.rrp_showroom, 17000000)  # Mark up 2 (LV2) 17.024.000 làm tròn
+        self.assertAlmostEqual(line.wsp_price, 6800000)
+        self.assertAlmostEqual(line.ecom_price, 8500000)
+        self.assertAlmostEqual(line.wsp2_price, 7140000)
+        self.assertAlmostEqual(line.profit_ecom_pct, (8500000 - 5836800) / 5836800, places=6)
+        self.assertAlmostEqual(line.profit_wsp_pct, (6800000 - 5836800) / 5836800, places=6)
+        self.assertAlmostEqual(line.compare_vn_pct, (17000000 - 11600000) / 11600000, places=6)
         # RRP showroom sửa tay được, giá kênh tính theo giá sửa
         line.rrp_showroom = 18450000
         self.assertAlmostEqual(line.ecom_price, 9225000)
@@ -369,8 +375,13 @@ class TestSaleEstimate(TransactionCase):
         estimate = self._create_price_estimate()
         line = estimate.line_ids
         self.assertAlmostEqual(line.price_unit_usd, 464, places=2)  # 11.600.000 / 25.000
-        self.assertAlmostEqual(line.rrp_showroom_usd, 812, places=2)
+        self.assertAlmostEqual(line.rrp_showroom_usd, 680, places=2)  # 17.000.000 / 25.000
         self.assertAlmostEqual(estimate.amount_total_usd, 464, places=2)
+        # USD làm tròn đến hàng đơn vị
+        self.assertEqual(line.wsp_price_usd, 272)  # 6.800.000 / 25.000
+        self.assertEqual(line.wsp2_price_usd, 286)  # 7.140.000 / 25.000 = 285,6
+        line.price_unit = 11612500
+        self.assertEqual(line.price_unit_usd, 465)  # 464,5
 
     def test_24_pricing_uses_material_and_operation_tabs(self):
         estimate = self._create_estimate()

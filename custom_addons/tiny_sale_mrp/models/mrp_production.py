@@ -8,6 +8,25 @@ class MrpProduction(models.Model):
     def _compute_full_name(self):
         super()._compute_full_name()
 
+    @api.depends('sale_line_id.order_id.commitment_date', 'reference_ids.sale_ids.commitment_date')
+    def _compute_date_deadline(self):
+        """Hạn chót lấy theo ngày giao hàng của SO công ty sản xuất, sửa ngày giao trên SO thì lệnh cập nhật theo.
+        SO chưa có ngày giao thì giữ cách tính chuẩn (theo dịch chuyển thành phẩm)."""
+        others = self.browse()
+        for production in self:
+            sale_order = production.sudo()._get_mrp_sale_order()
+            if production.state in ('done', 'cancel') or not sale_order.commitment_date:
+                others |= production
+                continue
+            production.date_deadline = sale_order.commitment_date
+        if others:
+            super(MrpProduction, others)._compute_date_deadline()
+
+    def _get_mrp_sale_order(self):
+        """SO trực tiếp của lệnh (ở công ty sản xuất)."""
+        self.ensure_one()
+        return self.sale_line_id.order_id or self.reference_ids.sale_ids[:1]
+
     def _prepare_full_name(self):
         """Số lệnh/số đơn công ty thương mại + tên khách, ví dụ TNM/MO/000063/261112-OR-02 Cult Mia."""
         name = super()._prepare_full_name()
@@ -20,8 +39,7 @@ class MrpProduction(models.Model):
         """Đơn gốc ở công ty thương mại: SO công ty sản xuất -> PO (purchase_multi_origin) -> SO gốc.
         Không có PO thì lấy luôn SO của lệnh (bán trực tiếp ở công ty sản xuất)."""
         self.ensure_one()
-        production = self.sudo()
-        mrp_sale_order = production.sale_line_id.order_id or production.reference_ids.sale_ids[:1]
+        mrp_sale_order = self.sudo()._get_mrp_sale_order()
         if not mrp_sale_order or not mrp_sale_order.purchase_multi_origin:
             return mrp_sale_order
         purchase_order = self.env['purchase.order'].sudo().search(

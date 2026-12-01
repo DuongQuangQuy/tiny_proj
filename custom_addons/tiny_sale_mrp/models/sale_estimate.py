@@ -48,9 +48,14 @@ class SaleEstimate(models.Model):
             estimate.amount_cost = sum(estimate.line_ids.mapped('subtotal_cost'))
             estimate.amount_total = sum(estimate.line_ids.mapped('subtotal_price'))
             estimate.amount_margin = estimate.amount_total - estimate.amount_cost
-            estimate.amount_total_usd = self._convert_to_usd(
+            estimate.amount_total_usd = self._round_usd(self._convert_to_usd(
                 estimate.amount_total, estimate.company_id, estimate.company_id.estimate_usd_currency_id,
-                estimate.date_estimate)
+                estimate.date_estimate))
+
+    @api.model
+    def _round_usd(self, amount):
+        """Giá quy đổi USD làm tròn đến hàng đơn vị."""
+        return float_round(amount, precision_rounding=1.0)
 
     @api.model
     def _convert_to_usd(self, amount, company, usd, date):
@@ -332,7 +337,7 @@ class SaleEstimateLine(models.Model):
     showroom_markup_3 = fields.Monetary(string='Mark up 2 (LV2)', compute='_compute_showroom_markup', store=True)
     rrp_showroom = fields.Monetary(
         string='RRP showroom', compute='_compute_rrp_showroom', store=True, readonly=False, copy=True,
-        help='Defaults to Mark up 2 rounded, can be edited manually.')
+        help='Defaults to Mark up 2 (LV2) rounded, can be edited manually.')
     wsp_price = fields.Monetary(string='Wholesale Price', compute='_compute_channel_prices', store=True)
     ecom_price = fields.Monetary(string='E-commerce Price', compute='_compute_channel_prices', store=True)
     wsp2_price = fields.Monetary(string='Wholesale Price 2', compute='_compute_channel_prices', store=True)
@@ -462,10 +467,10 @@ class SaleEstimateLine(models.Model):
             line.showroom_markup_2 = line.showroom_markup_1 * line.showroom_factor_2
             line.showroom_markup_3 = line.total_cost_lv2 * line.showroom_factor_3
 
-    @api.depends('showroom_markup_2', 'price_rounding')
+    @api.depends('showroom_markup_3', 'price_rounding')
     def _compute_rrp_showroom(self):
         for line in self:
-            line.rrp_showroom = line._round_price(line.showroom_markup_2)
+            line.rrp_showroom = line._round_price(line.showroom_markup_3)
 
     @api.depends('rrp_showroom', 'wsp_rate', 'ecom_rate', 'wsp2_rate', 'total_cost_lv1', 'price_unit')
     def _compute_channel_prices(self):
@@ -488,7 +493,8 @@ class SaleEstimateLine(models.Model):
             company = line.estimate_id.company_id or self.env.company
             date = line.estimate_id.date_estimate
             for field in ('price_unit', 'rrp_intl', 'rrp_showroom', 'wsp_price', 'ecom_price', 'wsp2_price'):
-                line[f'{field}_usd'] = Estimate._convert_to_usd(line[field], company, line.usd_currency_id, date)
+                line[f'{field}_usd'] = Estimate._round_usd(
+                    Estimate._convert_to_usd(line[field], company, line.usd_currency_id, date))
 
     @api.depends('product_qty', 'cost_unit', 'price_unit')
     def _compute_subtotals(self):

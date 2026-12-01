@@ -361,8 +361,8 @@ msgstr "Danh mục mặc định trên dòng dự toán."
 
 #. module: tiny_sale_mrp
 #: model:ir.model.fields,help:tiny_sale_mrp.field_sale_estimate_line__rrp_showroom
-msgid "Defaults to Mark up 2 rounded, can be edited manually."
-msgstr "Mặc định = Mark up 2 làm tròn, sửa tay được."
+msgid "Defaults to Mark up 2 (LV2) rounded, can be edited manually."
+msgstr "Mặc định = Mark up 2 (LV2) làm tròn, sửa tay được."
 
 #. module: tiny_sale_mrp
 #: model:ir.model.fields,field_description:tiny_sale_mrp.field_mrp_workcenter__display_name
