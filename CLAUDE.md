@@ -32,6 +32,8 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
 - `tiny_sale_purchase`: `sale.order._action_confirm` xác nhận PO; `purchase.order._create_sale_company_mrp`
   tạo SO ở công ty sản xuất và chép số đo, ghi chú, mã vải, họa tiết từ dòng SO gốc.
 - `tiny_sale_purchase_stock`: dòng SO công ty sản xuất lấy route có `stock.route.is_mrp = True`.
+- `tiny_sale_mrp`: `mrp.production.date_deadline` = `commitment_date` của SO công ty sản xuất (`_get_mrp_sale_order`),
+  đổi ngày giao trên SO thì hạn chót lệnh đổi theo (trừ lệnh done/cancel). SO chưa có ngày giao thì tính như chuẩn.
 - `tiny_sale_mrp_trial_delivery`: `_get_origin_sale_order` truy ngược từ MO về SO gốc.
 
 ## tiny_sale_mrp: phiếu dự toán
@@ -46,7 +48,8 @@ Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo 
   studio = AG × `studio_rate`, LN = (AG + studio) × `profit_rate_lv1/2`, `total_cost_lv1/2` = AG + studio + LN,
   6 giá `price_lv{1,2}_{1,2,3}` = total cost × `markup_lv*`. `price_level` (mặc định lv2) + `price_option` chọn `suggested_price`;
   `price_unit` (giá chốt, lên SO và `list_price`) = `suggested_price` làm tròn `price_rounding`, sửa tay được (`price_manual`).
-  Bao bì chỉ hiển thị, không cộng vào giá. Kênh showroom/sỉ/ecom tính từ `price_unit` và `rrp_showroom`.
+  Bao bì chỉ hiển thị, không cộng vào giá. Kênh showroom/sỉ/ecom tính từ `price_unit` và `rrp_showroom` (mặc định = Mark up 2 (LV2) `showroom_markup_3` làm tròn).
+  Mọi giá quy đổi USD (`*_usd`, `amount_total_usd`) làm tròn đến hàng đơn vị (`_round_usd`).
   Đã bỏ `markup_factor` và `estimate_markup_factor`.
 - Tham số tính giá cấu hình trên công ty (`estimate_*`, trang "Tính giá dự toán"), chép sang từng dòng qua `default=` và sửa được.
   USD quy đổi theo tỷ giá Odoo (`sale.estimate._convert_to_usd`), USD chưa bật hoặc chưa có tỷ giá thì trả 0.
