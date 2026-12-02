@@ -1921,3 +1921,37 @@ msgstr "Vendor price of the manufacturing company = Unit cost x (1 + markup), ca
 #: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
 msgid "Giá mua (công ty sản xuất)"
 msgstr "Purchase price (manufacturing company)"
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "No BoM was created for products without materials: %s"
+msgstr "No BoM was created for products without materials: %s"
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "BoMs can only be created from price-confirmed pricing sheets."
+msgstr "BoMs can only be created from price-confirmed pricing sheets."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Pricing sheet %s has no materials to create a BoM."
+msgstr "Pricing sheet %s has no materials to create a BoM."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "BoM created in the manufacturing company for: %s"
+msgstr "BoM created in the manufacturing company for: %s"
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid "Tạo BOM công ty SX"
+msgstr "Create Manufacturing BoM"
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid "Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu này? BOM cũ của sản phẩm sẽ được lưu trữ."
+msgstr "Create BoMs in the manufacturing company for the products of this sheet? Existing BoMs of the products will be archived."

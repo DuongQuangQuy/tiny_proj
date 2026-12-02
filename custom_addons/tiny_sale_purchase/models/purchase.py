@@ -63,6 +63,9 @@ class PurchaseOrder(models.Model):
                     'product_pattern_image': sale_line.product_pattern_image,
                     'note_pattern': sale_line.note_pattern,
                 })
+            else:
+                # PO tạo tay (không có dòng SO gốc): mã họa tiết lấy theo sản phẩm, hình lấy hình sản phẩm
+                so_line_vals.update(po_line._vals_pattern_from_product())
             so_vals['order_line'].append((0, 0, so_line_vals))
 
         manufacturing_so = self.env['sale.order'].with_company(mrp_company).sudo().create(so_vals)
@@ -82,3 +85,13 @@ class PurchaseOrderLine(models.Model):
 
         }
         return vals
+
+    def _vals_pattern_from_product(self):
+        """Hình, mã họa tiết và hình họa tiết của dòng SO sản xuất lấy theo sản phẩm của dòng PO."""
+        product = self.sudo().product_id
+        image = product.image_128
+        return {
+            'image_128': image,
+            'product_pattern_id': product.id,
+            'product_pattern_image': image,
+        }

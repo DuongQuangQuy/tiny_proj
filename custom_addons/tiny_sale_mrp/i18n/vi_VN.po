@@ -1928,3 +1928,37 @@ msgstr "Không tìm thấy bảng giá %(type)s, chưa đẩy giá của %(produ
 #: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
 msgid "Currency %(currency)s has no exchange rate, price of %(product)s was not pushed to pricelist %(pricelist)s."
 msgstr "Tiền tệ %(currency)s chưa có tỷ giá, chưa đẩy giá của %(product)s vào bảng giá %(pricelist)s."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "No BoM was created for products without materials: %s"
+msgstr "Chưa tạo BOM cho các sản phẩm chưa có nguyên vật liệu: %s"
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "BoMs can only be created from price-confirmed pricing sheets."
+msgstr "Chỉ tạo được BOM từ phiếu tính giá đã chốt giá."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Pricing sheet %s has no materials to create a BoM."
+msgstr "Phiếu tính giá %s chưa có nguyên vật liệu để tạo BOM."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "BoM created in the manufacturing company for: %s"
+msgstr "Đã tạo BOM ở công ty sản xuất cho: %s"
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid "Tạo BOM công ty SX"
+msgstr "Tạo BOM công ty SX"
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid "Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu này? BOM cũ của sản phẩm sẽ được lưu trữ."
+msgstr "Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu này? BOM cũ của sản phẩm sẽ được lưu trữ."

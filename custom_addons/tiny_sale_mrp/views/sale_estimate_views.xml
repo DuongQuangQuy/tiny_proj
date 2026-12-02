@@ -61,6 +61,9 @@
                             confirm="Tạo sản phẩm, BOM ở công ty sản xuất và đơn bán hàng từ phiếu này?"/>
                     <button name="action_done" type="object" string="Chốt giá"
                             class="btn-primary" invisible="estimate_type != 'price' or state != 'draft'"/>
+                    <button name="action_create_mrp_bom" type="object" string="Tạo BOM công ty SX"
+                            invisible="estimate_type != 'price' or state != 'done'"
+                            confirm="Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu này? BOM cũ của sản phẩm sẽ được lưu trữ."/>
                     <button name="action_convert_to_order" type="object" string="Chuyển thành dự toán đơn hàng"
                             invisible="estimate_type != 'price' or state not in ('draft', 'done')"
                             confirm="Tạo phiếu dự toán đơn hàng mới từ phiếu tính giá này? Phiếu gốc giữ nguyên."/>

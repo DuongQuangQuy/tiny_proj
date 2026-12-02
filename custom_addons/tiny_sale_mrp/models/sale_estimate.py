@@ -122,11 +122,37 @@ class SaleEstimate(models.Model):
         if lines_without_bom:
             raise UserError(_('The following products have no bill of materials: %s',
                               ', '.join(lines_without_bom.mapped('name'))))
-        operations_without_link = self.line_ids.operation_ids.filtered(
-            lambda operation: not operation._get_mrp_workcenter(mrp_company))
-        if operations_without_link:
-            raise UserError(_('The following work centers have no work center with the same code in the manufacturing company: %s',
-                              ', '.join(operations_without_link.workcenter_id.sudo().mapped('name'))))
+        self.line_ids._check_mrp_workcenters(mrp_company)
+
+    def _create_mrp_boms(self, mrp_company):
+        """Phiếu tính giá: tạo BOM ở công ty sản xuất cho các dòng có NVL, dòng chưa có NVL thì bỏ qua và ghi chú."""
+        self.ensure_one()
+        if not mrp_company:
+            raise UserError(_('No manufacturing company is configured (Manufacturing Company on the company form).'))
+        lines = self.line_ids.filtered('bom_line_ids')
+        lines._check_mrp_workcenters(mrp_company)
+        for line in lines:
+            if not line.product_id:
+                line._create_or_update_product(mrp_company)
+            line._create_bom(mrp_company)
+        skipped = self.line_ids - lines
+        if skipped:
+            self.message_post(body=_('No BoM was created for products without materials: %s',
+                                     ', '.join(skipped.mapped('name'))))
+        return lines
+
+    def action_create_mrp_bom(self):
+        """Nút tạo BOM công ty sản xuất cho phiếu tính giá đã chốt (phiếu chốt trước khi có tạo BOM tự động)."""
+        mrp_company = self._get_mrp_company()
+        for estimate in self:
+            if estimate.estimate_type != 'price' or estimate.state != 'done':
+                raise UserError(_('BoMs can only be created from price-confirmed pricing sheets.'))
+            if not estimate.line_ids.bom_line_ids:
+                raise UserError(_('Pricing sheet %s has no materials to create a BoM.', estimate.name))
+            lines = estimate.with_company(estimate.company_id)._create_mrp_boms(mrp_company)
+            estimate.message_post(body=_('BoM created in the manufacturing company for: %s',
+                                         ', '.join(lines.mapped('name'))))
+        return True
 
     def action_create_sale_order(self):
         self.ensure_one()
@@ -188,7 +214,8 @@ class SaleEstimate(models.Model):
             estimate._push_prices_to_pricelists()
 
     def _push_prices_to_pricelists(self):
-        """Chốt giá: tạo/cập nhật sản phẩm rồi đẩy giá chốt vào bảng giá Local, RRP quốc tế vào Global."""
+        """Chốt giá: tạo/cập nhật sản phẩm, tạo BOM ở công ty sản xuất rồi đẩy giá chốt vào bảng giá Local,
+        RRP quốc tế vào Global."""
         self.ensure_one()
         mrp_company = self._get_mrp_company()
         estimate = self.with_company(self.company_id)
@@ -196,6 +223,8 @@ class SaleEstimate(models.Model):
             line._create_or_update_product(mrp_company)
             line._push_pricelist_price('local', line.price_unit)
             line._push_pricelist_price('global', line.rrp_intl)
+        if mrp_company:
+            estimate._create_mrp_boms(mrp_company)
 
     def action_convert_to_order(self):
         """Chép phiếu tính giá sang phiếu dự toán đơn hàng mới, phiếu gốc giữ nguyên để tra cứu."""
@@ -610,9 +639,21 @@ class SaleEstimateLine(models.Model):
                 'min_quantity': 1,
             })
 
+    def _check_mrp_workcenters(self, mrp_company):
+        operations_without_link = self.operation_ids.filtered(
+            lambda operation: not operation._get_mrp_workcenter(mrp_company))
+        if operations_without_link:
+            raise UserError(_('The following work centers have no work center with the same code in the manufacturing company: %s',
+                              ', '.join(operations_without_link.workcenter_id.sudo().mapped('name'))))
+
     def _create_bom(self, mrp_company):
         self.ensure_one()
-        self.bom_id.sudo().active = False
+        # Sản phẩm chỉ giữ một BOM đang dùng: lưu trữ BOM cũ (kể cả BOM tạo từ phiếu tính giá khác)
+        old_boms = self.bom_id.sudo() | self.env['mrp.bom'].sudo().search([
+            ('product_tmpl_id', '=', self.product_id.product_tmpl_id.id),
+            ('company_id', '=', mrp_company.id),
+        ])
+        old_boms.active = False
         products = self.product_id
         picking_types = self.env['stock.picking.type'].sudo().search(
             [('code', '=', 'mrp_operation'), ('company_id', '=', mrp_company.id)])

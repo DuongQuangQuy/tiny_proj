@@ -552,3 +552,61 @@ class TestSaleEstimate(TransactionCase):
         estimate.partner_id = self.customer
         order_estimate = estimate.browse(estimate.action_convert_to_order()['res_id'])
         self.assertEqual(order_estimate.line_ids.product_id, product)
+
+    def _active_boms(self, product):
+        return self.env['mrp.bom'].sudo().search([('product_tmpl_id', '=', product.product_tmpl_id.id)])
+
+    def test_31_confirm_price_creates_mrp_bom(self):
+        estimate = self._create_price_estimate(
+            bom_line_ids=[Command.create({'product_id': self.fabric.id, 'product_qty': 2})],
+            operation_ids=[Command.create({'workcenter_id': self.service_workcenter.id, 'time_cycle_manual': 20})])
+        estimate.action_done()
+        line = estimate.sudo().line_ids
+        bom = line.bom_id
+        self.assertEqual(bom.company_id, self.mrp_company)
+        self.assertEqual(bom.product_tmpl_id, line.product_id.product_tmpl_id)
+        self.assertEqual(bom.bom_line_ids.product_qty, 2)
+        self.assertEqual(bom.operation_ids.workcenter_id, self.workcenter)
+
+        # Tạo đơn từ phiếu chuyển đổi: BOM mới thay BOM của phiếu tính giá, sản phẩm chỉ còn 1 BOM
+        estimate.partner_id = self.customer
+        order_estimate = estimate.browse(estimate.action_convert_to_order()['res_id'])
+        order_estimate.action_create_sale_order()
+        new_bom = order_estimate.sudo().line_ids.bom_id
+        self.assertNotEqual(new_bom, bom)
+        self.assertFalse(bom.active)
+        self.assertEqual(self._active_boms(line.product_id), new_bom)
+
+    def test_32_confirm_price_without_materials_skips_bom(self):
+        estimate = self._create_price_estimate()
+        estimate.action_done()
+        self.assertEqual(estimate.state, 'done')
+        self.assertTrue(estimate.line_ids.product_id)
+        self.assertFalse(estimate.sudo().line_ids.bom_id)
+        with self.assertRaises(UserError):
+            estimate.action_create_mrp_bom()
+
+    def test_33_button_creates_bom_for_confirmed_sheet(self):
+        """Phiếu đã chốt trước khi có tạo BOM tự động: bấm nút để tạo BOM."""
+        estimate = self._create_price_estimate()
+        with self.assertRaises(UserError):
+            estimate.action_create_mrp_bom()  # chưa chốt giá
+        estimate.action_done()
+        estimate.line_ids.write({
+            'bom_line_ids': [Command.create({'product_id': self.fabric.id, 'product_qty': 4})],
+            'operation_ids': [Command.create({'workcenter_id': self.service_workcenter.id})],
+        })
+        product = estimate.line_ids.product_id
+        estimate.with_user(self.salesman).action_create_mrp_bom()
+        bom = estimate.sudo().line_ids.bom_id
+        self.assertEqual(bom.company_id, self.mrp_company)
+        self.assertEqual(bom.bom_line_ids.product_qty, 4)
+        self.assertEqual(estimate.line_ids.product_id, product)
+        # Bấm lại: lưu trữ BOM cũ, chỉ còn 1 BOM
+        estimate.action_create_mrp_bom()
+        self.assertFalse(bom.active)
+        self.assertEqual(len(self._active_boms(product)), 1)
+
+        estimate.line_ids.operation_ids.workcenter_id = self.other_workcenter
+        with self.assertRaises(UserError):
+            estimate.action_create_mrp_bom()  # khu vực không có mã ở công ty sản xuất
