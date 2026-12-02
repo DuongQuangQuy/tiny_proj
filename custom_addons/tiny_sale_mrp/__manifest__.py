@@ -12,7 +12,7 @@ sản phẩm mới, BOM ở công ty sản xuất và đơn bán hàng. Luồng 
     'author': "Tiny",
     'website': "https://tiny.com.vn/",
     'category': 'Sale',
-    'version': '19.0.0.5',
+    'version': '19.0.0.6',
     'license': 'LGPL-3',
     'depends': [
         'base', 'sale_mrp', 'mrp_workorder', 'tiny_contacts', 'tiny_product', 'tiny_sale_purchase_stock', 'tiny_mrp',
@@ -27,6 +27,7 @@ sản phẩm mới, BOM ở công ty sản xuất và đơn bán hàng. Luồng 
         'views/sale_order_views.xml',
         'views/res_company_views.xml',
         'views/product_pricelist_views.xml',
+        'views/mrp_workorder_portal_template.xml',
         'views/menus.xml',
         'report/mrp_production_report.xml',
     ],

@@ -32,11 +32,14 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
 - `tiny_sale_purchase`: `sale.order._action_confirm` xác nhận PO; `purchase.order._create_sale_company_mrp`
   tạo SO ở công ty sản xuất và chép số đo, ghi chú, mã vải, họa tiết từ dòng SO gốc.
   PO tạo tay ở công ty thương mại (không từ SO) cũng tạo SO sản xuất, nhưng chỉ khi nhà cung cấp là công ty sản xuất
-  (`_is_purchase_from_mrp_company`).
+  (`_is_purchase_from_mrp_company`). Khi đó dòng SO sản xuất lấy hình, mã họa tiết và hình họa tiết theo sản phẩm
+  (`_vals_pattern_from_product`); migrate `19.0.0.2` điền cho các đơn đã tạo trước đó.
 - `tiny_sale_purchase_stock`: dòng SO công ty sản xuất lấy route có `stock.route.is_mrp = True`.
 - `tiny_sale_mrp`: `mrp.production.date_deadline` = `commitment_date` của SO công ty sản xuất (`_get_mrp_sale_order`),
   đổi ngày giao trên SO thì hạn chót lệnh đổi theo (trừ lệnh done/cancel). SO chưa có ngày giao thì tính như chuẩn.
 - `tiny_sale_mrp_trial_delivery`: `_get_origin_sale_order` truy ngược từ MO về SO gốc.
+- Portal chi tiết lệnh công việc (`tiny_sale_mrp/views/mrp_workorder_portal_template.xml`) hiện số đo, ghi chú, mã vải,
+  họa tiết của dòng SO công ty sản xuất (`mrp.production._get_mrp_sale_line`).
 
 ## tiny_sale_mrp: phiếu dự toán
 
@@ -65,6 +68,9 @@ Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo 
 - `product.pricelist.pricelist_type` (wholesale/global/local). `action_done` (Chốt giá phiếu tính giá) tạo/cập nhật sản phẩm
   (`_create_or_update_product`, chưa có BOM) rồi `_push_pricelist_price` ghi giá cố định (`applied_on='1_product'`):
   `price_unit` -> bảng giá Local, `rrp_intl` -> Global. Quy đổi sang tiền tệ bảng giá; USD làm tròn đơn vị, VND làm tròn nghìn.
+  Chốt giá cũng tạo BOM công ty sản xuất (`_create_mrp_boms`) cho dòng có NVL, dòng chưa có NVL bỏ qua và ghi chatter.
+  Phiếu đã chốt dùng nút "Tạo BOM công ty SX" (`action_create_mrp_bom`). `_create_bom` lưu trữ mọi BOM cũ của sản phẩm
+  ở công ty sản xuất, nên sản phẩm luôn chỉ có một BOM đang dùng.
   Thiếu bảng giá/tỷ giá thì bỏ qua và ghi chatter. `action_convert_to_order` chép `product_id` sang phiếu mới.
 
 ## Lưu ý khi sửa code

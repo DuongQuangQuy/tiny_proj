@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Chi tiết lệnh công việc: thông tin may đo từ dòng đơn bán của lệnh sản xuất -->
+    <template id="portal_workorder_detail_sale_line" inherit_id="tiny_mrp.portal_workorder_detail"
+              name="Portal Work Order Detail - Sale Line">
+        <xpath expr="//div[hasclass('o_portal_workorder_detail')]/div[hasclass('row')]" position="after">
+            <t t-set="sale_line" t-value="workorder.production_id.sudo()._get_mrp_sale_line()"/>
+            <!-- Ảnh lớn lấy từ sản phẩm họa tiết, ảnh lưu trên dòng SO chỉ là bản nhỏ -->
+            <t t-set="pattern_image" t-value="sale_line.product_pattern_id.image_1920 or sale_line.product_pattern_image"/>
+            <div t-if="sale_line" class="card mt-4 o_wo_sale_line">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fa fa-scissors me-1"/>Thông tin đơn hàng</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-top">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Số đo</th>
+                                <th>Ghi chú</th>
+                                <th>Mã vải</th>
+                                <th>Mã họa tiết</th>
+                                <th>Ảnh họa tiết</th>
+                                <th>Ghi chú họa tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="white-space:pre-line;"><t t-esc="sale_line.product_size or ''"/></td>
+                                <td style="white-space:pre-line;"><t t-esc="sale_line.note or ''"/></td>
+                                <td><t t-esc="sale_line.code_fabric.display_name or ''"/></td>
+                                <td><t t-esc="sale_line.product_pattern_id.display_name or ''"/></td>
+                                <td>
+                                    <t t-if="pattern_image">
+                                        <a href="#" data-bs-toggle="modal" data-bs-target="#patternImageModal"
+                                           title="Nhấn để xem ảnh lớn">
+                                            <img t-att-src="image_data_uri(pattern_image)"
+                                                 class="rounded border"
+                                                 style="width:100px;height:130px;object-fit:contain;"/>
+                                        </a>
+                                        <div class="modal fade" id="patternImageModal" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header py-2">
+                                                        <h6 class="modal-title">
+                                                            <t t-esc="sale_line.product_pattern_id.display_name or ''"/>
+                                                        </h6>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"/>
+                                                    </div>
+                                                    <div class="modal-body text-center p-2">
+                                                        <img t-att-src="image_data_uri(pattern_image)"
+                                                             class="img-fluid rounded"
+                                                             style="max-height:85vh;object-fit:contain;"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </td>
+                                <td style="white-space:pre-line;"><t t-esc="sale_line.note_pattern or ''"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

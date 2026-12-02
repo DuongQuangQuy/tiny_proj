@@ -9,6 +9,10 @@ class TestSaleEstimate(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls._setup_estimate_data()
+
+    @classmethod
+    def _setup_estimate_data(cls):
         env = cls.env
         # Excel tính theo VND nên dùng VND cho 2 công ty để kiểm tra quy đổi USD
         cls.vnd = env.ref('base.VND')
@@ -152,6 +156,11 @@ class TestSaleEstimate(TransactionCase):
         self.assertEqual(production.move_raw_ids.product_uom_qty, 6)
         self.assertEqual(production.workorder_ids.workcenter_id, self.workcenter)
         self.assertEqual(production.workorder_ids.name, 'May TM')
+        # Portal lệnh công việc hiện số đo, mã vải... của dòng SO công ty sản xuất
+        sale_line = production._get_mrp_sale_line()
+        self.assertEqual(sale_line, mrp_order.order_line)
+        self.assertEqual(sale_line.product_size, '2m x 1m')
+        self.assertEqual(sale_line.code_fabric, self.fabric)
 
         # Hạn chót lệnh theo ngày giao của SO công ty sản xuất
         mrp_order.commitment_date = '2027-01-15 10:00:00'

@@ -27,6 +27,14 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return self.sale_line_id.order_id or self.reference_ids.sale_ids[:1]
 
+    def _get_mrp_sale_line(self):
+        """Dòng SO công ty sản xuất của lệnh (số đo, mã vải, họa tiết). Lệnh không gắn dòng thì tìm theo sản phẩm."""
+        self.ensure_one()
+        if self.sale_line_id:
+            return self.sale_line_id
+        return self._get_mrp_sale_order().order_line.filtered(
+            lambda line: line.product_id == self.product_id)[:1]
+
     def _prepare_full_name(self):
         """Số lệnh/số đơn công ty thương mại + tên khách, ví dụ TNM/MO/000063/261112-OR-02 Cult Mia."""
         name = super()._prepare_full_name()
