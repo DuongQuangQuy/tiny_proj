@@ -681,3 +681,17 @@ class TestSaleEstimate(TransactionCase):
         estimate = self._create_price_estimate()
         with self.assertRaises(UserError):
             estimate.action_done()
+
+    def test_37_archived_duplicate_relinks_to_existing_product(self):
+        """Dòng đang trỏ vào sản phẩm trùng đã lưu trữ: bấm Tạo BOM gắn lại sang sản phẩm cùng tên đang dùng."""
+        estimate = self._create_price_estimate(
+            bom_line_ids=[Command.create({'product_id': self.fabric.id, 'product_qty': 2})],
+            operation_ids=[Command.create({'workcenter_id': self.service_workcenter.id})])
+        estimate.action_done()
+        line = estimate.sudo().line_ids
+        duplicate = line.product_id.product_tmpl_id
+        duplicate.active = False
+        template = self.env['product.template'].create({'name': 'Dam may do', 'type': 'consu', 'company_id': False})
+        estimate.action_create_mrp_bom()
+        self.assertEqual(line.product_id.product_tmpl_id, template)
+        self.assertEqual(line.bom_id.product_tmpl_id, template)

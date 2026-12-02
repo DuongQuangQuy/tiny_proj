@@ -132,9 +132,8 @@ class SaleEstimate(models.Model):
         lines = self.line_ids.filtered('bom_line_ids')
         lines._check_mrp_workcenters(mrp_company)
         for line in lines:
-            if line.product_id:
-                line._sync_product_variant()
-            else:
+            line._sync_product_variant()
+            if not line.product_id:
                 line._create_or_update_product(mrp_company)
             line._create_bom(mrp_company)
         skipped = self.line_ids - lines
@@ -570,6 +569,7 @@ class SaleEstimateLine(models.Model):
         if matched:
             self.product_id = matched
         elif not product.active:
+            # Sản phẩm trùng đã bị lưu trữ thì variants rỗng: bỏ liên kết để tìm lại sản phẩm cùng tên
             self.product_id = variants[:1]
 
     def _create_or_update_product(self, mrp_company):
@@ -586,9 +586,10 @@ class SaleEstimateLine(models.Model):
         }
         if self.image_1920:
             product_vals['image_1920'] = self.image_1920
+        self._sync_product_variant()
         if not self.product_id:
             self.product_id = self._find_existing_product()
-        self._sync_product_variant()
+            self._sync_product_variant()
         if self.product_id:
             product = self.product_id.sudo()
             # Sản phẩm đã có (có thể đã thêm biến thể, đổi đơn vị qua import) giữ đơn vị của sản phẩm
