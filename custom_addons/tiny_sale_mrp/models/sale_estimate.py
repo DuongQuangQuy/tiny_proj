@@ -132,6 +132,7 @@ class SaleEstimate(models.Model):
         lines = self.line_ids.filtered('bom_line_ids')
         lines._check_mrp_workcenters(mrp_company)
         for line in lines:
+            line._sync_product_variant()
             if not line.product_id:
                 line._create_or_update_product(mrp_company)
             line._create_bom(mrp_company)
@@ -152,6 +153,43 @@ class SaleEstimate(models.Model):
             lines = estimate.with_company(estimate.company_id)._create_mrp_boms(mrp_company)
             estimate.message_post(body=_('BoM created in the manufacturing company for: %s',
                                          ', '.join(lines.mapped('name'))))
+        return True
+
+    def action_merge_duplicate_products(self):
+        """Gộp sản phẩm trùng do nút Tạo BOM tạo ra: dòng chuyển sang sản phẩm cùng tên có trước, tạo lại BOM,
+        bảng giá và phiếu khác trỏ sang sản phẩm cũ, xoá bản trùng (không xoá được thì lưu trữ)."""
+        if not self.env.user.has_group('sales_team.group_sale_manager'):
+            raise UserError(_('Only sales administrators can merge duplicate products.'))
+        mrp_company = self._get_mrp_company()
+        Template = self.env['product.template'].sudo()
+        for estimate in self.with_context(active_test=False):
+            estimate = estimate.with_company(estimate.company_id)
+            deleted, archived = [], []
+            for line in estimate.line_ids.sudo():
+                duplicate = line.product_id.product_tmpl_id
+                if not duplicate:
+                    continue
+                original = Template.with_context(active_test=True).search([
+                    ('name', '=', duplicate.name),
+                    ('company_id', '=', False),
+                    ('id', '<', duplicate.id),
+                ], order='id', limit=1)
+                if not original:
+                    continue
+                line._merge_into_product(duplicate, original, mrp_company)
+                name = duplicate.display_name
+                try:
+                    with self.env.cr.savepoint():
+                        duplicate.unlink()
+                    deleted.append(name)
+                except Exception:  # noqa: BLE001 - còn chứng từ tham chiếu thì chỉ lưu trữ
+                    duplicate.with_context(active_test=False).product_variant_ids.active = False
+                    duplicate.active = False
+                    archived.append(name)
+            if deleted or archived:
+                estimate.message_post(body=_(
+                    'Merged duplicate products into existing products. Deleted: %(deleted)s. Archived (still referenced): %(archived)s.',
+                    deleted=', '.join(deleted) or '-', archived=', '.join(archived) or '-'))
         return True
 
     def action_create_sale_order(self):
@@ -543,6 +581,58 @@ class SaleEstimateLine(models.Model):
             'context': {'default_estimate_type': self.estimate_type},
         }
 
+    def _find_existing_product(self):
+        """Sản phẩm dùng chung đã có cùng tên (tạo tay, import hoặc từ phiếu khác): dùng lại thay vì tạo trùng."""
+        self.ensure_one()
+        templates = self.env['product.template'].sudo().search([
+            ('name', '=', self.name),
+            ('company_id', '=', False),
+        ])
+        if len(templates) > 1:
+            raise UserError(_('Several products are named %s. Please archive the duplicates before continuing.', self.name))
+        return templates.product_variant_ids[:1]
+
+    def _sync_product_variant(self):
+        """Sản phẩm đã thêm biến thể (vd. import): chọn biến thể có giá trị thuộc tính trùng kích thước trên dòng;
+        biến thể đang gắn bị lưu trữ thì chuyển sang biến thể đang dùng."""
+        self.ensure_one()
+        product = self.product_id.sudo()
+        if not product:
+            return
+        variants = product.product_tmpl_id.product_variant_ids
+        size = (self.product_size or '').strip().lower()
+        matched = variants.filtered(lambda variant: size and size in [
+            (value.name or '').strip().lower() for value in variant.product_template_attribute_value_ids])[:1]
+        if matched:
+            self.product_id = matched
+        elif not product.active:
+            # Sản phẩm trùng đã bị lưu trữ thì variants rỗng: bỏ liên kết để tìm lại sản phẩm cùng tên
+            self.product_id = variants[:1]
+
+    def _merge_into_product(self, duplicate, original, mrp_company):
+        """Chuyển mọi tham chiếu từ sản phẩm trùng sang sản phẩm có trước, xoá BOM của bản trùng, tạo lại BOM."""
+        self.ensure_one()
+        variant = original.product_variant_ids[:1]
+        # Các phiếu khác cũng đang trỏ vào bản trùng
+        lines = self.sudo().search([('product_id', 'in', duplicate.with_context(active_test=False).product_variant_ids.ids)])
+        lines.write({'product_id': variant.id, 'bom_id': False})
+        for line in lines:
+            line._sync_product_variant()
+        boms = self.env['mrp.bom'].sudo().with_context(active_test=False).search([('product_tmpl_id', '=', duplicate.id)])
+        try:
+            with self.env.cr.savepoint():
+                boms.unlink()
+        except Exception:  # noqa: BLE001 - BOM đã dùng cho lệnh sản xuất thì chỉ lưu trữ
+            boms.active = False
+        items = self.env['product.pricelist.item'].sudo().search([('product_tmpl_id', '=', duplicate.id)])
+        for item in items:
+            if item.pricelist_id.item_ids.filtered(lambda other: other.product_tmpl_id == original):
+                item.unlink()
+            else:
+                item.write({'product_tmpl_id': original.id, 'product_id': False})
+        if mrp_company and self.bom_line_ids:
+            self.with_company(self.estimate_id.company_id)._create_bom(mrp_company)
+
     def _create_or_update_product(self, mrp_company):
         """Tạo sản phẩm dùng chung 2 công ty. Sudo vì nhân viên bán hàng không có quyền tạo sản phẩm."""
         self.ensure_one()
@@ -550,43 +640,47 @@ class SaleEstimateLine(models.Model):
         product_vals = {
             'name': self.name,
             'categ_id': self.categ_id.id,
-            'uom_id': self.uom_id.id,
             'list_price': self.price_unit,
-            'image_1920': self.image_1920,
             'code_fabric': self.code_fabric.id,
             'note': self.note,
             'route_ids': [fields.Command.set(estimate.company_id.sudo().estimate_route_ids.ids)],
         }
+        if self.image_1920:
+            product_vals['image_1920'] = self.image_1920
+        self._sync_product_variant()
+        if not self.product_id:
+            self.product_id = self._find_existing_product()
+            self._sync_product_variant()
         if self.product_id:
             product = self.product_id.sudo()
+            # Sản phẩm đã có (có thể đã thêm biến thể, đổi đơn vị qua import) giữ đơn vị của sản phẩm
             product.product_tmpl_id.write(product_vals)
             product.seller_ids.filtered(lambda seller: seller.company_id == estimate.company_id).unlink()
         else:
             product = self.env['product.product'].sudo().create({
                 **product_vals,
+                'uom_id': self.uom_id.id,
                 'type': 'consu',
                 'is_storable': True,
                 'sale_ok': True,
                 'purchase_ok': True,
                 'company_id': False,
             })
-            # code_fabric/note khai báo riêng trên product.product: tạo bằng product.product thì
-            # giá trị chỉ vào biến thể, phải ghi thêm lên template
-            product.product_tmpl_id.write({'code_fabric': self.code_fabric.id, 'note': self.note})
             self.product_id = product
-        # code_fabric/note khai báo riêng trên product.product nên phải ghi cả ở biến thể
-        variant_vals = {'code_fabric': self.code_fabric.id, 'note': self.note}
+        variants = product.product_tmpl_id.product_variant_ids
+        # code_fabric/note khai báo riêng trên product.product nên phải ghi cả template và từng biến thể
+        product.product_tmpl_id.write({'code_fabric': self.code_fabric.id, 'note': self.note})
+        variants.write({'code_fabric': self.code_fabric.id, 'note': self.note})
         if mrp_company:
-            variant_vals['seller_ids'] = [fields.Command.create({
+            product.write({'seller_ids': [fields.Command.create({
                 'partner_id': mrp_company.partner_id.id,
                 'company_id': estimate.company_id.id,
                 'currency_id': self.currency_id.id,
                 'price': self.purchase_price,
                 'min_qty': 0,
-            })]
-        product.write(variant_vals)
+            })]})
         for company in estimate.company_id | mrp_company:
-            product.with_company(company).standard_price = self.currency_id._convert(
+            variants.with_company(company).standard_price = self.currency_id._convert(
                 self.cost_unit, company.currency_id, company, estimate.date_estimate)
 
     @api.model
@@ -654,13 +748,14 @@ class SaleEstimateLine(models.Model):
             ('company_id', '=', mrp_company.id),
         ])
         old_boms.active = False
-        products = self.product_id
+        # BOM gắn với template (không chọn biến thể) nên dùng cho mọi biến thể; điểm kiểm tra cũng áp cho mọi biến thể
+        products = self.product_id.product_tmpl_id.product_variant_ids
         picking_types = self.env['stock.picking.type'].sudo().search(
             [('code', '=', 'mrp_operation'), ('company_id', '=', mrp_company.id)])
         self.bom_id = self.env['mrp.bom'].sudo().with_company(mrp_company).create({
             'product_tmpl_id': self.product_id.product_tmpl_id.id,
             'product_qty': 1,
-            'product_uom_id': self.uom_id.id,
+            'product_uom_id': self.product_id.uom_id.id,
             'type': 'normal',
             'company_id': mrp_company.id,
             'code': self.estimate_id.name,
@@ -690,7 +785,7 @@ class SaleEstimateLine(models.Model):
             'product_id': product.id,
             'name': product.display_name,
             'product_uom_qty': self.product_qty,
-            'product_uom_id': self.uom_id.id,
+            'product_uom_id': product.uom_id.id,
             'price_unit': self.price_unit,
             'default_code': product.default_code,
             'image_128': product.image_128,

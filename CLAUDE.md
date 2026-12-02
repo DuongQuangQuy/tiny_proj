@@ -64,6 +64,13 @@ Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo 
 - `action_create_sale_order` tạo sản phẩm dùng chung (`company_id = False`), nhà cung cấp là công ty sản xuất,
   BOM của công ty sản xuất và SO nháp. Sau đó luồng liên công ty giữ nguyên: MO tự tìm thấy BOM vì sản phẩm chỉ có một BOM.
 - Đưa phiếu về nháp rồi tạo đơn lại sẽ dùng lại sản phẩm, lưu trữ BOM cũ và tạo BOM mới.
+- Dòng chưa có sản phẩm thì `_find_existing_product` tìm sản phẩm dùng chung cùng tên trước khi tạo mới (nhiều bản cùng tên thì báo lỗi).
+  Sản phẩm đã có giữ nguyên đơn vị; BOM và dòng SO lấy đơn vị của sản phẩm. Sản phẩm có nhiều biến thể thì
+  `_sync_product_variant` chọn biến thể có giá trị thuộc tính trùng `product_size` (biến thể đang gắn bị lưu trữ thì lấy biến thể đầu).
+  BOM gắn với template nên dùng cho mọi biến thể; `quality.point` áp cho mọi biến thể.
+- Nút "Xoá sản phẩm trùng" (`action_merge_duplicate_products`, quản trị bán hàng, cũng có trong Hành động của danh sách) dọn bản
+  thừa do nút Tạo BOM cũ tạo: dòng có sản phẩm trùng tên với sản phẩm có trước (id nhỏ hơn) thì phiếu, bảng giá chuyển sang
+  sản phẩm cũ, xoá BOM bản trùng, tạo lại BOM, rồi xoá bản trùng (còn chứng từ thì lưu trữ).
 - Cấu hình bắt buộc trên công ty thương mại: `estimate_route_ids`.
 - `product.pricelist.pricelist_type` (wholesale/global/local). `action_done` (Chốt giá phiếu tính giá) tạo/cập nhật sản phẩm
   (`_create_or_update_product`, chưa có BOM) rồi `_push_pricelist_price` ghi giá cố định (`applied_on='1_product'`):

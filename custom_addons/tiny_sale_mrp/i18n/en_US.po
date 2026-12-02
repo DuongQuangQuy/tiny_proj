@@ -1955,3 +1955,37 @@ msgstr "Create Manufacturing BoM"
 #: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
 msgid "Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu này? BOM cũ của sản phẩm sẽ được lưu trữ."
 msgstr "Create BoMs in the manufacturing company for the products of this sheet? Existing BoMs of the products will be archived."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Several products are named %s. Please archive the duplicates before continuing."
+msgstr "Several products are named %s. Please archive the duplicates before continuing."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Only sales administrators can merge duplicate products."
+msgstr "Only sales administrators can merge duplicate products."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Merged duplicate products into existing products. Deleted: %(deleted)s. Archived (still referenced): %(archived)s."
+msgstr "Merged duplicate products into existing products. Deleted: %(deleted)s. Archived (still referenced): %(archived)s."
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid "Xoá sản phẩm trùng"
+msgstr "Remove Duplicate Products"
+
+#. module: tiny_sale_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_sale_mrp.view_sale_estimate_form
+msgid ""
+"Gộp sản phẩm do phiếu này tạo trùng tên với sản phẩm có trước: phiếu, BOM và"
+" bảng giá chuyển sang sản phẩm cũ, bản trùng bị xoá (còn chứng từ thì lưu "
+"trữ). Tiếp tục?"
+msgstr ""
+"Merge products created by this sheet that share a name with an older product:"
+" the sheet, BoM and pricelists move to the older product and the duplicate is"
+" deleted (archived if still referenced). Continue?"
