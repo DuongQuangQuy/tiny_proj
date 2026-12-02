@@ -37,6 +37,8 @@ class TestItemLabel(TransactionCase):
         wizard = self._open_wizard(self.variant_12 | self.variant_14)
         self.assertEqual(wizard.line_ids.product_id, self.variant_12 | self.variant_14)
         self.assertEqual(wizard.line_ids.mapped('quantity'), [1, 1])
+        # Mặc định 1 tem/hàng (tem to)
+        self.assertEqual(wizard.line_ids.mapped('labels_per_row'), ['1', '1'])
         line_12 = wizard.line_ids.filtered(lambda l: l.product_id == self.variant_12)
         line_14 = wizard.line_ids - line_12
         self.assertEqual(line_12._get_label_size(), 'Size 12')
@@ -50,6 +52,7 @@ class TestItemLabel(TransactionCase):
         wizard = self._open_wizard(self.variant_12 | self.variant_14)
         wizard.line_ids.filtered(lambda l: l.product_id == self.variant_12).quantity = 3
         wizard.line_ids.filtered(lambda l: l.product_id == self.variant_14).quantity = 0
+        wizard.line_ids.labels_per_row = '2'
         action = wizard.action_print()
         self.assertEqual(action['report_name'], 'tiny_product.report_product_item_label')
         self.assertEqual(wizard.line_ids.product_id, self.variant_12)
@@ -70,3 +73,19 @@ class TestItemLabel(TransactionCase):
         wizard.line_ids.quantity = 0
         with self.assertRaises(UserError):
             wizard.action_print()
+
+    def test_04_labels_per_row(self):
+        """1 tem/hàng: mỗi tem một hàng phủ cả khổ; 2 tem/hàng: ghép cặp; trộn được trong một lần in."""
+        wizard = self._open_wizard(self.variant_12 | self.variant_14)
+        line_12 = wizard.line_ids.filtered(lambda l: l.product_id == self.variant_12)
+        line_14 = wizard.line_ids - line_12
+        line_12.write({'quantity': 2, 'labels_per_row': '1'})
+        line_14.write({'quantity': 3, 'labels_per_row': '2'})
+        rows = wizard._get_label_rows()
+        self.assertEqual([len(row) for row in rows], [1, 1, 2, 1])
+        self.assertEqual([row[0] for row in rows[:2]], [line_12, line_12])
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'tiny_product.report_product_item_label', wizard.ids)[0].decode()
+        self.assertEqual(html.count('o_tiny_item_label_full'), 2)
+        self.assertEqual(html.count('class="o_tiny_item_label"'), 3)
+        self.assertEqual(html.count('class="o_tiny_item_row"'), 4)

@@ -57,6 +57,29 @@ msgid "Number of labels to print for this product."
 msgstr "Số tem item in cho sản phẩm này."
 
 #. module: tiny_product
+#: model:ir.model.fields,field_description:tiny_product.field_tiny_product_item_label_line__labels_per_row
+msgid "Labels per Row"
+msgstr "Số tem/hàng"
+
+#. module: tiny_product
+#: model:ir.model.fields.selection,name:tiny_product.selection__tiny_product_item_label_line__labels_per_row__2
+msgid "2 per row"
+msgstr "2 tem/hàng"
+
+#. module: tiny_product
+#: model:ir.model.fields.selection,name:tiny_product.selection__tiny_product_item_label_line__labels_per_row__1
+msgid "1 per row (full width)"
+msgstr "1 tem/hàng (to)"
+
+#. module: tiny_product
+#: model:ir.model.fields,help:tiny_product.field_tiny_product_item_label_line__labels_per_row
+msgid ""
+"2: two labels side by side as on the 2-row roll. 1: one enlarged label "
+"filling the whole row."
+msgstr ""
+"2: hai tem cạnh nhau như cuộn giấy 2 hàng. 1: một tem phóng to phủ cả hàng."
+
+#. module: tiny_product
 #. odoo-python
 #: code:addons/tiny_product/models/product.py:0
 msgid "Print Item Labels"

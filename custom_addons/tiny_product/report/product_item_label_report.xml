@@ -49,6 +49,28 @@
         </td>
     </template>
 
+    <!-- Tem to (1 tem/hàng): phủ cả hàng 72 x 22 mm, chữ và mã vạch lớn hơn -->
+    <template id="report_product_item_label_cell_full">
+        <td class="o_tiny_item_label o_tiny_item_label_full" style="width:72mm;padding:0;vertical-align:top;">
+            <div style="height:21mm;overflow:hidden;padding-top:0.6mm;">
+                <div style="font-size:14pt;white-space:nowrap;overflow:hidden;">
+                    <t t-esc="line.product_id.default_code or line.product_id.name"/>
+                </div>
+                <div style="font-size:8.5pt;height:3.2mm;white-space:nowrap;overflow:hidden;">
+                    <t t-esc="line._get_label_size()"/>
+                </div>
+                <t t-set="barcode" t-value="line._get_label_barcode()"/>
+                <div t-if="barcode" style="margin:0.4mm 0;">
+                    <div t-out="barcode"
+                         t-options="{'widget': 'barcode', 'symbology': 'Code128', 'quiet': 0, 'img_style': 'width:62mm;height:7mm;'}"/>
+                </div>
+                <div style="font-size:11pt;white-space:nowrap;">
+                    <t t-esc="line._get_label_price()"/>
+                </div>
+            </div>
+        </td>
+    </template>
+
     <template id="report_product_item_label">
         <t t-call="web.html_container">
             <style>
@@ -58,11 +80,15 @@
                 .o_tiny_item_row { font-family:'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
                                    color:#000; line-height:1.05; text-align:center; }
             </style>
-            <!-- Mỗi trang một hàng 2 tem; hàng đầu không ngắt trang để PDF không dư trang trắng -->
+            <!-- Mỗi trang một hàng (2 tem, hoặc 1 tem to); hàng đầu không ngắt trang để PDF không dư trang trắng -->
             <t t-foreach="docs._get_label_rows()" t-as="row">
                 <table class="o_tiny_item_row"
                        t-attf-style="width:72mm;table-layout:fixed;border-collapse:collapse;#{'' if row_first else 'page-break-before:always;'}">
-                    <tr>
+                    <tr t-if="row[0].labels_per_row == '1'">
+                        <t t-set="line" t-value="row[0]"/>
+                        <t t-call="tiny_product.report_product_item_label_cell_full"/>
+                    </tr>
+                    <tr t-else="">
                         <t t-set="line" t-value="row[0]"/>
                         <t t-call="tiny_product.report_product_item_label_cell"/>
                         <td style="width:2mm;padding:0;"/>

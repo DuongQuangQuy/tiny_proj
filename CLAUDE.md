@@ -43,6 +43,10 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
 - `tiny_mrp`: portal lệnh công việc gửi ảnh sang công đoạn khác cùng lệnh sản xuất (`mrp.workorder.image`,
   `workorder_id` gửi → `target_workorder_id` nhận). Ảnh chỉ xem qua route `/my/workorders/<id>/images/<img>`
   của công đoạn gửi hoặc nhận; chỉ người gửi xoá được. Backend: tab "Ảnh công đoạn" trên form công đoạn.
+  Khối ảnh là template dùng chung `tiny_mrp.portal_workorder_images_card`, gửi được cả khi công đoạn đã hoàn thành
+  (chỉ chặn khi công đoạn/lệnh huỷ). `tiny_approvals_mrp` gắn khối này vào trang Lịch sử công đoạn
+  (`/my/workorder-history/<id>`): form gửi kèm `image_return=history` để quay về trang lịch sử, và người đã bấm giờ
+  (dù không còn được giao) cũng gửi/xem ảnh được (`_get_portal_workorder` mở rộng theo `_history_domain`).
 
 ## tiny_sale_mrp: phiếu dự toán
 
@@ -89,6 +93,8 @@ Nút "In item" trên form và header list `product.product` (`action_open_item_l
 chọn bảng giá, mỗi sản phẩm một dòng kèm số tem. Report `tiny_product.report_product_item_label` in giấy nhiệt cuộn 2 hàng:
 tem 35x22mm, khe giữa 2mm, mỗi trang PDF là một hàng 72x22mm (`_get_label_rows` chia cặp). Tem in mã sản phẩm, thuộc tính
 biến thể ("Size 12"), mã vạch Code128 (barcode, không có thì mã sản phẩm), giá theo bảng giá ("975 USD", số chẵn bỏ thập phân).
+Cột "Số tem/hàng" (`labels_per_row`, mặc định 1) trên từng dòng: 1 = mỗi tem một trang, phóng to phủ cả 72x22mm
+(`report_product_item_label_cell_full`); 2 = ghép cặp các tem liên tiếp như cũ. Trộn được trong một lần in.
 Font Barlow Semi Condensed (`static/fonts`, OFL) nhúng thẳng vào report bằng data URI nên wkhtmltopdf không cần tải qua mạng.
 Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtmltopdf dư một trang trắng cuối.
 

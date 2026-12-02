@@ -38,7 +38,7 @@ class ProductItemLabel(models.TransientModel):
         if 'line_ids' in fields_list and not res.get('line_ids'):
             # Mở từ form hoặc list sản phẩm: mỗi sản phẩm được chọn một dòng, mặc định 1 tem
             products = self.env['product.product'].browse(self.env.context.get('default_product_ids') or [])
-            res['line_ids'] = [fields.Command.create({'product_id': product.id, 'quantity': 1})
+            res['line_ids'] = [fields.Command.create({'product_id': product.id, 'quantity': 1, 'labels_per_row': '1'})
                                for product in products]
         return res
 
@@ -46,9 +46,27 @@ class ProductItemLabel(models.TransientModel):
         return _label_font_face()
 
     def _get_label_rows(self):
-        """Danh sách tem (mỗi dòng lặp theo số lượng) chia thành hàng 2 tem theo cuộn giấy 2 hàng."""
-        labels = [line for line in self.line_ids if line.quantity > 0 for _i in range(line.quantity)]
-        return [labels[i:i + 2] for i in range(0, len(labels), 2)]
+        """Tem (mỗi dòng lặp theo số lượng) chia thành hàng, mỗi hàng là một trang 72x22mm.
+
+        Dòng 2 tem/hàng: các tem liên tiếp ghép cặp như cuộn giấy 2 hàng.
+        Dòng 1 tem/hàng: mỗi tem một hàng riêng, phóng to cho đủ khổ.
+        """
+        rows, pending = [], []
+        for line in self.line_ids.filtered(lambda l: l.quantity > 0):
+            if line.labels_per_row == '1':
+                if pending:
+                    rows.append(pending)
+                    pending = []
+                rows.extend([line] for _i in range(line.quantity))
+                continue
+            for _i in range(line.quantity):
+                pending.append(line)
+                if len(pending) == 2:
+                    rows.append(pending)
+                    pending = []
+        if pending:
+            rows.append(pending)
+        return rows
 
     def action_print(self):
         self.ensure_one()
@@ -65,6 +83,10 @@ class ProductItemLabelLine(models.TransientModel):
     wizard_id = fields.Many2one('tiny.product.item.label', required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product', required=True)
     quantity = fields.Integer(string='Labels', default=1, help='Number of labels to print for this product.')
+    labels_per_row = fields.Selection(
+        [('2', '2 per row'), ('1', '1 per row (full width)')], string='Labels per Row',
+        required=True, default='1',
+        help='2: two labels side by side as on the 2-row roll. 1: one enlarged label filling the whole row.')
 
     def _get_label_size(self):
         """Dòng thuộc tính của biến thể, ví dụ 'Size 12'."""
