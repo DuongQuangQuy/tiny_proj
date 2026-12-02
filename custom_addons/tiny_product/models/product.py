@@ -1,9 +1,11 @@
 import logging
+import random
 from datetime import datetime
 from pytz import timezone, UTC
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.barcode import get_barcode_check_digit
 from odoo.tools.date_utils import float_to_time
 
 _logger = logging.getLogger(__name__)
@@ -42,6 +44,11 @@ class ProductTemplate(models.Model):
                 variants.write({'code_fabric': tmpl.code_fabric.id})
         return res
 
+    def action_generate_barcode(self):
+        """Sinh barcode cho mọi biến thể (kể cả đã lưu trữ) của các mẫu sản phẩm đang chọn."""
+        variants = self.with_context(active_test=False).product_variant_ids
+        return variants.action_generate_barcode()
+
 
 class ProductProduct(models.Model):
     _inherit = "product.product"
@@ -51,6 +58,56 @@ class ProductProduct(models.Model):
         'product.product', string='Mã vải', domain="[('categ_id.is_main_fabric', '=', True)]",
         compute='_compute_code_fabric', store=True, readonly=False, precompute=True)
     note = fields.Text(string='Ghi chú')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Sản phẩm tạo mới chưa có barcode thì tự sinh (kể cả sản phẩm do phiếu dự toán tạo).
+        # Context skip_auto_barcode=True để tắt.
+        if not self.env.context.get('skip_auto_barcode'):
+            missing = [vals for vals in vals_list if not vals.get('barcode')]
+            for vals, barcode in zip(missing, self._generate_unique_barcodes(len(missing))):
+                vals['barcode'] = barcode
+        return super().create(vals_list)
+
+    @api.model
+    def _generate_unique_barcodes(self, count):
+        """Trả về `count` barcode 13 số ngẫu nhiên, không trùng nhau và không trùng barcode
+        sản phẩm/đóng gói đã có. 12 số đầu ngẫu nhiên (số đầu khác 0 để không mất khi mở bằng Excel),
+        số cuối là số kiểm tra EAN-13 nên máy quét đọc được như mã EAN-13."""
+        if count <= 0:
+            return []
+        rng = random.SystemRandom()
+        Product = self.sudo().with_context(active_test=False)
+        Packaging = self.env['product.uom'].sudo()
+        result = []
+        while len(result) < count:
+            need = count - len(result)
+            candidates = set()
+            while len(candidates) < need:
+                body = str(rng.randint(1, 9)) + ''.join(str(rng.randint(0, 9)) for _i in range(11))
+                code = body + '0'
+                candidates.add(body + str(get_barcode_check_digit(code)))
+            candidates -= set(result)
+            used = set(Product.search([('barcode', 'in', list(candidates))]).mapped('barcode'))
+            used |= set(Packaging.search([('barcode', 'in', list(candidates))]).mapped('barcode'))
+            result.extend(candidates - used)
+        return result[:count]
+
+    def action_generate_barcode(self):
+        """Sinh barcode cho các sản phẩm đang chọn chưa có barcode (sản phẩm đã có thì giữ nguyên)."""
+        products = self.filtered(lambda p: not p.barcode)
+        for product, barcode in zip(products, self._generate_unique_barcodes(len(products))):
+            product.barcode = barcode
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'success' if products else 'info',
+                'message': _('Generated barcodes for %(count)s product(s).', count=len(products))
+                if products else _('All selected products already have a barcode.'),
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'} if products else False,
+            },
+        }
 
     @api.depends('product_tmpl_id')
     def _compute_code_fabric(self):

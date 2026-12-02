@@ -19,7 +19,7 @@ class TestItemLabel(TransactionCase):
         cls.variant_12, cls.variant_14 = cls.template.product_variant_ids.sorted(
             lambda v: v.product_template_attribute_value_ids.name)
         cls.variant_12.write({'default_code': 'FW26-2409', 'barcode': 'FW262409'})
-        cls.variant_14.write({'default_code': 'FW26-2410'})
+        cls.variant_14.write({'default_code': 'FW26-2410', 'barcode': False})
         cls.pricelist = cls.env['product.pricelist'].create({
             'name': 'Giá USD', 'currency_id': cls.usd.id,
             'item_ids': [(0, 0, {'applied_on': '0_product_variant', 'product_id': cls.variant_12.id,
