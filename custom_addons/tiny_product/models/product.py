@@ -59,9 +59,21 @@ class ProductProduct(models.Model):
             if not variant.code_fabric:
                 variant.code_fabric = variant.product_tmpl_id.code_fabric
 
+    def action_open_item_label(self):
+        """Mở popup in tem item cho các sản phẩm đang chọn."""
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Print Item Labels'),
+            'res_model': 'tiny.product.item.label',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_product_ids': self.ids},
+        }
+
 
 class ProductCategory(models.Model):
     _inherit = "product.category"
 
     is_lining = fields.Boolean(string='NVL vải lót', default=False)
     is_main_fabric = fields.Boolean(string='Main Fabric Material', default=False)
+

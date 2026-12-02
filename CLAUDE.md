@@ -40,6 +40,9 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
 - `tiny_sale_mrp_trial_delivery`: `_get_origin_sale_order` truy ngược từ MO về SO gốc.
 - Portal chi tiết lệnh công việc (`tiny_sale_mrp/views/mrp_workorder_portal_template.xml`) hiện số đo, ghi chú, mã vải,
   họa tiết của dòng SO công ty sản xuất (`mrp.production._get_mrp_sale_line`).
+- `tiny_mrp`: portal lệnh công việc gửi ảnh sang công đoạn khác cùng lệnh sản xuất (`mrp.workorder.image`,
+  `workorder_id` gửi → `target_workorder_id` nhận). Ảnh chỉ xem qua route `/my/workorders/<id>/images/<img>`
+  của công đoạn gửi hoặc nhận; chỉ người gửi xoá được. Backend: tab "Ảnh công đoạn" trên form công đoạn.
 
 ## tiny_sale_mrp: phiếu dự toán
 
@@ -79,6 +82,15 @@ Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo 
   Phiếu đã chốt dùng nút "Tạo BOM công ty SX" (`action_create_mrp_bom`). `_create_bom` lưu trữ mọi BOM cũ của sản phẩm
   ở công ty sản xuất, nên sản phẩm luôn chỉ có một BOM đang dùng.
   Thiếu bảng giá/tỷ giá thì bỏ qua và ghi chatter. `action_convert_to_order` chép `product_id` sang phiếu mới.
+
+## tiny_product: in tem item
+
+Nút "In item" trên form và header list `product.product` (`action_open_item_label`) mở wizard `tiny.product.item.label`:
+chọn bảng giá, mỗi sản phẩm một dòng kèm số tem. Report `tiny_product.report_product_item_label` in giấy nhiệt cuộn 2 hàng:
+tem 35x22mm, khe giữa 2mm, mỗi trang PDF là một hàng 72x22mm (`_get_label_rows` chia cặp). Tem in mã sản phẩm, thuộc tính
+biến thể ("Size 12"), mã vạch Code128 (barcode, không có thì mã sản phẩm), giá theo bảng giá ("975 USD", số chẵn bỏ thập phân).
+Font Barlow Semi Condensed (`static/fonts`, OFL) nhúng thẳng vào report bằng data URI nên wkhtmltopdf không cần tải qua mạng.
+Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtmltopdf dư một trang trắng cuối.
 
 ## Lưu ý khi sửa code
 

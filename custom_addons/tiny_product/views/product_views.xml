@@ -57,4 +57,31 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Nút In item: trên form biến thể và trên header list (chọn nhiều sản phẩm) -->
+    <record id="product_normal_form_view_item_label" model="ir.ui.view">
+        <field name="name">product.product.form.item.label</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_open_item_label" type="object" string="In item" icon="fa-barcode"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_product_tree_view_item_label" model="ir.ui.view">
+        <field name="name">product.product.list.item.label</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_open_item_label" type="object" string="In item" icon="fa-barcode"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
 </odoo>

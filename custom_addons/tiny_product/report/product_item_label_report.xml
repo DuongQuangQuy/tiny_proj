@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Giấy in nhiệt cuộn 2 hàng: tem 35 x 22 mm, khe giữa 2 tem 2 mm => mỗi trang là một hàng 72 x 22 mm -->
+    <record id="paperformat_product_item_label" model="report.paperformat">
+        <field name="name">Tem item 2 hàng 35x22mm</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">72</field>
+        <field name="page_height">22</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_product_item_label" model="ir.actions.report">
+        <field name="name">Tem item</field>
+        <field name="model">tiny.product.item.label</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tiny_product.report_product_item_label</field>
+        <field name="report_file">tiny_product.report_product_item_label</field>
+        <field name="paperformat_id" ref="paperformat_product_item_label"/>
+        <field name="print_report_name">'Tem item'</field>
+    </record>
+
+    <!-- Một tem: mã sản phẩm, thuộc tính (Size 12), mã vạch, giá theo bảng giá (975 USD) -->
+    <template id="report_product_item_label_cell">
+        <td class="o_tiny_item_label" style="width:35mm;padding:0;vertical-align:top;">
+            <div style="height:21mm;overflow:hidden;padding-top:0.8mm;">
+                <div style="font-size:12.5pt;white-space:nowrap;overflow:hidden;">
+                    <t t-esc="line.product_id.default_code or line.product_id.name"/>
+                </div>
+                <div style="font-size:7.5pt;height:3mm;white-space:nowrap;overflow:hidden;">
+                    <t t-esc="line._get_label_size()"/>
+                </div>
+                <t t-set="barcode" t-value="line._get_label_barcode()"/>
+                <div t-if="barcode" style="margin:0.4mm 0;">
+                    <div t-out="barcode"
+                         t-options="{'widget': 'barcode', 'symbology': 'Code128', 'quiet': 0, 'img_style': 'width:31mm;height:7mm;'}"/>
+                </div>
+                <div style="font-size:10pt;white-space:nowrap;">
+                    <t t-esc="line._get_label_price()"/>
+                </div>
+            </div>
+        </td>
+    </template>
+
+    <template id="report_product_item_label">
+        <t t-call="web.html_container">
+            <style>
+                <t t-out="docs[:1]._get_label_font_face()"/>
+                html, body { margin:0 !important; padding:0 !important; }
+                body.container { max-width:none; }
+                .o_tiny_item_row { font-family:'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
+                                   color:#000; line-height:1.05; text-align:center; }
+            </style>
+            <!-- Mỗi trang một hàng 2 tem; hàng đầu không ngắt trang để PDF không dư trang trắng -->
+            <t t-foreach="docs._get_label_rows()" t-as="row">
+                <table class="o_tiny_item_row"
+                       t-attf-style="width:72mm;table-layout:fixed;border-collapse:collapse;#{'' if row_first else 'page-break-before:always;'}">
+                    <tr>
+                        <t t-set="line" t-value="row[0]"/>
+                        <t t-call="tiny_product.report_product_item_label_cell"/>
+                        <td style="width:2mm;padding:0;"/>
+                        <t t-if="len(row) > 1">
+                            <t t-set="line" t-value="row[1]"/>
+                            <t t-call="tiny_product.report_product_item_label_cell"/>
+                        </t>
+                        <td t-else="" style="width:35mm;padding:0;"/>
+                    </tr>
+                </table>
+            </t>
+        </t>
+    </template>
+</odoo>

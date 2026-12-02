@@ -20,3 +20,50 @@ msgstr ""
 #: model:ir.model.fields,field_description:tiny_product.field_product_category__is_main_fabric
 msgid "Main Fabric Material"
 msgstr "NVL vải chính"
+
+#. module: tiny_product
+#: model:ir.model,name:tiny_product.model_tiny_product_item_label
+msgid "Print Product Item Labels"
+msgstr "In tem item sản phẩm"
+
+#. module: tiny_product
+#: model:ir.model,name:tiny_product.model_tiny_product_item_label_line
+msgid "Print Product Item Label Line"
+msgstr "Dòng in tem item sản phẩm"
+
+#. module: tiny_product
+#: model:ir.model.fields,field_description:tiny_product.field_tiny_product_item_label__pricelist_id
+msgid "Pricelist"
+msgstr "Bảng giá"
+
+#. module: tiny_product
+#: model:ir.model.fields,field_description:tiny_product.field_tiny_product_item_label__line_ids
+msgid "Products"
+msgstr "Sản phẩm"
+
+#. module: tiny_product
+#: model:ir.model.fields,field_description:tiny_product.field_tiny_product_item_label_line__product_id
+msgid "Product"
+msgstr "Sản phẩm"
+
+#. module: tiny_product
+#: model:ir.model.fields,field_description:tiny_product.field_tiny_product_item_label_line__quantity
+msgid "Labels"
+msgstr "Số lượng item"
+
+#. module: tiny_product
+#: model:ir.model.fields,help:tiny_product.field_tiny_product_item_label_line__quantity
+msgid "Number of labels to print for this product."
+msgstr "Số tem item in cho sản phẩm này."
+
+#. module: tiny_product
+#. odoo-python
+#: code:addons/tiny_product/models/product.py:0
+msgid "Print Item Labels"
+msgstr "In item"
+
+#. module: tiny_product
+#. odoo-python
+#: code:addons/tiny_product/wizard/product_item_label.py:0
+msgid "Please add at least one product with a label quantity greater than 0."
+msgstr "Vui lòng thêm ít nhất một sản phẩm có số lượng item lớn hơn 0."

@@ -1,3 +1,5 @@
+import base64
+
 import pytz
 
 from odoo import http, fields, _
@@ -130,6 +132,9 @@ class MrpPortal(CustomerPortal):
             'state_label': _STATE_LABEL,
             'state_color': _STATE_COLOR,
             'mrp_reasons': request.env['mrp.reason'].sudo().search([]),
+            'portal_user': user,
+            'image_targets': workorder._get_image_target_workorders(),
+            'can_send_image': workorder.production_state not in ('draft', 'done', 'cancel'),
         }
         vals.update(extra)
         return vals
@@ -141,6 +146,88 @@ class MrpPortal(CustomerPortal):
         if not workorder.exists() or user not in workorder.user_mrp_ids:
             return request.not_found()
         return request.render('tiny_mrp.portal_workorder_detail', self._workorder_detail_values(workorder, user))
+
+    # ===================== ẢNH GỬI GIỮA CÁC CÔNG ĐOẠN =====================
+
+    _WORKORDER_IMAGE_MAX_SIZE = 20 * 1024 * 1024  # 20MB mỗi ảnh trước khi thu nhỏ
+
+    def _get_portal_workorder(self, workorder_id):
+        """Lệnh công việc (sudo) nếu người dùng hiện tại là người thực hiện, không thì None."""
+        workorder = request.env['mrp.workorder'].sudo().browse(workorder_id)
+        if not workorder.exists() or request.env.user not in workorder.user_mrp_ids:
+            return None
+        return workorder
+
+    @http.route('/my/workorders/<int:workorder_id>/images/send', auth='user', website=True, type='http',
+                methods=['POST'])
+    def portal_workorder_image_send(self, workorder_id, target_workorder_id=None, note=None, **kw):
+        user = request.env.user
+        workorder = self._get_portal_workorder(workorder_id)
+        if not workorder:
+            return request.not_found()
+        error = None
+        try:
+            if workorder.production_state in ('draft', 'done', 'cancel'):
+                raise UserError(_('Images cannot be sent for the manufacturing order in its current state.'))
+            targets = workorder._get_image_target_workorders()
+            target = targets.filtered(lambda wo: str(wo.id) == (target_workorder_id or '').strip())
+            if not target:
+                raise UserError(_('Please select the work order to send the images to.'))
+            files = [f for f in request.httprequest.files.getlist('images') if f and f.filename]
+            if not files:
+                raise UserError(_('Please choose at least one image.'))
+            vals_list = []
+            for file in files:
+                data = file.read()
+                if len(data) > self._WORKORDER_IMAGE_MAX_SIZE:
+                    raise UserError(_('Image "%s" is larger than 20MB.', file.filename))
+                if not (file.mimetype or '').startswith('image/'):
+                    raise UserError(_('File "%s" is not an image.', file.filename))
+                vals_list.append({
+                    'workorder_id': workorder.id,
+                    'target_workorder_id': target.id,
+                    'user_id': user.id,
+                    'note': (note or '').strip() or False,
+                    'image': base64.b64encode(data),
+                })
+            request.env['mrp.workorder.image'].sudo().create(vals_list)
+        except UserError as e:
+            error = e.args[0] if e.args else str(e)
+        except Exception as e:
+            error = str(e)
+        if error:
+            return request.render('tiny_mrp.portal_workorder_detail',
+                                  self._workorder_detail_values(workorder, user, error=error))
+        return request.redirect('/my/workorders/%d#o_wo_images' % workorder_id)
+
+    @http.route('/my/workorders/<int:workorder_id>/images/<int:image_id>', auth='user', website=True,
+                type='http')
+    def portal_workorder_image(self, workorder_id, image_id, size=None, **kw):
+        """Ảnh chỉ xem được từ công đoạn gửi hoặc công đoạn nhận."""
+        workorder = self._get_portal_workorder(workorder_id)
+        if not workorder:
+            return request.not_found()
+        image = workorder.sent_image_ids.filtered(lambda img: img.id == image_id)             or workorder.received_image_ids.filtered(lambda img: img.id == image_id)
+        if not image:
+            return request.not_found()
+        field_name = 'image_256' if size == 'small' else 'image'
+        stream = request.env['ir.binary']._get_image_stream_from(
+            image, field_name, filename='workorder_image_%d' % image.id)
+        return stream.get_response()
+
+    @http.route('/my/workorders/<int:workorder_id>/images/<int:image_id>/delete', auth='user', website=True,
+                type='http', methods=['POST'])
+    def portal_workorder_image_delete(self, workorder_id, image_id, **kw):
+        """Chỉ người gửi xoá được ảnh mình đã gửi."""
+        user = request.env.user
+        workorder = self._get_portal_workorder(workorder_id)
+        if not workorder:
+            return request.not_found()
+        image = workorder.sent_image_ids.filtered(lambda img: img.id == image_id and img.user_id == user)
+        if not image:
+            return request.not_found()
+        image.unlink()
+        return request.redirect('/my/workorders/%d#o_wo_images' % workorder_id)
 
     @http.route('/my/workorders/<int:workorder_id>/action', auth='user', website=True, type='http', methods=['POST'])
     def portal_workorder_action(self, workorder_id, action=None, **kw):

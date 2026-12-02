@@ -1,6 +1,7 @@
+import base64
 import re
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 
@@ -56,7 +57,7 @@ class TestPortalProduction(HttpCase):
         operation_vals = []
         for index, (name, is_pattern) in enumerate(operations):
             workcenter = self.env['mrp.workcenter'].create({
-                'name': f'Khu {name}', 'code': f'PASS_{index}', 'is_pattern': is_pattern,
+                'name': f'Khu {name}', 'code': f'PASS_{product.id}_{index}', 'is_pattern': is_pattern,
                 'user_mrp_ids': [(6, 0, admin.ids)]})
             operation_vals.append((0, 0, {'name': name, 'workcenter_id': workcenter.id, 'sequence': index}))
         bom = self.env['mrp.bom'].create({
@@ -109,3 +110,82 @@ class TestPortalProduction(HttpCase):
         pattern.action_pass()
         self.assertTrue(pattern.is_passed)
         self.assertTrue(production.pattern_workorders_done)
+
+    def _png_bytes(self, color='red'):
+        import io
+        from PIL import Image
+        buffer = io.BytesIO()
+        Image.new('RGB', (40, 30), color).save(buffer, 'PNG')
+        return buffer.getvalue()
+
+    def test_05_portal_send_image_between_workorders(self):
+        """Công đoạn A gửi ảnh sang công đoạn B; B thấy ảnh, công đoạn lệnh khác không xem được."""
+        production = self._create_production_with_operations([('Thêu', False), ('May', False)])
+        production.action_confirm_stock()  # để công đoạn May hiện trong danh sách lệnh
+        sender = production.workorder_ids.filtered(lambda wo: wo.name == 'Thêu')
+        receiver = production.workorder_ids - sender
+        other = self._create_production_with_operations([('Thêu', False)]).workorder_ids
+
+        self.authenticate('admin', 'admin')
+        page = self.url_open(f'/my/workorders/{sender.id}')
+        self.assertIn(f'/my/workorders/{sender.id}/images/send', page.text)
+        csrf_token = re.search(r'name="csrf_token"[^>]*?value="([^"]+)"', page.text).group(1)
+        response = self.url_open(
+            f'/my/workorders/{sender.id}/images/send',
+            data={'csrf_token': csrf_token, 'target_workorder_id': receiver.id, 'note': 'Thêu xong'},
+            files=[('images', ('a.png', self._png_bytes('red'), 'image/png')),
+                   ('images', ('b.png', self._png_bytes('blue'), 'image/png'))])
+        self.assertEqual(response.status_code, 200)
+        images = receiver.received_image_ids
+        self.assertEqual(len(images), 2)
+        self.assertEqual(images.workorder_id, sender)
+        self.assertEqual(set(images.mapped('note')), {'Thêu xong'})
+        self.assertEqual(images.user_id, self.env.ref('base.user_admin'))
+
+        # Công đoạn nhận hiển thị ảnh, danh sách lệnh có huy hiệu số ảnh
+        image = images[0]
+        receiver_page = self.url_open(f'/my/workorders/{receiver.id}').text
+        self.assertIn(f'/my/workorders/{receiver.id}/images/{image.id}?size=small', receiver_page)
+        self.assertIn('Thêu xong', receiver_page)
+        self.assertIn('fa-camera', self.url_open('/my/workorders').text)
+        # Xem ảnh được từ công đoạn nhận và gửi; không xem được qua công đoạn lệnh khác
+        full = self.url_open(f'/my/workorders/{receiver.id}/images/{image.id}')
+        self.assertEqual(full.status_code, 200)
+        self.assertTrue(full.headers['Content-Type'].startswith('image/'))
+        self.assertEqual(self.url_open(f'/my/workorders/{sender.id}/images/{image.id}?size=small').status_code, 200)
+        self.assertEqual(self.url_open(f'/my/workorders/{other.id}/images/{image.id}').status_code, 404)
+
+        # Không gửi được sang công đoạn của lệnh khác
+        response = self.url_open(
+            f'/my/workorders/{sender.id}/images/send',
+            data={'csrf_token': csrf_token, 'target_workorder_id': other.id},
+            files=[('images', ('c.png', self._png_bytes(), 'image/png'))])
+        self.assertIn('alert-danger', response.text)
+        self.assertFalse(other.received_image_ids)
+        # File không phải ảnh bị từ chối
+        response = self.url_open(
+            f'/my/workorders/{sender.id}/images/send',
+            data={'csrf_token': csrf_token, 'target_workorder_id': receiver.id},
+            files=[('images', ('x.txt', b'hello', 'text/plain'))])
+        self.assertIn('alert-danger', response.text)
+        self.assertEqual(len(receiver.received_image_ids), 2)
+
+        # Người gửi xoá ảnh đã gửi; công đoạn nhận không xoá được
+        self.assertEqual(self.url_open(f'/my/workorders/{receiver.id}/images/{image.id}/delete',
+                                       data={'csrf_token': csrf_token}).status_code, 404)
+        self.url_open(f'/my/workorders/{sender.id}/images/{image.id}/delete', data={'csrf_token': csrf_token})
+        self.assertFalse(image.exists())
+        self.assertEqual(len(receiver.received_image_ids), 1)
+
+    def test_06_workorder_image_constraints(self):
+        """Không gửi ảnh cho chính mình hoặc cho công đoạn lệnh khác."""
+        production = self._create_production_with_operations([('Rập', True), ('May', False)])
+        other = self._create_production_with_operations([('Thêu', False)]).workorder_ids
+        workorder = production.workorder_ids[0]
+        image = base64.b64encode(self._png_bytes())
+        Image = self.env['mrp.workorder.image']
+        with self.assertRaises(ValidationError):
+            Image.create({'workorder_id': workorder.id, 'target_workorder_id': workorder.id, 'image': image})
+        with self.assertRaises(ValidationError):
+            Image.create({'workorder_id': workorder.id, 'target_workorder_id': other.id, 'image': image})
+        self.assertEqual(workorder._get_image_target_workorders(), production.workorder_ids - workorder)

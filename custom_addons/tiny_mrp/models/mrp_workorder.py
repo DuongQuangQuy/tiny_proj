@@ -15,6 +15,9 @@ class MrpWorkorder(models.Model):
     is_pattern = fields.Boolean(string='Pattern Work Order', compute='_compute_is_pattern', store=True, readonly=False)
     # Công đoạn bỏ qua vì đã có sẵn: hoàn thành không ghi giờ làm, không tính KPI
     is_passed = fields.Boolean(string='Passed (no KPI)', copy=False, readonly=True)
+    # Ảnh gửi qua lại giữa các công đoạn cùng lệnh sản xuất
+    sent_image_ids = fields.One2many('mrp.workorder.image', 'workorder_id', string='Sent Images')
+    received_image_ids = fields.One2many('mrp.workorder.image', 'target_workorder_id', string='Received Images')
 
     @api.depends('workcenter_id', 'workcenter_id.user_mrp_ids')
     def _compute_user_mrp_ids(self):
@@ -26,6 +29,12 @@ class MrpWorkorder(models.Model):
         for record in self:
             # Work order thêm tay không có công đoạn BOM thì lấy theo khu vực sản xuất
             record.is_pattern = (record.operation_id or record.workcenter_id).is_pattern
+
+    def _get_image_target_workorders(self):
+        """Các công đoạn khác cùng lệnh sản xuất có thể nhận ảnh từ công đoạn này."""
+        self.ensure_one()
+        return (self.production_id.workorder_ids - self).filtered(
+            lambda wo: wo.state != 'cancel').sorted(lambda wo: (wo.sequence, wo.id))
 
     def _get_flow_block_reason(self):
         """Lý do công đoạn này chưa được phép bắt đầu theo quy trình rập -> NVL -> kho, hoặc False."""

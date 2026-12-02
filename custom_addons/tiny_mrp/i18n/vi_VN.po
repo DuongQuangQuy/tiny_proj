@@ -1039,3 +1039,168 @@ msgstr "Định mức Sản xuất"
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
 msgid "giờ"
 msgstr "giờ"
+
+#. module: tiny_mrp
+#: model:ir.model,name:tiny_mrp.model_mrp_workorder_image
+msgid "Work Order Image"
+msgstr "Ảnh công đoạn"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__workorder_id
+msgid "From Work Order"
+msgstr "Từ công đoạn"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__target_workorder_id
+msgid "To Work Order"
+msgstr "Đến công đoạn"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__user_id
+msgid "Sent By"
+msgstr "Người gửi"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__image
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__image_256
+msgid "Image"
+msgstr "Ảnh"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder_image__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder__sent_image_ids
+msgid "Sent Images"
+msgstr "Ảnh đã gửi"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder__received_image_ids
+msgid "Received Images"
+msgstr "Ảnh nhận"
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/models/mrp_workorder_image.py:0
+msgid "A work order cannot send images to itself."
+msgstr "Công đoạn không thể gửi ảnh cho chính nó."
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/models/mrp_workorder_image.py:0
+msgid "Images can only be sent to a work order of the same manufacturing order."
+msgstr "Chỉ gửi ảnh được cho công đoạn cùng lệnh sản xuất."
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Images cannot be sent for the manufacturing order in its current state."
+msgstr "Không thể gửi ảnh khi lệnh sản xuất ở trạng thái hiện tại."
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please select the work order to send the images to."
+msgstr "Vui lòng chọn công đoạn nhận ảnh."
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please choose at least one image."
+msgstr "Vui lòng chọn ít nhất một ảnh."
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Image \"%s\" is larger than 20MB."
+msgstr "Ảnh \"%s\" lớn hơn 20MB."
+
+#. module: tiny_mrp
+#. odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "File \"%s\" is not an image."
+msgstr "Tệp \"%s\" không phải là ảnh."
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "<i class=\"fa fa-camera me-1\"/>Ảnh công đoạn"
+msgstr "<i class=\"fa fa-camera me-1\"/>Ảnh công đoạn"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_my_workorders
+msgid "Ảnh nhận từ công đoạn khác"
+msgstr "Ảnh nhận từ công đoạn khác"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Chưa nhận ảnh nào."
+msgstr "Chưa nhận ảnh nào."
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "<i class=\"fa fa-arrow-right me-1 text-muted\"/>Từ:"
+msgstr "<i class=\"fa fa-arrow-right me-1 text-muted\"/>Từ:"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "<i class=\"fa fa-arrow-right me-1 text-muted\"/>Đến:"
+msgstr "<i class=\"fa fa-arrow-right me-1 text-muted\"/>Đến:"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Gửi ảnh sang công đoạn khác"
+msgstr "Gửi ảnh sang công đoạn khác"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Gửi đến công đoạn <span class=\"text-danger\">*</span>"
+msgstr "Gửi đến công đoạn <span class=\"text-danger\">*</span>"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "<option value=\"\">-- Chọn công đoạn --</option>"
+msgstr "<option value=\"\">-- Chọn công đoạn --</option>"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Ảnh <span class=\"text-danger\">*</span>"
+msgstr "Ảnh <span class=\"text-danger\">*</span>"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "Ghi chú"
+msgstr "Ghi chú"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "<i class=\"fa fa-paper-plane me-1\"/> Gửi ảnh"
+msgstr "<i class=\"fa fa-paper-plane me-1\"/> Gửi ảnh"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_workorder_form_view_inherit
+msgid "Ảnh đã gửi"
+msgstr "Ảnh đã gửi"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
+msgid "<i class=\"fa fa-trash me-1\"/> Xoá"
+msgstr "<i class=\"fa fa-trash me-1\"/> Xoá"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_workorder_form_view_inherit
+msgid "Ảnh công đoạn"
+msgstr "Ảnh công đoạn"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_workorder_form_view_inherit
+msgid "Ảnh nhận"
+msgstr "Ảnh nhận"

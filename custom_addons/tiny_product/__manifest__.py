@@ -7,7 +7,7 @@
     'author': "Tiny",
     'website': "https://tiny.com.vn/",
     'category': 'Product',
-    'version': '19.0.0.2',
+    'version': '19.0.0.3',
     'license': 'LGPL-3',
     'depends': [
         'base', 'product'
@@ -15,7 +15,10 @@
     'data': [
         # 'data/sequence.xml',
         # 'views/sale_views.xml',
+        'security/ir.model.access.csv',
         'views/product_views.xml',
+        'wizard/product_item_label_views.xml',
+        'report/product_item_label_report.xml',
         # 'views/account_move_views.xml',
         # 'report/ir_actions_report.xml',
         # 'report/ir_actions_report_templates.xml',

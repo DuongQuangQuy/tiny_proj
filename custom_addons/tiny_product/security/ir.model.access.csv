@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tiny_product_item_label_user,tiny.product.item.label user,model_tiny_product_item_label,base.group_user,1,1,1,1
+access_tiny_product_item_label_line_user,tiny.product.item.label.line user,model_tiny_product_item_label_line,base.group_user,1,1,1,1

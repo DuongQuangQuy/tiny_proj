@@ -48,6 +48,11 @@
                                     <td class="fw-semibold">
                                         <t t-esc="wo.name"/>
                                         <span t-if="wo.is_pattern" class="badge bg-warning text-dark ms-1">Rập</span>
+                                        <!-- Có ảnh từ công đoạn khác gửi đến -->
+                                        <span t-if="wo.received_image_ids" class="badge bg-info text-dark ms-1"
+                                              title="Ảnh nhận từ công đoạn khác">
+                                            <i class="fa fa-camera me-1"/><t t-esc="len(wo.received_image_ids)"/>
+                                        </span>
                                         <t t-if="wo.id in active_wo_ids">
                                             <span class="badge bg-success ms-1">
                                                 <i class="fa fa-play me-1"/>Đang chạy
@@ -332,6 +337,116 @@
                 </div>
             </div>
 
+            <!-- Ảnh gửi qua lại giữa các công đoạn cùng lệnh sản xuất -->
+            <div class="card mt-4 o_wo_images" id="o_wo_images">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fa fa-camera me-1"/>Ảnh công đoạn</h6>
+                </div>
+                <div class="card-body">
+
+                    <!-- Ảnh nhận từ công đoạn khác -->
+                    <h6 class="fw-semibold">
+                        Ảnh nhận từ công đoạn khác
+                        <span class="badge bg-primary ms-1"><t t-esc="len(workorder.received_image_ids)"/></span>
+                    </h6>
+                    <p t-if="not workorder.received_image_ids" class="text-muted small mb-3">Chưa nhận ảnh nào.</p>
+                    <div t-else="" class="d-flex flex-wrap gap-3 mb-3">
+                        <t t-foreach="workorder.received_image_ids" t-as="img">
+                            <div class="o_wo_image border rounded p-1" style="width:150px;">
+                                <a t-attf-href="/my/workorders/#{workorder.id}/images/#{img.id}" target="_blank"
+                                   title="Nhấn để xem ảnh lớn">
+                                    <img t-attf-src="/my/workorders/#{workorder.id}/images/#{img.id}?size=small"
+                                         class="rounded w-100" style="height:140px;object-fit:cover;" loading="lazy"/>
+                                </a>
+                                <div class="small mt-1">
+                                    <div class="fw-semibold text-truncate" t-att-title="img.workorder_id.name">
+                                        <i class="fa fa-arrow-right me-1 text-muted"/>Từ: <t t-esc="img.workorder_id.name"/>
+                                    </div>
+                                    <div class="text-muted text-truncate"><t t-esc="img.user_id.name or ''"/></div>
+                                    <div class="text-muted"><t t-esc="fmt_dt(img.create_date)"/></div>
+                                    <div t-if="img.note" style="white-space:pre-line;"><t t-esc="img.note"/></div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- Gửi ảnh sang công đoạn khác -->
+                    <t t-if="can_send_image and image_targets">
+                        <hr/>
+                        <h6 class="fw-semibold">Gửi ảnh sang công đoạn khác</h6>
+                        <form t-attf-action="/my/workorders/#{workorder.id}/images/send" method="POST"
+                              enctype="multipart/form-data" class="row g-2 mb-3">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-md-4">
+                                <label class="form-label form-label-sm fw-semibold mb-1">
+                                    Gửi đến công đoạn <span class="text-danger">*</span>
+                                </label>
+                                <select name="target_workorder_id" class="form-select form-select-sm" required="required">
+                                    <option value="">-- Chọn công đoạn --</option>
+                                    <t t-foreach="image_targets" t-as="target">
+                                        <option t-att-value="target.id">
+                                            <t t-esc="target.name"/>
+                                            <t t-if="target.workcenter_id"> (<t t-esc="target.workcenter_id.name"/>)</t>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label form-label-sm fw-semibold mb-1">
+                                    Ảnh <span class="text-danger">*</span>
+                                </label>
+                                <input type="file" name="images" accept="image/*" multiple="multiple"
+                                       class="form-control form-control-sm" required="required"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label form-label-sm fw-semibold mb-1">Ghi chú</label>
+                                <input type="text" name="note" class="form-control form-control-sm"/>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-paper-plane me-1"/> Gửi ảnh
+                                </button>
+                            </div>
+                        </form>
+                    </t>
+
+                    <!-- Ảnh công đoạn này đã gửi -->
+                    <t t-if="workorder.sent_image_ids">
+                        <hr/>
+                        <h6 class="fw-semibold">
+                            Ảnh đã gửi
+                            <span class="badge bg-secondary ms-1"><t t-esc="len(workorder.sent_image_ids)"/></span>
+                        </h6>
+                        <div class="d-flex flex-wrap gap-3">
+                            <t t-foreach="workorder.sent_image_ids" t-as="img">
+                                <div class="o_wo_image border rounded p-1" style="width:150px;">
+                                    <a t-attf-href="/my/workorders/#{workorder.id}/images/#{img.id}" target="_blank"
+                                       title="Nhấn để xem ảnh lớn">
+                                        <img t-attf-src="/my/workorders/#{workorder.id}/images/#{img.id}?size=small"
+                                             class="rounded w-100" style="height:140px;object-fit:cover;" loading="lazy"/>
+                                    </a>
+                                    <div class="small mt-1">
+                                        <div class="fw-semibold text-truncate" t-att-title="img.target_workorder_id.name">
+                                            <i class="fa fa-arrow-right me-1 text-muted"/>Đến: <t t-esc="img.target_workorder_id.name"/>
+                                        </div>
+                                        <div class="text-muted text-truncate"><t t-esc="img.user_id.name or ''"/></div>
+                                        <div class="text-muted"><t t-esc="fmt_dt(img.create_date)"/></div>
+                                        <div t-if="img.note" style="white-space:pre-line;"><t t-esc="img.note"/></div>
+                                    </div>
+                                    <form t-if="img.user_id == portal_user"
+                                          t-attf-action="/my/workorders/#{workorder.id}/images/#{img.id}/delete"
+                                          method="POST" class="mt-1" onsubmit="return confirm('Xoá ảnh này?');">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                            <i class="fa fa-trash me-1"/> Xoá
+                                        </button>
+                                    </form>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </div>
 
 </div>
         </t>
