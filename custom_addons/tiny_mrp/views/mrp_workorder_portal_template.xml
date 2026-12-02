@@ -338,6 +338,16 @@
             </div>
 
             <!-- Ảnh gửi qua lại giữa các công đoạn cùng lệnh sản xuất -->
+            <t t-call="tiny_mrp.portal_workorder_images_card"/>
+
+</div>
+        </t>
+    </template>
+
+    <!-- ===================== ẢNH CÔNG ĐOẠN (dùng chung) ===================== -->
+    <!-- Cần: workorder, image_targets, can_send_image, portal_user, fmt_dt.
+         image_return (tuỳ chọn): trang quay về sau khi gửi/xoá ảnh, vd "history". -->
+    <template id="portal_workorder_images_card" name="Ảnh công đoạn">
             <div class="card mt-4 o_wo_images" id="o_wo_images">
                 <div class="card-header">
                     <h6 class="mb-0"><i class="fa fa-camera me-1"/>Ảnh công đoạn</h6>
@@ -377,6 +387,7 @@
                         <form t-attf-action="/my/workorders/#{workorder.id}/images/send" method="POST"
                               enctype="multipart/form-data" class="row g-2 mb-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input t-if="image_return" type="hidden" name="image_return" t-att-value="image_return"/>
                             <div class="col-md-4">
                                 <label class="form-label form-label-sm fw-semibold mb-1">
                                     Gửi đến công đoạn <span class="text-danger">*</span>
@@ -437,6 +448,7 @@
                                           t-attf-action="/my/workorders/#{workorder.id}/images/#{img.id}/delete"
                                           method="POST" class="mt-1" onsubmit="return confirm('Xoá ảnh này?');">
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input t-if="image_return" type="hidden" name="image_return" t-att-value="image_return"/>
                                         <button type="submit" class="btn btn-outline-danger btn-sm w-100">
                                             <i class="fa fa-trash me-1"/> Xoá
                                         </button>
@@ -447,9 +459,6 @@
                     </t>
                 </div>
             </div>
-
-</div>
-        </t>
     </template>
 
     <!-- ===================== PRODUCTIVITY PAGE ===================== -->

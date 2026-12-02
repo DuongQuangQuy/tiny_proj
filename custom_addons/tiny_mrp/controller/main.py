@@ -134,7 +134,7 @@ class MrpPortal(CustomerPortal):
             'mrp_reasons': request.env['mrp.reason'].sudo().search([]),
             'portal_user': user,
             'image_targets': workorder._get_image_target_workorders(),
-            'can_send_image': workorder.production_state not in ('draft', 'done', 'cancel'),
+            'can_send_image': self._can_send_workorder_image(workorder),
         }
         vals.update(extra)
         return vals
@@ -151,6 +151,17 @@ class MrpPortal(CustomerPortal):
 
     _WORKORDER_IMAGE_MAX_SIZE = 20 * 1024 * 1024  # 20MB mỗi ảnh trước khi thu nhỏ
 
+    def _can_send_workorder_image(self, workorder):
+        """Công đoạn đã hoàn thành vẫn gửi ảnh được, chỉ chặn khi công đoạn hoặc lệnh sản xuất đã huỷ."""
+        return workorder.state != 'cancel' and workorder.production_state != 'cancel'
+
+    def _workorder_image_response(self, workorder, user, error=None, image_return=None):
+        """Trang trả về sau khi gửi/xoá ảnh. image_return cho phép module khác quay về trang của nó."""
+        if error:
+            return request.render('tiny_mrp.portal_workorder_detail',
+                                  self._workorder_detail_values(workorder, user, error=error))
+        return request.redirect('/my/workorders/%d#o_wo_images' % workorder.id)
+
     def _get_portal_workorder(self, workorder_id):
         """Lệnh công việc (sudo) nếu người dùng hiện tại là người thực hiện, không thì None."""
         workorder = request.env['mrp.workorder'].sudo().browse(workorder_id)
@@ -160,14 +171,15 @@ class MrpPortal(CustomerPortal):
 
     @http.route('/my/workorders/<int:workorder_id>/images/send', auth='user', website=True, type='http',
                 methods=['POST'])
-    def portal_workorder_image_send(self, workorder_id, target_workorder_id=None, note=None, **kw):
+    def portal_workorder_image_send(self, workorder_id, target_workorder_id=None, note=None, image_return=None,
+                                    **kw):
         user = request.env.user
         workorder = self._get_portal_workorder(workorder_id)
         if not workorder:
             return request.not_found()
         error = None
         try:
-            if workorder.production_state in ('draft', 'done', 'cancel'):
+            if not self._can_send_workorder_image(workorder):
                 raise UserError(_('Images cannot be sent for the manufacturing order in its current state.'))
             targets = workorder._get_image_target_workorders()
             target = targets.filtered(lambda wo: str(wo.id) == (target_workorder_id or '').strip())
@@ -195,10 +207,7 @@ class MrpPortal(CustomerPortal):
             error = e.args[0] if e.args else str(e)
         except Exception as e:
             error = str(e)
-        if error:
-            return request.render('tiny_mrp.portal_workorder_detail',
-                                  self._workorder_detail_values(workorder, user, error=error))
-        return request.redirect('/my/workorders/%d#o_wo_images' % workorder_id)
+        return self._workorder_image_response(workorder, user, error=error, image_return=image_return)
 
     @http.route('/my/workorders/<int:workorder_id>/images/<int:image_id>', auth='user', website=True,
                 type='http')
@@ -217,7 +226,7 @@ class MrpPortal(CustomerPortal):
 
     @http.route('/my/workorders/<int:workorder_id>/images/<int:image_id>/delete', auth='user', website=True,
                 type='http', methods=['POST'])
-    def portal_workorder_image_delete(self, workorder_id, image_id, **kw):
+    def portal_workorder_image_delete(self, workorder_id, image_id, image_return=None, **kw):
         """Chỉ người gửi xoá được ảnh mình đã gửi."""
         user = request.env.user
         workorder = self._get_portal_workorder(workorder_id)
@@ -227,7 +236,7 @@ class MrpPortal(CustomerPortal):
         if not image:
             return request.not_found()
         image.unlink()
-        return request.redirect('/my/workorders/%d#o_wo_images' % workorder_id)
+        return self._workorder_image_response(workorder, user, image_return=image_return)
 
     @http.route('/my/workorders/<int:workorder_id>/action', auth='user', website=True, type='http', methods=['POST'])
     def portal_workorder_action(self, workorder_id, action=None, **kw):

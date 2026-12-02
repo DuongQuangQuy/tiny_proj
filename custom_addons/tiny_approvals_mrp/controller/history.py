@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from odoo import http
 from odoo.http import request
 from odoo.osv import expression
@@ -74,6 +76,26 @@ class MrpHistoryPortal(MrpReviewPortal):
             **self._review_common_values(),
         }
 
+    # ------------------------------------------------------------------
+    # Ảnh công đoạn trên trang lịch sử
+    # ------------------------------------------------------------------
+    def _get_portal_workorder(self, workorder_id):
+        """Người có công đoạn trong lịch sử (đã bấm giờ dù không còn được giao) cũng gửi/xem ảnh được."""
+        workorder = super()._get_portal_workorder(workorder_id)
+        if workorder:
+            return workorder
+        return request.env['mrp.workorder'].sudo().search(
+            expression.AND([[('id', '=', workorder_id)], self._history_domain(request.env.user)]),
+            limit=1) or None
+
+    def _workorder_image_response(self, workorder, user, error=None, image_return=None):
+        if image_return != 'history':
+            return super()._workorder_image_response(workorder, user, error=error, image_return=image_return)
+        url = '/my/workorder-history/%d' % workorder.id
+        if error:
+            url += '?' + urlencode({'image_error': error})
+        return request.redirect(url + '#o_wo_images')
+
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if 'workorder_history_count' in counters:
@@ -132,7 +154,7 @@ class MrpHistoryPortal(MrpReviewPortal):
     # Chi tiết lịch sử 1 công đoạn
     # ------------------------------------------------------------------
     @http.route('/my/workorder-history/<int:workorder_id>', auth='user', website=True, type='http')
-    def portal_workorder_history_detail(self, workorder_id, **kw):
+    def portal_workorder_history_detail(self, workorder_id, image_error=None, **kw):
         user = request.env.user
         workorder = request.env['mrp.workorder'].sudo().search(
             expression.AND([[('id', '=', workorder_id)], self._history_domain(user)]), limit=1)
@@ -154,5 +176,11 @@ class MrpHistoryPortal(MrpReviewPortal):
             'returns_out': workorder.env['mrp.workorder.return'].search(
                 [('from_workorder_id', '=', workorder.id), ('state', '!=', 'cancel')], order='id'),
             'product_image_src': self._get_product_image_src(workorder.production_id.product_id),
+            # Khối "Ảnh công đoạn" dùng chung với trang chi tiết lệnh công việc
+            'portal_user': user,
+            'image_targets': workorder._get_image_target_workorders(),
+            'can_send_image': self._can_send_workorder_image(workorder),
+            'image_return': 'history',
+            'image_error': image_error,
             **self._history_common_values(),
         })
