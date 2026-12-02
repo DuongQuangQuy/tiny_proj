@@ -64,6 +64,10 @@
                     <button name="action_create_mrp_bom" type="object" string="Tạo BOM công ty SX"
                             invisible="estimate_type != 'price' or state != 'done'"
                             confirm="Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu này? BOM cũ của sản phẩm sẽ được lưu trữ."/>
+                    <button name="action_merge_duplicate_products" type="object" string="Xoá sản phẩm trùng"
+                            groups="sales_team.group_sale_manager"
+                            invisible="estimate_type != 'price' or state != 'done'"
+                            confirm="Gộp sản phẩm do phiếu này tạo trùng tên với sản phẩm có trước: phiếu, BOM và bảng giá chuyển sang sản phẩm cũ, bản trùng bị xoá (còn chứng từ thì lưu trữ). Tiếp tục?"/>
                     <button name="action_convert_to_order" type="object" string="Chuyển thành dự toán đơn hàng"
                             invisible="estimate_type != 'price' or state not in ('draft', 'done')"
                             confirm="Tạo phiếu dự toán đơn hàng mới từ phiếu tính giá này? Phiếu gốc giữ nguyên."/>
@@ -480,5 +484,14 @@
             <p>Tính giá sản phẩm theo công thức báo giá, không cần khách hàng và không tạo đơn hàng.
                Khi khách đồng ý, chuyển phiếu thành dự toán đơn hàng.</p>
         </field>
+    </record>
+    <record id="action_server_merge_duplicate_products" model="ir.actions.server">
+        <field name="name">Xoá sản phẩm trùng</field>
+        <field name="model_id" ref="model_sale_estimate"/>
+        <field name="binding_model_id" ref="model_sale_estimate"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_merge_duplicate_products()</field>
     </record>
 </odoo>

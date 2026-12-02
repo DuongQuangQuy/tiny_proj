@@ -695,3 +695,41 @@ class TestSaleEstimate(TransactionCase):
         estimate.action_create_mrp_bom()
         self.assertEqual(line.product_id.product_tmpl_id, template)
         self.assertEqual(line.bom_id.product_tmpl_id, template)
+
+    def test_38_merge_duplicate_products_from_bom_button(self):
+        """Dọn sản phẩm thừa do nút Tạo BOM (bản cũ) tạo: phiếu, BOM, bảng giá chuyển sang sản phẩm có trước, bản thừa bị xoá."""
+        attribute = self._create_size_attribute()
+        original = self.env['product.template'].create({
+            'name': 'Dam may do', 'type': 'consu', 'company_id': False,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id, 'value_ids': [Command.set(attribute.value_ids.ids)]})],
+        })
+        estimate = self._create_price_estimate(
+            bom_line_ids=[Command.create({'product_id': self.fabric.id, 'product_qty': 2})],
+            operation_ids=[Command.create({'workcenter_id': self.service_workcenter.id})])
+        estimate.write({'state': 'done'})
+        line = estimate.sudo().line_ids
+        # Giả lập bản thừa do nút Tạo BOM cũ tạo
+        duplicate = self.env['product.product'].create({'name': 'Dam may do', 'type': 'consu', 'company_id': False})
+        line.product_id = duplicate
+        line._create_bom(self.mrp_company)
+        pricelist = self.env['product.pricelist'].create({'name': 'Local', 'item_ids': [Command.create({
+            'applied_on': '1_product', 'product_tmpl_id': duplicate.product_tmpl_id.id,
+            'compute_price': 'fixed', 'fixed_price': 10})]})
+        duplicate_tmpl_id = duplicate.product_tmpl_id.id
+
+        manager = new_test_user(
+            self.env, login='estimate_manager', groups='sales_team.group_sale_manager',
+            company_id=self.service_company.id, company_ids=[Command.set(self.service_company.ids)])
+        with self.assertRaises(UserError):
+            estimate.with_user(self.salesman).action_merge_duplicate_products()
+        estimate.with_user(manager).action_merge_duplicate_products()
+
+        self.assertEqual(line.product_id.product_tmpl_id, original)
+        self.assertFalse(self.env['product.template'].with_context(active_test=False).browse(duplicate_tmpl_id).exists())
+        self.assertEqual(self._active_boms(line.product_id), line.bom_id)
+        self.assertEqual(line.bom_id.product_tmpl_id, original)
+        self.assertEqual(pricelist.item_ids.product_tmpl_id, original)
+        # Bấm lại: không còn gì để gộp
+        estimate.with_user(manager).action_merge_duplicate_products()
+        self.assertEqual(line.product_id.product_tmpl_id, original)

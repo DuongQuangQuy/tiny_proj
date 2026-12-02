@@ -1968,3 +1968,15 @@ msgstr "Tạo BOM ở công ty sản xuất cho các sản phẩm của phiếu 
 #: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
 msgid "Several products are named %s. Please archive the duplicates before continuing."
 msgstr "Có nhiều sản phẩm tên %s. Hãy lưu trữ các sản phẩm trùng trước khi tiếp tục."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Only sales administrators can merge duplicate products."
+msgstr "Chỉ quản trị bán hàng mới được gộp sản phẩm trùng."
+
+#. module: tiny_sale_mrp
+#. odoo-python
+#: code:addons/tiny_sale_mrp/models/sale_estimate.py:0
+msgid "Merged duplicate products into existing products. Deleted: %(deleted)s. Archived (still referenced): %(archived)s."
+msgstr "Đã gộp sản phẩm trùng vào sản phẩm có trước. Đã xoá: %(deleted)s. Đã lưu trữ (còn chứng từ): %(archived)s."
