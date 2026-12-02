@@ -610,3 +610,74 @@ class TestSaleEstimate(TransactionCase):
         estimate.line_ids.operation_ids.workcenter_id = self.other_workcenter
         with self.assertRaises(UserError):
             estimate.action_create_mrp_bom()  # khu vực không có mã ở công ty sản xuất
+
+    def _create_size_attribute(self):
+        attribute = self.env['product.attribute'].create({
+            'name': 'Size', 'value_ids': [Command.create({'name': '4'}), Command.create({'name': '6'})]})
+        return attribute
+
+    def test_34_button_reuses_existing_product_with_variants(self):
+        """Phiếu chốt trước khi chốt giá tạo sản phẩm: bấm Tạo BOM dùng lại sản phẩm cùng tên đã có biến thể,
+        không tạo sản phẩm trùng; BOM và điểm kiểm tra áp cho mọi biến thể."""
+        attribute = self._create_size_attribute()
+        template = self.env['product.template'].create({
+            'name': 'Dam may do', 'type': 'consu', 'is_storable': True, 'company_id': False,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id, 'value_ids': [Command.set(attribute.value_ids.ids)]})],
+        })
+        estimate = self._create_price_estimate(
+            bom_line_ids=[Command.create({'product_id': self.fabric.id, 'product_qty': 2})],
+            operation_ids=[Command.create({
+                'workcenter_id': self.service_workcenter.id,
+                'instruction_ids': [Command.create({'title': 'Kiem tra', 'test_type': 'instructions'})],
+            })])
+        # Giả lập phiếu chốt cũ: dòng chưa có sản phẩm
+        estimate.write({'state': 'done'})
+        estimate.with_user(self.salesman).action_create_mrp_bom()
+
+        line = estimate.sudo().line_ids
+        self.assertEqual(line.product_id.product_tmpl_id, template)
+        self.assertEqual(self.env['product.template'].search_count([('name', '=', 'Dam may do')]), 1)
+        bom = line.bom_id
+        self.assertEqual(bom.product_tmpl_id, template)
+        self.assertFalse(bom.product_id)
+        self.assertEqual(bom.product_uom_id, template.uom_id)
+        self.assertEqual(bom.operation_ids.quality_point_ids.product_ids, template.product_variant_ids)
+        for variant in template.product_variant_ids:
+            self.assertEqual(
+                self.env['mrp.bom'].sudo().with_company(self.mrp_company)._bom_find(
+                    variant, company_id=self.mrp_company.id)[variant], bom)
+            self.assertEqual(variant.code_fabric, line.code_fabric)
+
+    def test_35_linked_product_gets_variants_after_import(self):
+        """Sản phẩm từ phiếu được thêm biến thể (import): phiếu chuyển sang biến thể trùng kích thước, BOM dùng chung."""
+        estimate = self._create_price_estimate(
+            product_size='6',
+            bom_line_ids=[Command.create({'product_id': self.fabric.id, 'product_qty': 2})],
+            operation_ids=[Command.create({'workcenter_id': self.service_workcenter.id})])
+        estimate.action_done()
+        line = estimate.sudo().line_ids
+        template = line.product_id.product_tmpl_id
+        attribute = self._create_size_attribute()
+        template.write({'attribute_line_ids': [Command.create({
+            'attribute_id': attribute.id, 'value_ids': [Command.set(attribute.value_ids.ids)]})]})
+        self.assertEqual(len(template.product_variant_ids), 2)
+
+        estimate.action_create_mrp_bom()
+        self.assertTrue(line.product_id.active)
+        self.assertEqual(line.product_id.product_template_attribute_value_ids.name, '6')
+        self.assertEqual(self._active_boms(line.product_id), line.bom_id)
+        self.assertEqual(self.env['product.template'].search_count([('name', '=', 'Dam may do')]), 1)
+
+        # Chốt giá lại cũng dùng lại sản phẩm, không tạo thêm
+        estimate.state = 'draft'
+        estimate.action_done()
+        self.assertEqual(line.product_id.product_tmpl_id, template)
+        self.assertEqual(self.env['product.template'].search_count([('name', '=', 'Dam may do')]), 1)
+
+    def test_36_duplicate_named_products_block(self):
+        for _i in range(2):
+            self.env['product.template'].create({'name': 'Dam may do', 'type': 'consu', 'company_id': False})
+        estimate = self._create_price_estimate()
+        with self.assertRaises(UserError):
+            estimate.action_done()
