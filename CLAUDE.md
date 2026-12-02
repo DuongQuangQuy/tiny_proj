@@ -92,6 +92,14 @@ biến thể ("Size 12"), mã vạch Code128 (barcode, không có thì mã sản
 Font Barlow Semi Condensed (`static/fonts`, OFL) nhúng thẳng vào report bằng data URI nên wkhtmltopdf không cần tải qua mạng.
 Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtmltopdf dư một trang trắng cuối.
 
+## tiny_product: tự sinh barcode
+
+`product.product.create` tự điền `barcode` khi trống (cả biến thể và sản phẩm do phiếu dự toán tạo; context
+`skip_auto_barcode=True` để tắt). `_generate_unique_barcodes` sinh 13 số: 12 số ngẫu nhiên (số đầu khác 0) + số kiểm tra EAN-13,
+bỏ số trùng barcode sản phẩm (kể cả lưu trữ) hoặc đóng gói (`product.uom`) rồi sinh lại. Hành động "Sinh barcode"
+(`action_generate_barcode`, trên list/form `product.product` và `product.template`, nhóm quản lý sản phẩm) điền cho sản phẩm
+cũ chưa có barcode, sản phẩm đã có giữ nguyên.
+
 ## Lưu ý khi sửa code
 
 - Dữ liệu của công ty sản xuất phải đọc bằng `sudo().with_company(...)`. `standard_price` phụ thuộc công ty

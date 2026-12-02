@@ -67,3 +67,15 @@ msgstr "In item"
 #: code:addons/tiny_product/wizard/product_item_label.py:0
 msgid "Please add at least one product with a label quantity greater than 0."
 msgstr "Vui lòng thêm ít nhất một sản phẩm có số lượng item lớn hơn 0."
+
+#. module: tiny_product
+#. odoo-python
+#: code:addons/tiny_product/models/product.py:0
+msgid "Generated barcodes for %(count)s product(s)."
+msgstr "Đã sinh barcode cho %(count)s sản phẩm."
+
+#. module: tiny_product
+#. odoo-python
+#: code:addons/tiny_product/models/product.py:0
+msgid "All selected products already have a barcode."
+msgstr "Các sản phẩm đã chọn đều đã có barcode."
