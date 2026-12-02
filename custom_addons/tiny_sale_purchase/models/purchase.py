@@ -17,11 +17,19 @@ class PurchaseOrder(models.Model):
     def button_confirm(self):
         res = super().button_confirm()
         for rec in self:
-            if rec.company_id.is_service and bool(rec._get_sale_orders()):
+            if rec.company_id.is_service and (bool(rec._get_sale_orders()) or rec._is_purchase_from_mrp_company()):
                 manufacturing_so = rec._create_sale_company_mrp()
                 if manufacturing_so:
                     rec.sale_multi_origin = manufacturing_so.name
         return res
+
+    def _is_purchase_from_mrp_company(self):
+        """PO tạo tay (không từ SO) chỉ đẩy sang cty sản xuất khi nhà cung cấp là chính cty sản xuất"""
+        self.ensure_one()
+        mrp_company = self.env['res.company'].sudo().search([('is_mrp', '=', True)], limit=1)
+        if not mrp_company or not self.partner_id:
+            return False
+        return self.partner_id.commercial_partner_id == mrp_company.partner_id.commercial_partner_id
 
     def _create_sale_company_mrp(self):
         """Tạo Sale Order cho công ty sản xuất (is_mrp = True)"""
