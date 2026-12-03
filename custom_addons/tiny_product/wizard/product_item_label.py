@@ -38,7 +38,7 @@ class ProductItemLabel(models.TransientModel):
         if 'line_ids' in fields_list and not res.get('line_ids'):
             # Mở từ form hoặc list sản phẩm: mỗi sản phẩm được chọn một dòng, mặc định 1 tem
             products = self.env['product.product'].browse(self.env.context.get('default_product_ids') or [])
-            res['line_ids'] = [fields.Command.create({'product_id': product.id, 'quantity': 1, 'labels_per_row': '1'})
+            res['line_ids'] = [fields.Command.create({'product_id': product.id, 'quantity': 1})
                                for product in products]
         return res
 
@@ -85,7 +85,7 @@ class ProductItemLabelLine(models.TransientModel):
     quantity = fields.Integer(string='Labels', default=1, help='Number of labels to print for this product.')
     labels_per_row = fields.Selection(
         [('2', '2 per row'), ('1', '1 per row (full width)')], string='Labels per Row',
-        required=True, default='1',
+        required=True, default='2',
         help='2: two labels side by side as on the 2-row roll. 1: one enlarged label filling the whole row.')
 
     def _get_label_size(self):

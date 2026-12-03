@@ -37,8 +37,8 @@ class TestItemLabel(TransactionCase):
         wizard = self._open_wizard(self.variant_12 | self.variant_14)
         self.assertEqual(wizard.line_ids.product_id, self.variant_12 | self.variant_14)
         self.assertEqual(wizard.line_ids.mapped('quantity'), [1, 1])
-        # Mặc định 1 tem/hàng (tem to)
-        self.assertEqual(wizard.line_ids.mapped('labels_per_row'), ['1', '1'])
+        # Mặc định 2 tem/hàng
+        self.assertEqual(wizard.line_ids.mapped('labels_per_row'), ['2', '2'])
         line_12 = wizard.line_ids.filtered(lambda l: l.product_id == self.variant_12)
         line_14 = wizard.line_ids - line_12
         self.assertEqual(line_12._get_label_size(), 'Size 12')

@@ -93,7 +93,7 @@ Nút "In item" trên form và header list `product.product` (`action_open_item_l
 chọn bảng giá, mỗi sản phẩm một dòng kèm số tem. Report `tiny_product.report_product_item_label` in giấy nhiệt cuộn 2 hàng:
 tem 35x22mm, khe giữa 2mm, mỗi trang PDF là một hàng 72x22mm (`_get_label_rows` chia cặp). Tem in mã sản phẩm, thuộc tính
 biến thể ("Size 12"), mã vạch Code128 (barcode, không có thì mã sản phẩm), giá theo bảng giá ("975 USD", số chẵn bỏ thập phân).
-Cột "Số tem/hàng" (`labels_per_row`, mặc định 1) trên từng dòng: 1 = mỗi tem một trang, phóng to phủ cả 72x22mm
+Cột "Số tem/hàng" (`labels_per_row`, mặc định 2) trên từng dòng: 1 = mỗi tem một trang, phóng to phủ cả 72x22mm
 (`report_product_item_label_cell_full`); 2 = ghép cặp các tem liên tiếp như cũ. Trộn được trong một lần in.
 Font Barlow Semi Condensed (`static/fonts`, OFL) nhúng thẳng vào report bằng data URI nên wkhtmltopdf không cần tải qua mạng.
 Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtmltopdf dư một trang trắng cuối.
