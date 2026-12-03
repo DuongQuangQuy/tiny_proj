@@ -101,10 +101,12 @@ Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtm
 ## tiny_product: tự sinh barcode
 
 `product.product.create` tự điền `barcode` khi trống (cả biến thể và sản phẩm do phiếu dự toán tạo; context
-`skip_auto_barcode=True` để tắt). `_generate_unique_barcodes` sinh 13 số: 12 số ngẫu nhiên (số đầu khác 0) + số kiểm tra EAN-13,
+`skip_auto_barcode=True` để tắt). `_generate_unique_barcodes` sinh 8 số: 7 số ngẫu nhiên (số đầu khác 0) + số kiểm tra EAN-8,
 bỏ số trùng barcode sản phẩm (kể cả lưu trữ) hoặc đóng gói (`product.uom`) rồi sinh lại. Hành động "Sinh barcode"
 (`action_generate_barcode`, trên list/form `product.product` và `product.template`, nhóm quản lý sản phẩm) điền cho sản phẩm
 cũ chưa có barcode, sản phẩm đã có giữ nguyên.
+Hành động "Đổi barcode sang 8 số" (`action_shorten_barcode`) thay mã toàn số dài hơn 8 số (mã 13 số sinh trước đây,
+in tràn tem) và mã trống bằng mã 8 số mới; mã có chữ hoặc đã ngắn giữ nguyên.
 
 ## Lưu ý khi sửa code
 

@@ -20,4 +20,25 @@
         <field name="state">code</field>
         <field name="code">action = records.action_generate_barcode()</field>
     </record>
+
+    <!-- Hành động "Đổi barcode sang 8 số": thay mã số dài (13 số sinh trước đây) bằng mã 8 số cho vừa tem -->
+    <record id="action_server_product_shorten_barcode" model="ir.actions.server">
+        <field name="name">Đổi barcode sang 8 số</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system')), (4, ref('product.group_product_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_shorten_barcode()</field>
+    </record>
+
+    <record id="action_server_product_template_shorten_barcode" model="ir.actions.server">
+        <field name="name">Đổi barcode sang 8 số</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system')), (4, ref('product.group_product_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_shorten_barcode()</field>
+    </record>
 </odoo>

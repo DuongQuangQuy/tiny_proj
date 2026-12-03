@@ -49,6 +49,11 @@ class ProductTemplate(models.Model):
         variants = self.with_context(active_test=False).product_variant_ids
         return variants.action_generate_barcode()
 
+    def action_shorten_barcode(self):
+        """Đổi barcode số dài (vd 13 số đã sinh trước) sang 8 số cho mọi biến thể của các mẫu đang chọn."""
+        variants = self.with_context(active_test=False).product_variant_ids
+        return variants.action_shorten_barcode()
+
 
 class ProductProduct(models.Model):
     _inherit = "product.product"
@@ -71,9 +76,9 @@ class ProductProduct(models.Model):
 
     @api.model
     def _generate_unique_barcodes(self, count):
-        """Trả về `count` barcode 13 số ngẫu nhiên, không trùng nhau và không trùng barcode
-        sản phẩm/đóng gói đã có. 12 số đầu ngẫu nhiên (số đầu khác 0 để không mất khi mở bằng Excel),
-        số cuối là số kiểm tra EAN-13 nên máy quét đọc được như mã EAN-13."""
+        """Trả về `count` barcode 8 số ngẫu nhiên, không trùng nhau và không trùng barcode
+        sản phẩm/đóng gói đã có. 7 số đầu ngẫu nhiên (số đầu khác 0 để không mất khi mở bằng Excel),
+        số cuối là số kiểm tra EAN-8 nên máy quét đọc được như mã EAN-8."""
         if count <= 0:
             return []
         rng = random.SystemRandom()
@@ -84,7 +89,7 @@ class ProductProduct(models.Model):
             need = count - len(result)
             candidates = set()
             while len(candidates) < need:
-                body = str(rng.randint(1, 9)) + ''.join(str(rng.randint(0, 9)) for _i in range(11))
+                body = str(rng.randint(1, 9)) + ''.join(str(rng.randint(0, 9)) for _i in range(6))
                 code = body + '0'
                 candidates.add(body + str(get_barcode_check_digit(code)))
             candidates -= set(result)
@@ -93,21 +98,37 @@ class ProductProduct(models.Model):
             result.extend(candidates - used)
         return result[:count]
 
-    def action_generate_barcode(self):
-        """Sinh barcode cho các sản phẩm đang chọn chưa có barcode (sản phẩm đã có thì giữ nguyên)."""
-        products = self.filtered(lambda p: not p.barcode)
-        for product, barcode in zip(products, self._generate_unique_barcodes(len(products))):
-            product.barcode = barcode
+    def _barcode_notification(self, products, message, empty_message):
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'type': 'success' if products else 'info',
-                'message': _('Generated barcodes for %(count)s product(s).', count=len(products))
-                if products else _('All selected products already have a barcode.'),
+                'message': message if products else empty_message,
                 'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'} if products else False,
             },
         }
+
+    def _assign_new_barcodes(self):
+        for product, barcode in zip(self, self._generate_unique_barcodes(len(self))):
+            product.barcode = barcode
+
+    def action_generate_barcode(self):
+        """Sinh barcode cho các sản phẩm đang chọn chưa có barcode (sản phẩm đã có thì giữ nguyên)."""
+        products = self.filtered(lambda p: not p.barcode)
+        products._assign_new_barcodes()
+        return self._barcode_notification(
+            products, _('Generated barcodes for %(count)s product(s).', count=len(products)),
+            _('All selected products already have a barcode.'))
+
+    def action_shorten_barcode(self):
+        """Đổi sang barcode 8 số cho sản phẩm đang chọn có barcode toàn số dài hơn 8 số (như mã 13 số
+        sinh trước đây, in tràn tem) hoặc chưa có barcode. Barcode có chữ hoặc đã ngắn thì giữ nguyên."""
+        products = self.filtered(lambda p: not p.barcode or (p.barcode.isdigit() and len(p.barcode) > 8))
+        products._assign_new_barcodes()
+        return self._barcode_notification(
+            products, _('Changed barcodes of %(count)s product(s) to 8 digits.', count=len(products)),
+            _('No selected product has a numeric barcode longer than 8 digits.'))
 
     @api.depends('product_tmpl_id')
     def _compute_code_fabric(self):

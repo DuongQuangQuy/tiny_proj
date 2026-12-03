@@ -102,3 +102,15 @@ msgstr "Đã sinh barcode cho %(count)s sản phẩm."
 #: code:addons/tiny_product/models/product.py:0
 msgid "All selected products already have a barcode."
 msgstr "Các sản phẩm đã chọn đều đã có barcode."
+
+#. module: tiny_product
+#. odoo-python
+#: code:addons/tiny_product/models/product.py:0
+msgid "Changed barcodes of %(count)s product(s) to 8 digits."
+msgstr "Đã đổi barcode sang 8 số cho %(count)s sản phẩm."
+
+#. module: tiny_product
+#. odoo-python
+#: code:addons/tiny_product/models/product.py:0
+msgid "No selected product has a numeric barcode longer than 8 digits."
+msgstr "Không có sản phẩm nào đang chọn có barcode số dài hơn 8 số."
