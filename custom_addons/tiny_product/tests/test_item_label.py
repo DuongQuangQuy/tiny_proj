@@ -67,8 +67,11 @@ class TestItemLabel(TransactionCase):
         self.assertIn('FW26-2409', html)
         self.assertIn('Size 12', html)
         self.assertIn('975 USD', html)
-        # Thu sẵn 97% cho khớp cuộn giấy thật, in 100% không cần chỉnh máy in
-        self.assertIn('zoom:0.97; margin-left:2.6mm;', html)
+        # Vùng in 70mm: tem 34 + khe 2 + tem 34, khổ trang 70 x 22
+        self.assertIn('width:70mm;table-layout:fixed', html)
+        self.assertNotIn('zoom:', html)
+        paper = self.env.ref('tiny_product.paperformat_product_item_label')
+        self.assertEqual((paper.page_width, paper.page_height), (70, 22))
 
     def test_03_print_requires_line(self):
         wizard = self._open_wizard(self.variant_12)

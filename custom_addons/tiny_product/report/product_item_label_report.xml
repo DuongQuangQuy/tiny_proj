@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Giấy in nhiệt cuộn 2 hàng: tem 35 x 22 mm, khe giữa 2 tem 2 mm => mỗi trang là một hàng 72 x 22 mm -->
+    <!-- Giấy in nhiệt cuộn 2 hàng, vùng in của máy 70 x 22 mm (khung giấy ~75mm tính cả lề đế, bỏ qua).
+         Mỗi trang là một hàng: tem 34 + khe 2 + tem 34 = 70 mm, đúng bố cục đã in khớp khi chỉnh máy 97% khổ 72mm cũ. -->
     <record id="paperformat_product_item_label" model="report.paperformat">
-        <field name="name">Tem item 2 hàng 35x22mm</field>
+        <field name="name">Tem item 2 hàng 70x22mm</field>
         <field name="default" eval="False"/>
         <field name="format">custom</field>
-        <field name="page_width">72</field>
+        <field name="page_width">70</field>
         <field name="page_height">22</field>
         <field name="orientation">Portrait</field>
         <field name="margin_top">0</field>
@@ -29,8 +30,8 @@
 
     <!-- Một tem: mã sản phẩm, thuộc tính (Size 12), mã vạch, giá theo bảng giá (975 USD) -->
     <template id="report_product_item_label_cell">
-        <td class="o_tiny_item_label" style="width:35mm;padding:0;vertical-align:top;">
-            <div style="height:21mm;overflow:hidden;padding-top:0.8mm;">
+        <td class="o_tiny_item_label" style="width:34mm;padding:0;vertical-align:top;">
+            <div style="height:20.5mm;overflow:hidden;padding-top:0.8mm;">
                 <div style="font-size:12.5pt;white-space:nowrap;overflow:hidden;">
                     <t t-esc="line.product_id.default_code or line.product_id.name"/>
                 </div>
@@ -40,7 +41,7 @@
                 <t t-set="barcode" t-value="line._get_label_barcode()"/>
                 <div t-if="barcode" style="margin:0.4mm 0;">
                     <div t-out="barcode"
-                         t-options="{'widget': 'barcode', 'symbology': 'Code128', 'quiet': 0, 'img_style': 'width:31mm;height:7mm;'}"/>
+                         t-options="{'widget': 'barcode', 'symbology': 'Code128', 'quiet': 0, 'img_style': 'width:30mm;height:7mm;'}"/>
                 </div>
                 <div style="font-size:10pt;white-space:nowrap;">
                     <t t-esc="line._get_label_price()"/>
@@ -49,10 +50,10 @@
         </td>
     </template>
 
-    <!-- Tem to (1 tem/hàng): phủ cả hàng 72 x 22 mm, chữ và mã vạch lớn hơn -->
+    <!-- Tem to (1 tem/hàng): phủ cả hàng 70 x 22 mm, chữ và mã vạch lớn hơn -->
     <template id="report_product_item_label_cell_full">
-        <td class="o_tiny_item_label o_tiny_item_label_full" style="width:72mm;padding:0;vertical-align:top;">
-            <div style="height:21mm;overflow:hidden;padding-top:0.6mm;">
+        <td class="o_tiny_item_label o_tiny_item_label_full" style="width:70mm;padding:0;vertical-align:top;">
+            <div style="height:20.5mm;overflow:hidden;padding-top:0.6mm;">
                 <div style="font-size:14pt;white-space:nowrap;overflow:hidden;">
                     <t t-esc="line.product_id.default_code or line.product_id.name"/>
                 </div>
@@ -62,7 +63,7 @@
                 <t t-set="barcode" t-value="line._get_label_barcode()"/>
                 <div t-if="barcode" style="margin:0.4mm 0;">
                     <div t-out="barcode"
-                         t-options="{'widget': 'barcode', 'symbology': 'Code128', 'quiet': 0, 'img_style': 'width:62mm;height:7mm;'}"/>
+                         t-options="{'widget': 'barcode', 'symbology': 'Code128', 'quiet': 0, 'img_style': 'width:60mm;height:7mm;'}"/>
                 </div>
                 <div style="font-size:11pt;white-space:nowrap;">
                     <t t-esc="line._get_label_price()"/>
@@ -77,16 +78,13 @@
                 <t t-out="docs[:1]._get_label_font_face()"/>
                 html, body { margin:0 !important; padding:0 !important; }
                 body.container { max-width:none; }
-                /* Căn theo cuộn giấy thật (in 100%):
-                   - zoom 0.97: không thu thì tem bên phải tràn ra ngoài giấy.
-                   - margin-left 2.6mm (sau zoom ~2.5mm): thu mà neo sát mép trái thì cả 2 tem lệch trái ~2.5mm. */
                 .o_tiny_item_row { font-family:'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
-                                   color:#000; line-height:1.05; text-align:center; zoom:0.97; margin-left:2.6mm; }
+                                   color:#000; line-height:1.05; text-align:center; }
             </style>
             <!-- Mỗi trang một hàng (2 tem, hoặc 1 tem to); hàng đầu không ngắt trang để PDF không dư trang trắng -->
             <t t-foreach="docs._get_label_rows()" t-as="row">
                 <table class="o_tiny_item_row"
-                       t-attf-style="width:72mm;table-layout:fixed;border-collapse:collapse;#{'' if row_first else 'page-break-before:always;'}">
+                       t-attf-style="width:70mm;table-layout:fixed;border-collapse:collapse;#{'' if row_first else 'page-break-before:always;'}">
                     <tr t-if="row[0].labels_per_row == '1'">
                         <t t-set="line" t-value="row[0]"/>
                         <t t-call="tiny_product.report_product_item_label_cell_full"/>
@@ -99,7 +97,7 @@
                             <t t-set="line" t-value="row[1]"/>
                             <t t-call="tiny_product.report_product_item_label_cell"/>
                         </t>
-                        <td t-else="" style="width:35mm;padding:0;"/>
+                        <td t-else="" style="width:34mm;padding:0;"/>
                     </tr>
                 </table>
             </t>
