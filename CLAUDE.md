@@ -91,13 +91,13 @@ Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo 
 
 Nút "In item" trên form và header list `product.product` (`action_open_item_label`) mở wizard `tiny.product.item.label`:
 chọn bảng giá, mỗi sản phẩm một dòng kèm số tem. Report `tiny_product.report_product_item_label` in giấy nhiệt cuộn 2 hàng:
-vùng in của máy 70x22mm (khung giấy ~75mm tính lề đế, bỏ qua), mỗi trang PDF là một hàng 70x22mm: tem 34 + khe 2 + tem 34
-(`_get_label_rows` chia cặp). Khổ 72mm cũ phải chỉnh máy in 97% mới khớp, đừng quay lại zoom/lùi lề. Tem in mã sản phẩm, thuộc tính
+tem 35x22mm, khe giữa 2mm, mỗi trang PDF là một hàng 72x22mm (`_get_label_rows` chia cặp). Khi in người dùng tự chỉnh
+máy in 97% (vùng in thật 70mm). Đã thử khổ 70mm, zoom, lùi lề trong code nhưng in càng lệch nên bỏ, giữ bố cục này. Tem in mã sản phẩm, thuộc tính
 biến thể ("Size 12"), mã vạch Code128 (barcode, không có thì mã sản phẩm), giá theo bảng giá ("975 USD", số chẵn bỏ thập phân).
-Cột "Số tem/hàng" (`labels_per_row`, mặc định 2) trên từng dòng: 1 = mỗi tem một trang, phóng to phủ cả 70x22mm
+Cột "Số tem/hàng" (`labels_per_row`, mặc định 2) trên từng dòng: 1 = mỗi tem một trang, phóng to phủ cả 72x22mm
 (`report_product_item_label_cell_full`); 2 = ghép cặp các tem liên tiếp như cũ. Trộn được trong một lần in.
 Font Barlow Semi Condensed (`static/fonts`, OFL) nhúng thẳng vào report bằng data URI nên wkhtmltopdf không cần tải qua mạng.
-Khối nội dung phải thấp hơn khổ trang (20.5mm/22mm; 21mm vẫn dư trang khi tem to nằm cuối), nếu không wkhtmltopdf dư một trang trắng cuối.
+Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtmltopdf dư một trang trắng cuối.
 
 ## tiny_product: tự sinh barcode
 
