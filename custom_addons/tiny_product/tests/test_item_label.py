@@ -68,7 +68,7 @@ class TestItemLabel(TransactionCase):
         self.assertIn('Size 12', html)
         self.assertIn('975 USD', html)
         # Thu sẵn 97% cho khớp cuộn giấy thật, in 100% không cần chỉnh máy in
-        self.assertIn('zoom:0.97', html)
+        self.assertIn('zoom:0.97; margin-left:2.6mm;', html)
 
     def test_03_print_requires_line(self):
         wizard = self._open_wizard(self.variant_12)

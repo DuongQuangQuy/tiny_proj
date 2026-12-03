@@ -97,7 +97,8 @@ Cột "Số tem/hàng" (`labels_per_row`, mặc định 2) trên từng dòng: 1
 (`report_product_item_label_cell_full`); 2 = ghép cặp các tem liên tiếp như cũ. Trộn được trong một lần in.
 Font Barlow Semi Condensed (`static/fonts`, OFL) nhúng thẳng vào report bằng data URI nên wkhtmltopdf không cần tải qua mạng.
 Khối nội dung phải thấp hơn khổ trang (21mm/22mm), nếu không wkhtmltopdf dư một trang trắng cuối.
-Hàng tem có `zoom:0.97`: in thử trên cuộn thật phải chỉnh máy in 97% mới khớp, nên thu sẵn trong report để in 100%.
+Hàng tem có `zoom:0.97; margin-left:2.6mm`, căn theo in thử trên cuộn thật ở 100%: không thu thì tem phải tràn giấy,
+thu mà không lùi lề thì cả 2 tem lệch trái ~2.5mm. Lệch nữa thì chỉnh 2 số này, không bắt người dùng chỉnh máy in.
 
 ## tiny_product: tự sinh barcode
 

@@ -77,10 +77,11 @@
                 <t t-out="docs[:1]._get_label_font_face()"/>
                 html, body { margin:0 !important; padding:0 !important; }
                 body.container { max-width:none; }
-                /* zoom 0.97: in thử trên cuộn thật phải chỉnh máy in xuống 97% thì tem bên phải mới nằm trong giấy,
-                   nên thu sẵn ở đây (neo góc trên trái như máy in) để in 100% là khớp */
+                /* Căn theo cuộn giấy thật (in 100%):
+                   - zoom 0.97: không thu thì tem bên phải tràn ra ngoài giấy.
+                   - margin-left 2.6mm (sau zoom ~2.5mm): thu mà neo sát mép trái thì cả 2 tem lệch trái ~2.5mm. */
                 .o_tiny_item_row { font-family:'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
-                                   color:#000; line-height:1.05; text-align:center; zoom:0.97; }
+                                   color:#000; line-height:1.05; text-align:center; zoom:0.97; margin-left:2.6mm; }
             </style>
             <!-- Mỗi trang một hàng (2 tem, hoặc 1 tem to); hàng đầu không ngắt trang để PDF không dư trang trắng -->
             <t t-foreach="docs._get_label_rows()" t-as="row">
