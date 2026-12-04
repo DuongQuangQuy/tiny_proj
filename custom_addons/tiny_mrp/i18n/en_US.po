@@ -311,6 +311,7 @@ msgstr "Scheduled Start"
 #. module: tiny_mrp
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_pattern__cancel
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_stock__cancel
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_material_supplement__state__cancel
 msgid "Cancelled"
 msgstr "Cancelled"
 
@@ -341,6 +342,7 @@ msgstr "Close"
 #. module: tiny_mrp
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_pattern__confirmed
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_stock__confirmed
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_material_supplement__state__confirmed
 msgid "Confirmed"
 msgstr "Confirmed"
 
@@ -390,6 +392,7 @@ msgstr "Display Name"
 #. module: tiny_mrp
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_pattern__draft
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_stock__draft
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_material_supplement__state__draft
 msgid "Draft"
 msgstr "Draft"
 
@@ -691,6 +694,7 @@ msgstr "Please select a pause reason."
 
 #. module: tiny_mrp
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_pause_reason__reason_id
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__reason
 msgid "Reason"
 msgstr "Reason"
 
@@ -813,6 +817,7 @@ msgstr "The pattern work order is not finished yet."
 #. module: tiny_mrp
 #. odoo-python
 #: code:addons/tiny_mrp/controller/main.py:0
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
 msgid "The quantity must be greater than 0."
 msgstr "The quantity must be greater than 0."
 
@@ -950,6 +955,7 @@ msgstr "Work Center Usage"
 #. module: tiny_mrp
 #: model:ir.model,name:tiny_mrp.model_mrp_workorder
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_pause_reason__workorder_id
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__workorder_id
 msgid "Work Order"
 msgstr "Work Order"
 
@@ -1214,3 +1220,202 @@ msgstr "Work Order Images"
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_workorder_form_view_inherit
 msgid "Ảnh nhận"
 msgstr "Received Images"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__name
+msgid "Reference"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__production_id
+msgid "Manufacturing Order"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__user_id
+msgid "Created By"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__date
+msgid "Date"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__employee_user_id
+msgid "Employee"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__state
+msgid "Status"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__confirm_user_id
+msgid "Confirmed By"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__confirm_date
+msgid "Confirmed On"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__line_ids
+msgid "Materials"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__can_confirm
+msgid "Can Confirm"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__supplement_id
+msgid "Slip"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__product_id
+msgid "Product"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__product_uom_id
+msgid "Unit"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__supplement_ids
+msgid "Material Supplements"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__supplement_count
+msgid "Material Supplement Count"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model,name:tiny_mrp.model_mrp_material_supplement
+msgid "Material Supplement Slip"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model,name:tiny_mrp.model_mrp_material_supplement_line
+msgid "Material Supplement Line"
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+msgid "The work order must belong to the manufacturing order of the slip."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+msgid "Only warehouse staff can confirm material supplement slips."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "Slip %s has no materials."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+msgid "Confirmed material supplement slips cannot be deleted."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Material supplement slips cannot be created for this work order."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please enter the reason."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please select a material for every line with a quantity."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+#, python-format
+msgid "Invalid quantity for \"%s\"."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+#, python-format
+msgid "The quantity of \"%s\" must be greater than 0."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please add at least one material."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/stock_move.py:0
+#, python-format
+msgid ""
+"The quantity %(qty)s %(uom)s exceeds the available stock of %(product)s: "
+"%(free)s %(uom)s (on hand minus reserved). Please create an approval request"
+" for the missing quantity."
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__cancel_user_id
+msgid "Cancelled By"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__cancel_date
+msgid "Cancelled On"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__can_cancel
+msgid "Can Cancel"
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "Only draft slips can be confirmed (%s)."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "Only draft slips can be cancelled (%s)."
+msgstr ""
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "You are not allowed to cancel slip %s."
+msgstr ""

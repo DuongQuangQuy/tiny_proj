@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="seq_mrp_material_supplement" model="ir.sequence">
+        <field name="name">Phiếu xuất bù NVL</field>
+        <field name="code">mrp.material.supplement</field>
+        <field name="prefix">XBNVL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="mrp_material_supplement_form" model="ir.ui.view">
+        <field name="name">mrp.material.supplement.form</field>
+        <field name="model">mrp.material.supplement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Xác nhận" type="object" class="btn-primary"
+                            invisible="not can_confirm"/>
+                    <button name="action_cancel" string="Hủy" type="object" invisible="not can_cancel"
+                            confirm="Hủy phiếu xuất bù NVL này?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="production_id" readonly="1"/>
+                            <field name="workorder_id" readonly="state != 'draft'"
+                                   domain="[('state', '!=', 'cancel')]"/>
+                            <field name="employee_user_id"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="confirm_user_id" invisible="state != 'confirmed'"/>
+                            <field name="confirm_date" invisible="state != 'confirmed'"/>
+                            <field name="cancel_user_id" invisible="state != 'cancel'"/>
+                            <field name="cancel_date" invisible="state != 'cancel'"/>
+                            <field name="can_confirm" invisible="1"/>
+                            <field name="can_cancel" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" readonly="state != 'draft'"/>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mrp_material_supplement_list" model="ir.ui.view">
+        <field name="name">mrp.material.supplement.list</field>
+        <field name="model">mrp.material.supplement</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="production_id"/>
+                <field name="workorder_id"/>
+                <field name="employee_user_id"/>
+                <field name="user_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'" decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mrp_material_supplement_search" model="ir.ui.view">
+        <field name="name">mrp.material.supplement.search</field>
+        <field name="model">mrp.material.supplement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="production_id"/>
+                <field name="workorder_id"/>
+                <field name="employee_user_id"/>
+                <field name="user_id"/>
+                <field name="line_ids" string="Sản phẩm" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Đã xác nhận" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancel" string="Đã hủy" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="filter_date" string="Ngày phiếu" date="date"/>
+                <group>
+                    <filter name="group_employee" string="Nhân viên" context="{'group_by': 'employee_user_id'}"/>
+                    <filter name="group_workorder" string="Công đoạn" context="{'group_by': 'workorder_id'}"/>
+                    <filter name="group_production" string="Lệnh sản xuất" context="{'group_by': 'production_id'}"/>
+                    <filter name="group_date" string="Ngày phiếu" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mrp_material_supplement" model="ir.actions.act_window">
+        <field name="name">Phiếu xuất bù NVL</field>
+        <field name="res_model">mrp.material.supplement</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Chưa có phiếu xuất bù NVL</p>
+            <p>Công đoạn tạo phiếu trên portal Lệnh công việc khi cần xuất thêm NVL do sai sót.</p>
+        </field>
+    </record>
+
+    <record id="view_mrp_production_form_supplement" model="ir.ui.view">
+        <field name="name">mrp.production.form.supplement</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_supplements" type="object" class="oe_stat_button" icon="fa-cubes"
+                        invisible="not supplement_count">
+                    <field name="supplement_count" widget="statinfo" string="Xuất bù NVL"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_mrp_material_supplement"
+              name="Phiếu xuất bù NVL"
+              parent="mrp.menu_mrp_manufacturing"
+              action="action_mrp_material_supplement"
+              sequence="30"/>
+
+</odoo>

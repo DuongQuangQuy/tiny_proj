@@ -7,7 +7,7 @@
     'author': "Tiny",
     'website': "https://tiny.com.vn/",
     'category': 'Mrp',
-    'version': '19.0.0.2',
+    'version': '19.0.0.3',
     'license': 'LGPL-3',
     'depends': [
         'base', 'mrp', 'portal', 'website', 'tiny_product'
@@ -22,6 +22,8 @@
         'views/mrp_workorder_portal_template.xml',
         'views/mrp_production_views.xml',
         'views/mrp_production_portal_template.xml',
+        'views/mrp_material_supplement_views.xml',
+        'views/mrp_material_supplement_portal_template.xml',
         'views/menus.xml',
 
     ],

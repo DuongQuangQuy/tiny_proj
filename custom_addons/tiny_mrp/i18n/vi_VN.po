@@ -312,6 +312,7 @@ msgstr "Bắt đầu dự kiến"
 #. module: tiny_mrp
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_pattern__cancel
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_stock__cancel
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_material_supplement__state__cancel
 msgid "Cancelled"
 msgstr "Đã hủy"
 
@@ -342,6 +343,7 @@ msgstr "Đóng"
 #. module: tiny_mrp
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_pattern__confirmed
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_stock__confirmed
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_material_supplement__state__confirmed
 msgid "Confirmed"
 msgstr "Xác nhận"
 
@@ -391,6 +393,7 @@ msgstr "Tên hiển thị"
 #. module: tiny_mrp
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_pattern__draft
 #: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_production__state_stock__draft
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_material_supplement__state__draft
 msgid "Draft"
 msgstr "Nháp"
 
@@ -692,6 +695,7 @@ msgstr "Vui lòng chọn lý do tạm dừng."
 
 #. module: tiny_mrp
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_pause_reason__reason_id
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__reason
 msgid "Reason"
 msgstr "Lý do"
 
@@ -811,6 +815,7 @@ msgstr "Công đoạn rập chưa hoàn thành."
 #. module: tiny_mrp
 #. odoo-python
 #: code:addons/tiny_mrp/controller/main.py:0
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
 msgid "The quantity must be greater than 0."
 msgstr "Số lượng phải lớn hơn 0."
 
@@ -945,6 +950,7 @@ msgstr "Sử dụng khu vực sản xuất"
 #. module: tiny_mrp
 #: model:ir.model,name:tiny_mrp.model_mrp_workorder
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_pause_reason__workorder_id
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__workorder_id
 msgid "Work Order"
 msgstr "Công đoạn"
 
@@ -1207,3 +1213,207 @@ msgstr "Ảnh công đoạn"
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_workorder_form_view_inherit
 msgid "Ảnh nhận"
 msgstr "Ảnh nhận"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__name
+msgid "Reference"
+msgstr "Số phiếu"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__production_id
+msgid "Manufacturing Order"
+msgstr "Lệnh sản xuất"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__user_id
+msgid "Created By"
+msgstr "Người tạo"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__date
+msgid "Date"
+msgstr "Ngày phiếu"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__employee_user_id
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__confirm_user_id
+msgid "Confirmed By"
+msgstr "Kho xác nhận"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__confirm_date
+msgid "Confirmed On"
+msgstr "Ngày xác nhận"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__line_ids
+msgid "Materials"
+msgstr "NVL xuất bù"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__can_confirm
+msgid "Can Confirm"
+msgstr "Được xác nhận"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__supplement_id
+msgid "Slip"
+msgstr "Phiếu"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__product_id
+msgid "Product"
+msgstr "Sản phẩm"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__product_uom_id
+msgid "Unit"
+msgstr "Đơn vị"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement_line__quantity
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__supplement_ids
+msgid "Material Supplements"
+msgstr "Phiếu xuất bù NVL"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__supplement_count
+msgid "Material Supplement Count"
+msgstr "Số phiếu xuất bù NVL"
+
+#. module: tiny_mrp
+#: model:ir.model,name:tiny_mrp.model_mrp_material_supplement
+msgid "Material Supplement Slip"
+msgstr "Phiếu xuất bù NVL"
+
+#. module: tiny_mrp
+#: model:ir.model,name:tiny_mrp.model_mrp_material_supplement_line
+msgid "Material Supplement Line"
+msgstr "Dòng phiếu xuất bù NVL"
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+msgid "The work order must belong to the manufacturing order of the slip."
+msgstr "Công đoạn phải thuộc lệnh sản xuất của phiếu."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+msgid "Only warehouse staff can confirm material supplement slips."
+msgstr "Chỉ nhân viên kho được xác nhận phiếu xuất bù NVL."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "Slip %s has no materials."
+msgstr "Phiếu %s chưa có NVL."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+msgid "Confirmed material supplement slips cannot be deleted."
+msgstr "Không xoá được phiếu xuất bù NVL đã xác nhận."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Material supplement slips cannot be created for this work order."
+msgstr ""
+"Công đoạn này chưa tạo được phiếu xuất bù NVL (kho chưa xác nhận hoặc lệnh "
+"đã huỷ)."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please enter the reason."
+msgstr "Vui lòng nhập lý do."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please select a material for every line with a quantity."
+msgstr "Vui lòng chọn NVL cho mọi dòng có nhập số lượng."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+#, python-format
+msgid "Invalid quantity for \"%s\"."
+msgstr "Số lượng của \"%s\" không hợp lệ."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+#, python-format
+msgid "The quantity of \"%s\" must be greater than 0."
+msgstr "Số lượng của \"%s\" phải lớn hơn 0."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/controller/main.py:0
+msgid "Please add at least one material."
+msgstr "Vui lòng nhập ít nhất một NVL."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/stock_move.py:0
+#, python-format
+msgid ""
+"The quantity %(qty)s %(uom)s exceeds the available stock of %(product)s: "
+"%(free)s %(uom)s (on hand minus reserved). Please create an approval request"
+" for the missing quantity."
+msgstr ""
+"Số lượng %(qty)s %(uom)s vượt tồn khả dụng của %(product)s: %(free)s %(uom)s"
+" (tồn thực tế trừ đã giữ hàng). Vui lòng tạo yêu cầu phê duyệt cho phần còn "
+"thiếu."
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__cancel_user_id
+msgid "Cancelled By"
+msgstr "Người hủy"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__cancel_date
+msgid "Cancelled On"
+msgstr "Ngày hủy"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_material_supplement__can_cancel
+msgid "Can Cancel"
+msgstr "Được hủy"
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "Only draft slips can be confirmed (%s)."
+msgstr "Chỉ phiếu nháp mới được xác nhận (%s)."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "Only draft slips can be cancelled (%s)."
+msgstr "Chỉ phiếu nháp mới được hủy (%s)."
+
+#. module: tiny_mrp
+# odoo-python
+#: code:addons/tiny_mrp/models/mrp_material_supplement.py:0
+#, python-format
+msgid "You are not allowed to cancel slip %s."
+msgstr "Bạn không có quyền hủy phiếu %s."

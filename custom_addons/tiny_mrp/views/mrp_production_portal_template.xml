@@ -348,7 +348,7 @@
                                         <tr>
                                             <th>Thành phần</th>
                                             <th class="text-end">Cần sử dụng</th>
-                                            <th class="text-end">Tồn kho thực tế</th>
+                                            <th class="text-end" title="Tồn thực tế trừ phần đã giữ hàng">Còn khả dụng</th>
                                             <!-- Tạm ẩn cột Dự báo tồn -->
                                             <!-- <th class="text-end">Dự báo tồn</th> -->
                                             <th>Vị trí nguồn</th>
@@ -366,12 +366,11 @@
                                                     <t t-esc="move.product_uom.name or ''"/>
                                                 </span>
                                             </td>
-                                            <!-- Tồn kho thực tế (on hand) trong kho của lệnh sản xuất, theo đơn vị của sản phẩm -->
+                                            <!-- Còn khả dụng = tồn thực tế - đã giữ hàng, trong kho của lệnh sản xuất, theo đơn vị của sản phẩm -->
                                             <td class="text-end text-nowrap">
-                                                <t t-set="warehouse" t-value="production.picking_type_id.warehouse_id"/>
-                                                <t t-set="qty_on_hand" t-value="move.product_id.with_company(production.company_id).with_context(warehouse_id=warehouse.id or False).qty_available"/>
-                                                <span t-att-class="'fw-semibold ' + ('text-success' if qty_on_hand &gt;= move.product_qty else 'text-danger')">
-                                                    <t t-esc="'%.2f' % qty_on_hand"/>
+                                                <t t-set="qty_free" t-value="move._get_portal_stock_qty()[1]"/>
+                                                <span t-att-class="'fw-semibold ' + ('text-success' if qty_free &gt; 0 else 'text-danger')">
+                                                    <t t-esc="'%.2f' % qty_free"/>
                                                 </span>
                                                 <span class="text-muted ms-1 small">
                                                     <t t-esc="move.product_id.uom_id.name or ''"/>
@@ -453,15 +452,28 @@
                                 <dd class="col-7"><t t-esc="production.full_name or production.name"/></dd>
                                 <dt class="col-5 text-muted">Vị trí nguồn</dt>
                                 <dd class="col-7"><t t-esc="move.location_id.display_name or '—'"/></dd>
-                                <dt class="col-5 text-muted">Dự báo tồn</dt>
+                                <!-- Tồn trong kho của lệnh sản xuất, theo đơn vị của sản phẩm:
+                                     khả dụng = tồn thực tế - đã giữ hàng (mọi phiếu, kể cả lệnh này) -->
+                                <t t-set="stock_qty" t-value="move._get_portal_stock_qty()"/>
+                                <t t-set="qty_on_hand" t-value="stock_qty[0]"/>
+                                <t t-set="qty_free" t-value="stock_qty[1]"/>
+                                <t t-set="uom_name" t-value="move.product_id.uom_id.name or ''"/>
+                                <dt class="col-5 text-muted">Tồn thực tế</dt>
                                 <dd class="col-7">
-                                    <t t-if="move.forecast_availability is not False">
-                                        <span t-att-class="'fw-semibold ' + ('text-success' if move.forecast_availability &gt;= 0 else 'text-danger')">
-                                            <t t-esc="'%.2f' % move.forecast_availability"/>
-                                        </span>
-                                        <span class="text-muted ms-1"><t t-esc="move.product_id.uom_id.name or ''"/></span>
-                                    </t>
-                                    <t t-else="">—</t>
+                                    <span class="fw-semibold"><t t-esc="'%.2f' % qty_on_hand"/></span>
+                                    <span class="text-muted ms-1"><t t-esc="uom_name"/></span>
+                                </dd>
+                                <dt class="col-5 text-muted">Đã giữ hàng</dt>
+                                <dd class="col-7">
+                                    <span class="fw-semibold"><t t-esc="'%.2f' % (qty_on_hand - qty_free)"/></span>
+                                    <span class="text-muted ms-1"><t t-esc="uom_name"/></span>
+                                </dd>
+                                <dt class="col-5 text-muted">Còn khả dụng</dt>
+                                <dd class="col-7 o_move_free_qty">
+                                    <span t-att-class="'fw-semibold ' + ('text-success' if qty_free &gt; 0 else 'text-danger')">
+                                        <t t-esc="'%.2f' % qty_free"/>
+                                    </span>
+                                    <span class="text-muted ms-1"><t t-esc="uom_name"/></span>
                                 </dd>
                             </dl>
                         </div>

@@ -334,6 +334,17 @@
                         </div>
                     </div>
 
+                    <!-- Phiếu xuất bù NVL: xin thêm NVL do sai sót sau khi kho đã xác nhận -->
+                    <div t-if="can_create_supplement" class="card mt-3">
+                        <div class="card-body text-center">
+                            <p class="text-muted small mb-2">Cần thêm NVL do sai sót?</p>
+                            <a t-attf-href="/my/workorders/#{workorder.id}/supplement/new"
+                               class="btn btn-outline-warning w-100">
+                                <i class="fa fa-plus-square me-1"/> Tạo phiếu xuất bù NVL
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 

@@ -13,6 +13,12 @@
             <field name="parent_id" ref="website.main_menu"/>
             <field name="sequence" type="int">55</field>
         </record>
+        <record id="website_menu_mrp_material_supplements" model="website.menu">
+            <field name="name">Phiếu Xuất Bù NVL</field>
+            <field name="url">/my/material-supplements</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence" type="int">65</field>
+        </record>
         <menuitem   id="menu_mrp_reason"
                     name="Lý do"
                     parent="mrp.menu_mrp_configuration"

@@ -48,6 +48,19 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   (`/my/workorder-history/<id>`): form gửi kèm `image_return=history` để quay về trang lịch sử, và người đã bấm giờ
   (dù không còn được giao) cũng gửi/xem ảnh được (`_get_portal_workorder` mở rộng theo `_history_domain`).
 
+- `tiny_mrp`: phiếu xuất bù NVL (`mrp.material.supplement` + `.line`) ghi NVL xuất thêm do sai sót sau khi kho đã xác nhận,
+  để đối chiếu/phạt. Không tạo stock move, chỉ lưu chứng từ. Nút "Tạo phiếu xuất bù NVL" trên portal công đoạn chỉ hiện khi
+  `state_stock = confirmed` và lệnh/công đoạn chưa huỷ (`_can_create_supplement`). Form điền sẵn NVL của lệnh có số lượng khác 0
+  (`_get_supplement_moves`), số lượng để trống; dòng không nhập số lượng bị bỏ qua. Ô tìm NVL (gõ không dấu) giống form yêu cầu
+  phê duyệt, tìm trong mọi sản phẩm hàng hoá (`_get_supplement_products` ở controller); mỗi dòng có nút xoá.
+  Nhân viên mặc định là người tạo phiếu và không sửa được.
+  Trạng thái Nháp/Xác nhận; chỉ user `is_mrp_stock` xác nhận được. Portal `/my/material-supplements`: kho thấy mọi phiếu,
+  người khác chỉ thấy phiếu mình tạo (`_supplement_domain`). Backend: Sản xuất > Vận hành > Phiếu xuất bù NVL, nút thống kê trên MO.
+  Trạng thái Nháp/Xác nhận/Đã hủy: chỉ hủy được phiếu Nháp, do người tạo hoặc NV kho (`_user_can_cancel`); phiếu đã xác nhận không hủy.
+- `tiny_mrp` portal lệnh sản xuất: cột "Còn khả dụng" và trang chi tiết dòng NVL dùng `stock.move._get_portal_stock_qty()`
+  (tồn thực tế, khả dụng = tồn thực tế - đã giữ hàng, theo kho của lệnh). Kho thêm/sửa chi tiết (move line) mà phần tăng thêm
+  vượt khả dụng thì `_check_portal_free_qty` báo lỗi, yêu cầu tạo yêu cầu phê duyệt. Chọn theo lô có sẵn đã tự giới hạn theo tồn lô.
+
 ## tiny_sale_mrp: phiếu dự toán
 
 Dành cho sản phẩm làm theo yêu cầu khách, chưa tồn tại lúc báo giá.

@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ===================== PORTAL HOME ENTRY ===================== -->
+    <template id="portal_my_home_material_supplement" inherit_id="portal.portal_my_home"
+              customize_show="True" name="Phiếu Xuất Bù NVL">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Phiếu Xuất Bù NVL</t>
+                <t t-set="url" t-value="'/my/material-supplements'"/>
+                <t t-set="count" t-value="supplement_count"/>
+                <t t-set="placeholder_count">phiếu</t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Nhãn trạng thái dùng chung, cần: state -->
+    <template id="portal_material_supplement_state" name="Trạng thái phiếu xuất bù">
+        <span t-if="state == 'confirmed'" class="badge bg-success">Xác nhận</span>
+        <span t-elif="state == 'cancel'" class="badge bg-danger">Đã hủy</span>
+        <span t-else="" class="badge bg-secondary">Nháp</span>
+    </template>
+
+    <!-- ===================== DANH SÁCH PHIẾU ===================== -->
+    <template id="portal_my_material_supplements" name="My Material Supplements">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_my_material_supplements">
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Phiếu Xuất Bù NVL</t>
+            </t>
+            <div class="mt-3 d-flex flex-wrap gap-2">
+                <a href="/my/material-supplements"
+                   t-attf-class="btn btn-sm #{'btn-primary' if not state_filter else 'btn-outline-primary'}">Tất cả</a>
+                <a href="/my/material-supplements?state=draft"
+                   t-attf-class="btn btn-sm #{'btn-primary' if state_filter == 'draft' else 'btn-outline-primary'}">Nháp</a>
+                <a href="/my/material-supplements?state=confirmed"
+                   t-attf-class="btn btn-sm #{'btn-primary' if state_filter == 'confirmed' else 'btn-outline-primary'}">Xác nhận</a>
+                <a href="/my/material-supplements?state=cancel"
+                   t-attf-class="btn btn-sm #{'btn-primary' if state_filter == 'cancel' else 'btn-outline-primary'}">Đã hủy</a>
+            </div>
+            <t t-if="not supplements">
+                <div class="alert alert-info mt-3" role="alert">
+                    <i class="fa fa-info-circle me-1"/>
+                    Chưa có phiếu xuất bù NVL nào.
+                </div>
+            </t>
+            <t t-else="">
+                <div class="card mt-3">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Số phiếu</th>
+                                    <th>Ngày phiếu</th>
+                                    <th>Lệnh sản xuất</th>
+                                    <th>Công đoạn</th>
+                                    <th>Nhân viên</th>
+                                    <th t-if="is_stock_user">Người tạo</th>
+                                    <th class="text-center">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="supplements" t-as="slip"
+                                    t-attf-onclick="window.location='/my/material-supplements/#{slip.id}'"
+                                    style="cursor: pointer;">
+                                    <td class="fw-semibold"><t t-esc="slip.name"/></td>
+                                    <td><t t-esc="slip.date.strftime('%d/%m/%Y')"/></td>
+                                    <td><t t-esc="slip.production_id.full_name or slip.production_id.name"/></td>
+                                    <td><t t-esc="slip.workorder_id.name"/></td>
+                                    <td><t t-esc="slip.employee_user_id.name or '—'"/></td>
+                                    <td t-if="is_stock_user"><t t-esc="slip.user_id.name"/></td>
+                                    <td class="text-center">
+                                        <t t-call="tiny_mrp.portal_material_supplement_state">
+                                            <t t-set="state" t-value="slip.state"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================== TẠO PHIẾU TỪ CÔNG ĐOẠN ===================== -->
+    <template id="portal_material_supplement_form" name="New Material Supplement">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_material_supplement_form">
+            <div t-if="error" class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="fa fa-exclamation-triangle me-1"/>
+                <strong>Lỗi:</strong> <t t-esc="error"/>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+            </div>
+            <div class="mt-3 mb-3">
+                <a t-attf-href="/my/workorders/#{workorder.id}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-arrow-left me-1"/> Quay lại công đoạn
+                </a>
+            </div>
+            <form t-attf-action="/my/workorders/#{workorder.id}/supplement/create" method="POST"
+                  class="card o_supplement_form">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fa fa-plus-square me-1 text-muted"/>Tạo phiếu xuất bù NVL</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small mb-0">Lệnh sản xuất</label>
+                            <div class="fw-semibold">
+                                <t t-esc="workorder.production_id.full_name or workorder.production_id.name"/>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small mb-0">Công đoạn</label>
+                            <div class="fw-semibold"><t t-esc="workorder.name"/></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small mb-0">Ngày phiếu</label>
+                            <div class="fw-semibold"><t t-esc="today.strftime('%d/%m/%Y')"/></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small mb-0">Nhân viên</label>
+                        <div class="fw-semibold"><t t-esc="request.env.user.name"/></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="o_supplement_reason">
+                            Lý do <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="o_supplement_reason" name="reason" class="form-control" rows="3" required="1"
+                                  placeholder="Mô tả sai sót, vì sao cần xuất thêm NVL"><t t-esc="form.get('reason') or ''"/></textarea>
+                    </div>
+                    <label class="form-label fw-semibold">NVL cần xuất bù <span class="text-danger">*</span></label>
+                    <div class="small text-muted mb-2">
+                        Đã điền sẵn NVL của lệnh, nhập số lượng cần xuất bù; dòng không nhập số lượng sẽ bỏ qua.
+                    </div>
+                    <!-- Nguồn dữ liệu cho ô tìm NVL (ẩn) -->
+                    <select class="d-none o_supplement_product_source" disabled="1">
+                        <t t-foreach="products" t-as="p">
+                            <option t-att-value="p.id" t-esc="p.display_name"/>
+                        </t>
+                    </select>
+                    <div class="row g-2 d-none d-md-flex small text-muted fw-semibold mx-0 px-2">
+                        <div class="col-md-8">Sản phẩm</div>
+                        <div class="col-md-3">Số lượng</div>
+                        <div class="col-md-1"/>
+                    </div>
+                    <div class="o_supplement_lines">
+                        <t t-foreach="form_lines" t-as="form_line">
+                            <div class="o_supplement_line row g-2 align-items-start border rounded p-2 mb-2 mx-0">
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label small mb-1 d-md-none">Sản phẩm</label>
+                                    <input type="hidden" name="product_id" class="o_product_id" t-att-value="form_line[0]"/>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fa fa-search"/></span>
+                                        <input type="search" class="form-control o_product_search"
+                                               placeholder="Gõ mã hoặc tên NVL..."
+                                               t-att-value="product_names.get(form_line[0], '')"
+                                               autocomplete="off" autocorrect="off" autocapitalize="off"
+                                               spellcheck="false" enterkeyhint="search"/>
+                                    </div>
+                                    <div class="list-group o_product_results d-none mt-1"
+                                         style="max-height:240px; overflow-y:auto;"/>
+                                    <div class="small text-muted mt-1 o_mo_qty"
+                                         t-if="mo_qty.get(form_line[0])">Trên lệnh: <t t-esc="mo_qty.get(form_line[0])"/></div>
+                                </div>
+                                <div class="col-8 col-md-3">
+                                    <label class="form-label small mb-1 d-md-none">Số lượng</label>
+                                    <input type="number" name="quantity" class="form-control" min="0" step="any"
+                                           inputmode="decimal" t-att-value="form_line[1]"/>
+                                </div>
+                                <div class="col-4 col-md-1 text-end text-md-center">
+                                    <label class="form-label small mb-1 d-md-none d-block">&amp;nbsp;</label>
+                                    <button type="button" class="btn btn-outline-danger o_remove_line" title="Xoá dòng">
+                                        <i class="fa fa-trash"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary o_supplement_add_line">
+                        <i class="fa fa-plus me-1"/> Thêm dòng
+                    </button>
+                </div>
+                <div class="card-footer text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-save me-1"/> Tạo phiếu
+                    </button>
+                </div>
+            </form>
+            <script>
+                (function () {
+                    var form = document.querySelector('.o_supplement_form');
+                    if (!form) return;
+                    var body = form.querySelector('.o_supplement_lines');
+                    // Bỏ dấu tiếng Việt + chữ thường để tìm không dấu
+                    function norm(s) {
+                        return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                            .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+                    }
+                    var products = [];
+                    Array.prototype.forEach.call(form.querySelector('.o_supplement_product_source').options, function (o) {
+                        products.push({id: o.value, name: o.textContent, key: norm(o.textContent)});
+                    });
+                    var MAX_RESULTS = 50;
+
+                    function bindRow(row) {
+                        var search = row.querySelector('.o_product_search');
+                        var hidden = row.querySelector('.o_product_id');
+                        var results = row.querySelector('.o_product_results');
+                        function hideResults() {
+                            results.classList.add('d-none');
+                            results.innerHTML = '';
+                        }
+                        function choose(p) {
+                            hidden.value = p.id;
+                            search.value = p.name;
+                            search.classList.remove('is-invalid');
+                            var hint = row.querySelector('.o_mo_qty');
+                            if (hint) hint.remove();
+                            hideResults();
+                            search.blur();
+                        }
+                        function render() {
+                            var words = norm(search.value).split(/\s+/).filter(Boolean);
+                            results.innerHTML = '';
+                            var count = 0;
+                            for (var i = 0; i &lt; products.length &amp;&amp; count &lt; MAX_RESULTS; i++) {
+                                var p = products[i];
+                                if (!words.every(function (w) { return p.key.indexOf(w) !== -1; })) continue;
+                                var item = document.createElement('button');
+                                item.type = 'button';
+                                item.className = 'list-group-item list-group-item-action py-2 small';
+                                item.textContent = p.name;
+                                item.addEventListener('click', choose.bind(null, p));
+                                results.appendChild(item);
+                                count++;
+                            }
+                            if (!count) {
+                                var empty = document.createElement('div');
+                                empty.className = 'list-group-item small text-muted';
+                                empty.textContent = 'Không tìm thấy NVL';
+                                results.appendChild(empty);
+                            }
+                            results.classList.remove('d-none');
+                        }
+                        search.addEventListener('input', function () {
+                            // Gõ lại thì bỏ lựa chọn cũ, bắt buộc chọn lại từ danh sách
+                            hidden.value = '';
+                            render();
+                        });
+                        search.addEventListener('focus', function () {
+                            if (!hidden.value) render();
+                            if (window.innerWidth &lt; 768) {
+                                setTimeout(function () {
+                                    search.scrollIntoView({block: 'start', behavior: 'smooth'});
+                                }, 300);
+                            }
+                        });
+                        search.addEventListener('keydown', function (ev) {
+                            if (ev.key === 'Enter') {
+                                ev.preventDefault();
+                                var first = results.querySelector('button');
+                                if (first) first.click();
+                            } else if (ev.key === 'Escape') {
+                                hideResults();
+                            }
+                        });
+                        ['pointerdown', 'touchstart'].forEach(function (evName) {
+                            document.addEventListener(evName, function (ev) {
+                                if (!row.contains(ev.target)) hideResults();
+                            }, {passive: true});
+                        });
+                        row.querySelector('.o_remove_line').addEventListener('click', function () {
+                            if (body.querySelectorAll('.o_supplement_line').length > 1) {
+                                row.remove();
+                            } else {
+                                // Còn 1 dòng thì xoá trắng thay vì xoá hẳn
+                                hidden.value = '';
+                                search.value = '';
+                                row.querySelector('input[name="quantity"]').value = '';
+                                var hint = row.querySelector('.o_mo_qty');
+                                if (hint) hint.remove();
+                            }
+                        });
+                    }
+
+                    body.querySelectorAll('.o_supplement_line').forEach(bindRow);
+
+                    form.querySelector('.o_supplement_add_line').addEventListener('click', function () {
+                        var row = body.querySelector('.o_supplement_line').cloneNode(true);
+                        row.querySelector('.o_product_id').value = '';
+                        var s = row.querySelector('.o_product_search');
+                        s.value = '';
+                        s.classList.remove('is-invalid');
+                        row.querySelector('input[name="quantity"]').value = '';
+                        var r = row.querySelector('.o_product_results');
+                        r.innerHTML = '';
+                        r.classList.add('d-none');
+                        var hint = row.querySelector('.o_mo_qty');
+                        if (hint) hint.remove();
+                        body.appendChild(row);
+                        bindRow(row);
+                        s.focus();
+                    });
+
+                    // Chặn gửi khi có dòng đã gõ nhưng chưa chọn NVL từ danh sách gợi ý
+                    form.addEventListener('submit', function (ev) {
+                        var ok = true;
+                        body.querySelectorAll('.o_supplement_line').forEach(function (row) {
+                            var s = row.querySelector('.o_product_search');
+                            if (!row.querySelector('.o_product_id').value &amp;&amp; s.value.trim()) {
+                                ok = false;
+                                s.classList.add('is-invalid');
+                            }
+                        });
+                        if (!ok) {
+                            ev.preventDefault();
+                            alert('Vui lòng chọn NVL từ danh sách gợi ý.');
+                        }
+                    });
+                })();
+            </script>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================== CHI TIẾT PHIẾU ===================== -->
+    <template id="portal_material_supplement_detail" name="Material Supplement Detail">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_material_supplement_detail">
+            <div t-if="error" class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="fa fa-exclamation-triangle me-1"/>
+                <strong>Lỗi:</strong> <t t-esc="error"/>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+            </div>
+            <div class="mt-3 mb-3">
+                <a href="/my/material-supplements" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-arrow-left me-1"/> Danh sách phiếu
+                </a>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><i class="fa fa-file-text-o me-1 text-muted"/><t t-esc="supplement.name"/></h5>
+                    <t t-call="tiny_mrp.portal_material_supplement_state">
+                        <t t-set="state" t-value="supplement.state"/>
+                    </t>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="text-muted small">Lệnh sản xuất</div>
+                            <div class="fw-semibold">
+                                <t t-esc="supplement.production_id.full_name or supplement.production_id.name"/>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small">Công đoạn</div>
+                            <div class="fw-semibold"><t t-esc="supplement.workorder_id.name"/></div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small">Ngày phiếu</div>
+                            <div class="fw-semibold"><t t-esc="supplement.date.strftime('%d/%m/%Y')"/></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted small">Nhân viên</div>
+                            <div class="fw-semibold"><t t-esc="supplement.employee_user_id.name or '—'"/></div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small">Người tạo</div>
+                            <div class="fw-semibold"><t t-esc="supplement.user_id.name"/></div>
+                        </div>
+                        <div t-if="supplement.state == 'confirmed'" class="col-md-3">
+                            <div class="text-muted small">Kho xác nhận</div>
+                            <div class="fw-semibold">
+                                <t t-esc="supplement.confirm_user_id.name"/>
+                                <span class="text-muted small d-block"><t t-esc="fmt_dt(supplement.confirm_date)"/></span>
+                            </div>
+                        </div>
+                        <div t-if="supplement.state == 'cancel'" class="col-md-3">
+                            <div class="text-muted small">Người hủy</div>
+                            <div class="fw-semibold">
+                                <t t-esc="supplement.cancel_user_id.name"/>
+                                <span class="text-muted small d-block"><t t-esc="fmt_dt(supplement.cancel_date)"/></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Lý do</div>
+                        <div style="white-space: pre-wrap;"><t t-esc="supplement.reason"/></div>
+                    </div>
+                    <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-end">Số lượng</th>
+                                <th>Đơn vị</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="supplement.line_ids" t-as="line">
+                                <td><t t-esc="line.product_id.display_name"/></td>
+                                <td class="text-end"><t t-esc="'%g' % line.quantity"/></td>
+                                <td><t t-esc="line.product_uom_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+                <div t-if="can_confirm or can_cancel" class="card-footer d-flex justify-content-end gap-2">
+                    <form t-if="can_cancel" t-attf-action="/my/material-supplements/#{supplement.id}/cancel" method="POST"
+                          onsubmit="return confirm('Hủy phiếu xuất bù NVL này?');">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="fa fa-times me-1"/> Hủy phiếu
+                        </button>
+                    </form>
+                    <form t-if="can_confirm" t-attf-action="/my/material-supplements/#{supplement.id}/confirm" method="POST"
+                          onsubmit="return confirm('Xác nhận xuất bù NVL cho phiếu này?');">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa fa-check me-1"/> Xác nhận
+                        </button>
+                    </form>
+                </div>
+            </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

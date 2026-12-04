@@ -9,3 +9,4 @@ from . import mrp_reason
 from . import stock_move
 from . import mrp_bom
 from . import mrp_workorder_image
+from . import mrp_material_supplement

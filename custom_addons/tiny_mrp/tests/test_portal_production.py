@@ -28,26 +28,62 @@ class TestPortalProduction(HttpCase):
             ],
         })
         production.action_confirm()
+        production.action_assign()
+        admin.is_mrp_stock = True
 
         self.authenticate('admin', 'admin')
         response = self.url_open(f'/my/productions/{production.id}')
         self.assertEqual(response.status_code, 200)
         html = response.text
-        # Nhãn cột theo ngôn ngữ người dùng: en_US.po dịch thành "On Hand"
-        self.assertTrue('Tồn kho thực tế' in html or 'On Hand' in html)
+        self.assertIn('Còn khả dụng', html)
 
         def row_text(name):
             row = html[html.index(name):]
             row = row[:row.index('</tr>')]
             return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', row))
 
-        # Đủ hàng: tồn 10 >= cần 3, hiện màu xanh
-        self.assertIn('10.00', row_text('Vải đủ test'))
+        # Còn khả dụng = tồn thực tế - đã giữ hàng: tồn 10, lệnh giữ 3 còn 7, màu xanh
+        self.assertIn('7.00', row_text('Vải đủ test'))
         self.assertIn('text-success', html[html.index('Vải đủ test'):html.index('Vải thiếu test')])
-        # Thiếu hàng: tồn 1 < cần 2, hiện màu đỏ
-        self.assertIn('1.00', row_text('Vải thiếu test'))
+        # Tồn 1, lệnh giữ hết 1 thì còn 0, màu đỏ
+        self.assertIn('0.00', row_text('Vải thiếu test'))
         missing_row = html[html.index('Vải thiếu test'):]
         self.assertIn('text-danger', missing_row[:missing_row.index('</tr>')])
+
+        # Trang chi tiết dòng NVL: tồn thực tế 10, lệnh giữ 3, còn khả dụng 7
+        move = production.move_raw_ids.filtered(lambda m: m.product_id == enough)
+        self.assertEqual(move.quantity, 3)
+        move_url = f'/my/productions/{production.id}/move/{move.id}'
+        detail = self.url_open(move_url).text
+
+        def page_text(page):
+            return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', page))
+
+        text = page_text(detail)
+        self.assertIn('Tồn thực tế 10.00', text)
+        self.assertIn('Đã giữ hàng 3.00', text)
+        self.assertIn('Còn khả dụng 7.00', text)
+
+        # Kho nhập thêm chi tiết vượt tồn khả dụng (8 > 7) thì báo tạo yêu cầu phê duyệt, không thêm dòng
+        csrf = re.search(r'name="csrf_token"[^>]*?value="([^"]+)"', detail).group(1)
+        response = self.url_open(f'{move_url}/add-line', data={'csrf_token': csrf, 'quantity': '8'})
+        self.assertIn('alert-danger', response.text)
+        self.assertTrue('approval request' in response.text or 'phê duyệt' in response.text)
+        self.assertEqual(move.quantity, 3)
+        # Đúng bằng tồn khả dụng thì được
+        self.url_open(f'{move_url}/add-line', data={'csrf_token': csrf, 'quantity': '7'})
+        move.invalidate_recordset()
+        self.assertEqual(move.quantity, 10)
+        self.assertIn('Còn khả dụng 0.00', page_text(self.url_open(move_url).text))
+        # Sửa dòng tăng lên khi đã hết tồn thì bị chặn, giảm xuống thì được
+        line = move.move_line_ids.filtered(lambda ml: ml.quantity == 7)
+        line_url = f'{move_url}/line/{line.id}/save'
+        response = self.url_open(line_url, data={'csrf_token': csrf, 'quantity': '7.5'})
+        self.assertIn('alert-danger', response.text)
+        self.assertEqual(line.quantity, 7)
+        self.url_open(line_url, data={'csrf_token': csrf, 'quantity': '5'})
+        line.invalidate_recordset()
+        self.assertEqual(line.quantity, 5)
 
     def _create_production_with_operations(self, operations):
         """MO đã xác nhận, kho đã xác nhận, các công đoạn giao cho admin. operations = [(tên, là công đoạn rập)]."""

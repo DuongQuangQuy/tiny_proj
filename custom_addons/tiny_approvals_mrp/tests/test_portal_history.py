@@ -100,7 +100,7 @@ class TestPortalHistory(HttpCase):
         self.authenticate('tiny_history_worker', 'tiny_history_worker')
         page = self.url_open(f'/my/workorder-history/{sender.id}')
         self.assertEqual(page.status_code, 200)
-        self.assertIn('Ảnh công đoạn', page.text)
+        self.assertIn('id="o_wo_images"', page.text)
         self.assertIn(f'/my/workorders/{sender.id}/images/send', page.text)
         csrf_token = re.search(r'name="csrf_token"[^>]*?value="([^"]+)"', page.text).group(1)
         response = self.url_open(
