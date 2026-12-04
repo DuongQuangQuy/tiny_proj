@@ -1861,3 +1861,24 @@ msgstr "Sản phẩm:"
 #: code:addons/tiny_approvals_mrp/models/mrp_workorder_review.py:0
 msgid "Review of work order %(wo)s (round %(n)s) was paused by %(user)s: switched to Review After, the next work orders can start."
 msgstr "Lượt duyệt công đoạn %(wo)s (lượt %(n)s) được %(user)s tạm dừng: đã chuyển sang Kiểm sau, các công đoạn sau được bắt đầu."
+
+#. module: tiny_approvals_mrp
+# odoo-python
+#: code:addons/tiny_approvals_mrp/models/mrp_workorder_review.py:0
+#, python-format
+msgid "%(user)s finished work order \"%(wo)s\" (round %(n)s) and it is waiting for your review."
+msgstr "%(user)s đã hoàn thành công đoạn \"%(wo)s\" (lượt %(n)s), đang chờ bạn duyệt."
+
+#. module: tiny_approvals_mrp
+# odoo-python
+#: code:addons/tiny_approvals_mrp/models/mrp_workorder_review.py:0
+#, python-format
+msgid "Product: %s"
+msgstr "Sản phẩm: %s"
+
+#. module: tiny_approvals_mrp
+# odoo-python
+#: code:addons/tiny_approvals_mrp/models/mrp_workorder_review.py:0
+#, python-format
+msgid "Open review"
+msgstr "Mở phiếu duyệt"

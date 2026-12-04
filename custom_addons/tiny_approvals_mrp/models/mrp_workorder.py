@@ -1,3 +1,5 @@
+import logging
+
 from markupsafe import Markup
 
 from odoo import api, fields, models, _
@@ -14,6 +16,8 @@ REVIEW_STATE = [
     ('failed', 'Fail'),
 ]
 OPEN_REVIEW_STATES = ('waiting', 'reviewing', 'paused')
+
+_logger = logging.getLogger(__name__)
 
 
 class MrpWorkorder(models.Model):
@@ -332,6 +336,12 @@ class MrpWorkorder(models.Model):
                 note=review.name,
                 user_id=user.id,
             )
+        # Nhắn tin cho quản lý duyệt; lỗi khi gửi tin chỉ ghi log, không chặn hoàn thành công đoạn
+        try:
+            with self.env.cr.savepoint():
+                review._notify_reviewers()
+        except Exception:
+            _logger.exception('Could not notify reviewers of work order review %s', review.id)
         return review
 
     # ------------------------------------------------------------------

@@ -1,5 +1,11 @@
+import logging
+
+from markupsafe import Markup
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 
 class MrpWorkorderReview(models.Model):
@@ -78,6 +84,29 @@ class MrpWorkorderReview(models.Model):
             if review.date_last_start:
                 review.review_duration += (now - review.date_last_start).total_seconds() / 60.0
             review.date_last_start = False
+
+    def _notify_reviewers(self):
+        """Gửi tin nhắn đến quản lý duyệt của công đoạn: có lượt duyệt mới, kèm link duyệt trên portal."""
+        self.ensure_one()
+        partners = self.user_review_ids.partner_id
+        if not partners:
+            _logger.warning('Work order review %s created but has no review manager to notify', self.id)
+            return
+        production = self.production_id
+        url = '%s/my/reviews/%d' % (self.get_base_url(), self.id)
+        body = Markup('<p>%s</p>') % _(
+            '%(user)s finished work order "%(wo)s" (round %(n)s) and it is waiting for your review.',
+            user=self.env.user.name, wo=self.workorder_id.name, n=self.round_no)
+        body += Markup('<p>%s</p>') % _('Manufacturing order: %s', production.full_name or production.name)
+        if self.product_id:
+            body += Markup('<p>%s</p>') % _('Product: %s', self.product_id.display_name)
+        body += Markup('<p><a href="%s">%s</a></p>') % (url, _('Open review'))
+        self.message_post(
+            body=body,
+            partner_ids=partners.ids,
+            message_type='comment',
+            subtype_xmlid='mail.mt_comment',
+        )
 
     def _tiny_done_activities(self):
         activities = self.sudo().activity_ids

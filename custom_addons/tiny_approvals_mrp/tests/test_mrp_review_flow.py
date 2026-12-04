@@ -126,6 +126,11 @@ class TestMrpReviewFlow(TransactionCase):
         self.assertEqual(review.state, 'waiting')
         self.assertEqual(review.mode, 'before')
         self.assertTrue(review.activity_ids, 'Phải tạo hoạt động Duyệt công đoạn cho quản lý duyệt')
+        # Quản lý duyệt nhận tin nhắn báo có lượt duyệt mới, kèm link duyệt trên portal
+        notify = review.sudo().message_ids.filtered(lambda m: self.reviewer.partner_id in m.partner_ids)
+        self.assertEqual(len(notify), 1)
+        self.assertIn('/my/reviews/%d' % review.id, notify.body)
+        self.assertIn('Vẽ', notify.body)
         with self.assertRaisesRegex(UserError, 'Work order Vẽ has not passed review yet'):
             finish.button_start(bypass=True)
         with self.assertRaisesRegex(UserError, 'Take Review'):
