@@ -135,6 +135,7 @@ class WalletPaymentWizard(models.TransientModel):
                     wallet_balance = wallet.amount
                     if currency.compare_amounts(wallet_balance, abs(amount)) < 0:
                         raise UserError(_("Wallet balance is not available! (Balance: %s)") % (currency.format(wallet_balance)))
+                    wallet._check_accounting_balance(abs(amount))
                     if wizard.account_type == 'liability_payable':
                         transfer_amount = currency._convert(amount, company_currency, company, payment_date)
                         transfer_aml = wizard._transfer_payable_account_to_receivable_account(amls, transfer_amount, receivable_account)
@@ -155,6 +156,11 @@ class WalletPaymentWizard(models.TransientModel):
                     wallet.with_context(
                         skip_creating_wallet_history={aml.id: [wallet_history.id] for aml in amls_todo}
                     )._reconcile_wallet(amls_todo)
+                    # Ví đã ghi trừ (lịch sử) thì chứng từ phải được đối soát hết; nếu không thì huỷ cả thao tác
+                    if any(not aml.reconciled for aml in amls_todo):
+                        raise UserError(_(
+                            "The wallet could not pay the selected journal items in full. Please ask your accountant "
+                            "to check wallet %s.", wallet.display_name))
                 wallet_histories |= wallet_history
         return wallet_histories
 

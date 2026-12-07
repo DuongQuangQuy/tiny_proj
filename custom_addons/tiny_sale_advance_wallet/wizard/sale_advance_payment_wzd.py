@@ -150,6 +150,17 @@ class AccountVoucherWizard(models.TransientModel):
             and l.debit > 0
             and l.account_id.account_type == 'asset_receivable'
         )[:1]
+        # Ví chỉ bị trừ khi dòng Nợ 131 được đối soát với các dòng Có 131 gắn ví (tiền nạp vào ví). Nếu số dư ví có
+        # phần không có bút toán tương ứng (dữ liệu cũ) thì ví bị trừ thiếu: chặn lại để không ghi nhận cọc sai.
+        deducted = abs(dr_line.wallet_amount_currency)
+        if dr_line.currency_id.compare_amounts(deducted, abs(dr_line.amount_currency)) != 0:
+            raise UserError(self.env._(
+                "The wallet could only be charged %(charged)s of %(amount)s because part of its balance has no "
+                "matching accounting entry. Please ask your accountant to check wallet %(wallet)s.",
+                charged=dr_line.currency_id.format(deducted),
+                amount=dr_line.currency_id.format(abs(dr_line.amount_currency)),
+                wallet=wallet.display_name,
+            ))
         wallet_history = dr_line.matched_credit_ids.wallet_history_id[:1]
 
         advance_vals = self._prepare_wallet_advance_vals(sale, wallet, self.currency_amount)
@@ -188,38 +199,60 @@ class AccountVoucherWizard(models.TransientModel):
             raise UserError(self.env._('There is no remaining deposit to refund!'))
         return remaining
 
+    def _amount_in_sale_currency(self, sale, line, amount_currency, amount):
+        """Quy đổi số tiền của một dòng bút toán sang tiền tệ đơn bán."""
+        line_currency = line.currency_id or line.company_id.currency_id
+        value = amount_currency if line.currency_id else amount
+        if line_currency != sale.currency_id:
+            value = line_currency._convert(value, sale.currency_id, sale.company_id, line.date or fields.Date.today())
+        return value
+
+    def _get_open_advance_lines(self, sale):
+        """Các dòng 131 của khoản cọc còn mở (chưa cấn trừ hoá đơn, chưa hoàn).
+
+        :return: (dòng Có cọc còn mở, dòng Nợ hoàn cọc tiền mặt/ngân hàng còn mở)
+        """
+        receivable = lambda l: (l.account_id.account_type == 'asset_receivable' and l.parent_state == 'posted'
+                                and not l.reconciled and not l.wallet_id)
+        wallet_deposit_moves = sale.advance_line_ids.filtered(
+            lambda l: l.advance_type == 'wallet' and l.transaction_type == 'deposit'
+            and l.state != 'cancel' and l.move_id
+        ).move_id
+        payments = sale.account_payment_ids.filtered(lambda p: p.state not in ('draft', 'cancel', 'rejected'))
+        credit_lines = (wallet_deposit_moves.line_ids | payments.filtered(
+            lambda p: p.payment_type == 'inbound').move_id.line_ids).filtered(lambda l: receivable(l) and l.credit > 0)
+        debit_lines = payments.filtered(
+            lambda p: p.payment_type == 'outbound').move_id.line_ids.filtered(lambda l: receivable(l) and l.debit > 0)
+        return credit_lines, debit_lines
+
+    def _get_refundable_advance(self, sale):
+        """Số cọc còn được hoàn (theo tiền tệ đơn bán): cọc chưa cấn trừ hoá đơn trừ phần đã hoàn tiền mặt/ngân hàng."""
+        credit_lines, debit_lines = self._get_open_advance_lines(sale)
+        open_credit = sum(-self._amount_in_sale_currency(sale, l, l.amount_residual_currency, l.amount_residual)
+                          for l in credit_lines)
+        open_debit = sum(self._amount_in_sale_currency(sale, l, l.amount_residual_currency, l.amount_residual)
+                         for l in debit_lines)
+        return open_credit - open_debit
+
     def _prepare_wallet_refund_move_vals(self, sale, wallet, amount):
+        """Bút toán hoàn cọc về ví (theo tiền tệ đơn bán = tiền tệ ví):
+
+          Nợ 131 (không gắn ví) = amount  <- cấn với các dòng Có cọc còn mở (đóng khoản cọc)
+          Có 131 (gắn ví)       = amount  <- tiền vào ví, có bút toán để sau này dùng ví đối soát được
+
+        Trước đây ghi Có vào tài khoản tiền của sổ nhật ký: ví tăng nhưng không có dòng Có 131 gắn ví, nên khi dùng
+        số tiền này ví không bị trừ; đồng thời tài khoản tiền bị ghi giảm dù không có tiền ra.
+        """
         partner = sale.partner_invoice_id.commercial_partner_id
         receivable_account = partner.property_account_receivable_id
         if not receivable_account:
             raise UserError(self.env._('The customer has no receivable account configured!'))
-
-        journal_currency = self.journal_currency_id or sale.company_id.currency_id
+        currency = sale.currency_id
         company_currency = sale.company_id.currency_id
         date = self.date or fields.Date.today()
         line_name = self.payment_ref or sale.name
-
-        if journal_currency != company_currency:
-            amount_company = journal_currency._convert(
-                amount, company_currency, sale.company_id, date
-            )
-        else:
-            amount_company = amount
-
-        journal_account = self.journal_id.default_account_id
-        if not journal_account:
-            fallback_journal = self.env['account.journal'].search([
-                ('company_id', '=', sale.company_id.id),
-                ('type', 'in', ['cash', 'bank']),
-            ], limit=1)
-            journal_account = fallback_journal.default_account_id if fallback_journal else None
-        if not journal_account:
-            raise UserError(
-                self.env._(
-                    "No suitable account found to refund the deposit!\nPlease set the 'Default Account' on journal '%s', or make sure there is at least one Cash/Bank journal."
-                ) % self.journal_id.name
-            )
-
+        amount_company = currency._convert(amount, company_currency, sale.company_id, date)
+        common = {'account_id': receivable_account.id, 'partner_id': partner.id, 'currency_id': currency.id, 'name': line_name}
         return {
             'move_type': 'entry',
             'date': date,
@@ -227,24 +260,9 @@ class AccountVoucherWizard(models.TransientModel):
             'ref': line_name,
             'company_id': sale.company_id.id,
             'line_ids': [
-                (0, 0, {
-                    'account_id': receivable_account.id,
-                    'partner_id': partner.id,
-                    'debit': amount_company,
-                    'credit': 0.0,
-                    'amount_currency': amount,
-                    'currency_id': journal_currency.id,
-                    'name': line_name,
-                }),
-                (0, 0, {
-                    'account_id': journal_account.id,
-                    'partner_id': partner.id,
-                    'debit': 0.0,
-                    'credit': amount_company,
-                    'amount_currency': -amount,
-                    'currency_id': journal_currency.id,
-                    'name': line_name,
-                }),
+                (0, 0, {**common, 'debit': amount_company, 'credit': 0.0, 'amount_currency': amount}),
+                (0, 0, {**common, 'debit': 0.0, 'credit': amount_company, 'amount_currency': -amount,
+                        'wallet_id': wallet.id, 'wallet_amount_currency': -amount}),
             ],
         }
 
@@ -253,80 +271,51 @@ class AccountVoucherWizard(models.TransientModel):
         wallet = self.wallet_id
         if not wallet:
             raise UserError(self.env._('Please select a wallet to refund the deposit to!'))
+        if not self.journal_id:
+            raise UserError(self.env._('Please select a payment method (Journal)!'))
+        currency = sale.currency_id
+        if wallet.currency_id != currency:
+            raise UserError(self.env._(
+                'The wallet currency (%(wallet)s) must be the same as the sale order currency (%(sale)s)!',
+                wallet=wallet.currency_id.name, sale=currency.name))
+        wallet.check_before_top_up_wallet(self.currency_amount)
 
         amount = self.currency_amount
         self._check_refund_wallet(sale, amount)
+        # Chỉ hoàn phần cọc chưa cấn trừ vào hoá đơn (cọc đã dùng cho hoá đơn thì không hoàn lại ví được)
+        refundable = self._get_refundable_advance(sale)
+        if currency.compare_amounts(amount, refundable) > 0:
+            raise UserError(self.env._(
+                'Only %(refundable)s of the deposit has not been applied to invoices and can be refunded!',
+                refundable=currency.format(max(refundable, 0.0))))
 
-        wallet_advance_lines = sale.advance_line_ids.filtered(
-            lambda l: l.advance_type == 'wallet' and l.state != 'cancel'
+        refund_move = self.env['account.move'].create(
+            self._prepare_wallet_refund_move_vals(sale, wallet, amount)
         )
-        wallet_deposited = sum(wallet_advance_lines.filtered(lambda l: l.transaction_type == 'deposit').mapped('amount'))
-        wallet_refunded = sum(wallet_advance_lines.filtered(lambda l: l.transaction_type == 'refund').mapped('amount'))
-        remaining_wallet_advance = wallet_deposited - wallet_refunded
+        # Dòng Có 131 gắn ví -> to_wallet tạo lịch sử ví loại 'refund' khi vào sổ
+        refund_move.with_context(wallet_add_history_type='refund').action_post()
 
-        currency = sale.currency_id
-        advance_line_obj = self.env['sale.advance.line']
-        base_vals = {
+        refund_dr_line = refund_move.line_ids.filtered(lambda l: not l.wallet_id and l.debit > 0)
+        credit_lines, _debit_lines = self._get_open_advance_lines(sale)
+        (refund_dr_line | credit_lines).reconcile()
+        if not refund_dr_line.reconciled:
+            raise UserError(self.env._('The deposit could not be fully closed by the refund, please check the deposit entries!'))
+
+        refund_cr_line = refund_move.line_ids.filtered(lambda l: l.wallet_id)
+        refund_history = refund_cr_line.wallet_history_ids.filtered(lambda h: h.state == 'done')[:1]
+        if not refund_history:
+            raise UserError(self.env._('The wallet transaction for the refund could not be created!'))
+        self.env['sale.advance.line'].create({
             'date': self.date,
             'sale_id': sale.id,
             'company_id': sale.company_id.id,
             'currency_id': currency.id,
             'advance_type': 'wallet',
             'transaction_type': 'refund',
-        }
-
-        if currency.compare_amounts(remaining_wallet_advance, 0) > 0:
-            refund_amount = min(amount, remaining_wallet_advance)
-            topup_amount = amount - refund_amount
-
-            lines_with_move = wallet_advance_lines.filtered(lambda l: l.move_id)
-            advance_cr_lines = lines_with_move.mapped('move_id.line_ids').filtered(
-                lambda l: l.account_id.account_type == 'asset_receivable'
-                and not l.wallet_id and l.credit > 0
-                and not l.reconciled and l.parent_state == 'posted'
-            )
-            if not advance_cr_lines:
-                raise UserError(self.env._('The wallet deposit has already been applied to an invoice and cannot be refunded!'))
-
-            refund_move = self.env['account.move'].create(
-                self._prepare_wallet_refund_move_vals(sale, wallet, refund_amount)
-            )
-            refund_move.action_post()
-
-            refund_dr_line = refund_move.line_ids.filtered(
-                lambda l: l.account_id.account_type == 'asset_receivable' and l.debit > 0
-            )[:1]
-            if refund_dr_line and advance_cr_lines:
-                (refund_dr_line | advance_cr_lines).reconcile()
-
-            refund_history = wallet._create_wallet_history(
-                amount=refund_amount, history_type='refund', force_done=True,
-            )
-            advance_line_obj.create({
-                **base_vals,
-                'amount': refund_amount,
-                'move_id': refund_move.id,
-                'wallet_history_id': refund_history.id,
-            })
-
-            if currency.compare_amounts(topup_amount, 0) > 0:
-                topup_history = wallet._create_wallet_history(
-                    amount=topup_amount, history_type='top-up', force_done=True,
-                )
-                advance_line_obj.create({
-                    **base_vals,
-                    'amount': topup_amount,
-                    'wallet_history_id': topup_history.id,
-                })
-        else:
-            topup_history = wallet._create_wallet_history(
-                amount=amount, history_type='top-up', force_done=True,
-            )
-            advance_line_obj.create({
-                **base_vals,
-                'amount': amount,
-                'wallet_history_id': topup_history.id,
-            })
+            'amount': amount,
+            'move_id': refund_move.id,
+            'wallet_history_id': refund_history.id,
+        })
 
     def make_advance_payment(self):
         self.ensure_one()

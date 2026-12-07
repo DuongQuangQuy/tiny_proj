@@ -111,4 +111,13 @@ class WalletPaymentPortal(PaymentPortal):
         :return: None
         """
         notification_data = self._verify_notification_data(**data)
-        request.env['payment.transaction'].sudo()._handle_notification_data('wallet', notification_data)
+        # Odoo 19: `_handle_notification_data` đã bỏ, dùng `_process` (tìm giao dịch theo reference rồi `_apply_updates`)
+        tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference('wallet', notification_data)
+        if not tx_sudo:
+            raise ValidationError(_("E-Wallet: No transaction found matching reference %s.", notification_data['reference']))
+        # Chỉ khách hàng của giao dịch mới được thanh toán bằng ví của mình
+        if tx_sudo.partner_id.commercial_partner_id != request.env.user.partner_id.commercial_partner_id:
+            raise AccessError(_("You are not allowed to pay this transaction with your wallet."))
+        tx_sudo._process('wallet', notification_data)
+        if tx_sudo.state == 'error':
+            raise ValidationError(tx_sudo.state_message)

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class AccountPayment(models.Model):
@@ -32,7 +33,7 @@ class AccountPayment(models.Model):
         for payment in self.filtered(
             lambda p: p.is_wallet
             and p.payment_type == 'inbound'
-            and p.state == 'paid'
+            and p.state in ('in_process', 'paid')  # Odoo 19: payment ngân hàng đã vào sổ ở 'in_process'
             and p.wallet_type_id
             and p.loyalty_rule_id
         ):
@@ -53,14 +54,12 @@ class AccountPayment(models.Model):
         bonus_journal = rule.reward_wallet_type_id.loyalty_bonus_journal_id
 
         if not bonus_account or not bonus_journal:
-            # Fallback khi chưa cấu hình kế toán: ghi history không có journal entry
-            reward_wallet._create_wallet_history(
-                amount=bonus,
-                history_type='top-up',
-                force_done=True,
-                reference=_('Loyalty Bonus - %s') % rule.name,
-            )
-            return
+            # Trước đây ghi lịch sử ví không có bút toán: ví có tiền nhưng không có dòng Có 131 gắn ví, khi dùng
+            # trả hoá đơn thì ví bị trừ mà hoá đơn không được thanh toán. Bắt buộc cấu hình kế toán.
+            raise UserError(_(
+                "Please set the Loyalty Bonus Account and Journal on wallet type '%s' before applying promotion '%s'.",
+                rule.reward_wallet_type_id.display_name, rule.name,
+            ))
 
         self._create_loyalty_bonus_move(rule, reward_wallet, bonus, bonus_account, bonus_journal)
 

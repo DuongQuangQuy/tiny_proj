@@ -46,6 +46,12 @@ class WalletPaymentCreationWizard(models.TransientModel):
         elif self.loyalty_rule_id not in rules:
             self.loyalty_rule_id = False
 
+    def _prepare_payment_values(self):
+        vals = super()._prepare_payment_values()
+        if self.type == 'inbound' and self.loyalty_rule_id:
+            vals['loyalty_rule_id'] = self.loyalty_rule_id.id
+        return vals
+
     def _create_payment(self):
         return super(WalletPaymentCreationWizard, self.with_context(loyalty_handled_externally=True))._create_payment()
 

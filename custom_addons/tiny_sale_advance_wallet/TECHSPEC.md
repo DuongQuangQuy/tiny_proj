@@ -131,40 +131,33 @@ Sử dụng `partner.property_account_receivable_id` cho cả hai lines. Journal
 3. Tạo `sale.advance.line` với `advance_type` lấy từ journal type (`cash/bank`), `transaction_type` từ `payment_type`
 
 ### `_prepare_wallet_refund_move_vals` (helper)
-Tạo vals cho journal entry hoàn cọc ví:
+Tạo vals cho journal entry hoàn cọc về ví (theo tiền tệ đơn bán = tiền tệ ví):
 ```
-DR Receivable (no wallet_id)   = refund_amount  ← reconcile đóng advance CR line
-CR journal.default_account_id  = refund_amount  ← non-receivable, KHÔNG xuất hiện trong invoice outstanding credits
+DR Receivable (no wallet_id) = refund_amount  ← reconcile đóng các dòng Có cọc còn mở (cọc ví + cọc tiền mặt/ngân hàng)
+CR Receivable (wallet_id=W)  = refund_amount  ← tiền vào ví; to_wallet tạo wallet.history 'refund' khi post
 ```
-**Lý do dùng non-receivable cho CR:** Nếu dùng CR Receivable (wallet_id) → line còn open → xuất hiện trong invoice outstanding credits → khi apply vào invoice → `_partial_deduct_wallet_balance` trigger → ví bị trừ thêm lần 2.
+Post với context `wallet_add_history_type='refund'` để `to_wallet` ghi lịch sử loại `refund` thay vì `top-up`.
 
-**Fallback account:** Nếu `self.journal_id.default_account_id` không có → tự động tìm journal `cash`/`bank` trong công ty → lấy `default_account_id` của journal đó.
+**Vì sao Có 131 gắn ví (không ghi Có tài khoản tiền như bản cũ):**
+- Số dư ví phải có dòng Có 131 gắn ví tương ứng thì lần dùng ví sau `_reconcile_wallet` mới đối soát và trừ ví được.
+  Bản cũ chỉ tạo wallet.history → ví hiện số dư nhưng dùng thì không bị trừ (khách dư tiền ảo).
+- Bản cũ ghi Có tài khoản tiền của sổ nhật ký → sổ quỹ/ngân hàng giảm dù không có tiền ra.
+- Dòng Có 131 gắn ví nằm trong công nợ khách như mọi khoản nạp ví; nếu kế toán chủ động cấn vào hoá đơn thì ví bị trừ
+  đúng một lần (như dùng tiền nạp). Tự cấn trừ khi xác nhận hoá đơn (`account_move.py`) chỉ lấy bút toán **đặt cọc**,
+  không lấy bút toán hoàn cọc.
 
-### `_create_wallet_refund` (hoàn cọc qua ví)
+### `_create_wallet_refund` (hoàn cọc về ví)
+1. Kiểm tra ví (cùng tiền tệ đơn bán, loại ví cho phép nạp) và `_check_refund_wallet` (tổng cọc - tổng hoàn > 0).
+2. `_get_refundable_advance`: số cọc còn hoàn được = dư Có cọc còn mở (cọc ví + payment cọc inbound) − dư Nợ hoàn cọc
+   tiền mặt/ngân hàng còn mở. Cọc đã cấn trừ vào hoá đơn không hoàn được. Vượt → `UserError`.
+3. Tạo + post bút toán hoàn cọc, reconcile dòng Nợ với các dòng Có cọc còn mở (phải đóng hết, nếu không → `UserError`).
+4. Lấy wallet.history `refund` gắn dòng Có 131 gắn ví, tạo `sale.advance.line` (refund, move_id, wallet_history_id).
 
-**Logic split:**
-```
-remaining_wallet_advance = wallet_deposited_by_wallet - wallet_refunded
+Hoàn cọc ngân hàng/tiền mặt về ví dùng cùng bút toán: dòng Nợ 131 cấn với payment cọc nên tổng cọc trên SO giảm đúng.
 
-if remaining_wallet_advance > 0:
-    refund_amount = min(amount, remaining_wallet_advance)
-    topup_amount = amount - refund_amount
-    
-    1. Tìm advance CR lines còn open (not reconciled, not wallet_id)
-    2. Tạo journal entry (DR receivable + CR journal account)
-    3. Reconcile DR với advance CR lines → đóng advance accounting
-    4. Tạo wallet.history type='refund' trực tiếp (force_done=True)
-    5. Tạo sale.advance.line (move_id + wallet_history_id)
-    
-    if topup_amount > 0:
-        → wallet.history type='top-up' trực tiếp → sale.advance.line
-else:
-    → wallet.history type='top-up' trực tiếp → sale.advance.line
-```
-
-**Guard:** Nếu advance CR lines đều đã được reconcile với invoice → raise `UserError` (advance đã dùng, không thể hoàn).
-
-**Validation:** Raise `UserError` nếu tổng deposit (mọi loại) - tổng refund ≤ 0.
+### Chốt chặn khi đặt cọc ví
+Sau khi post bút toán đặt cọc, `dr_line.wallet_amount_currency` (số thực trừ ví) phải bằng số cọc. Nếu ví có phần số
+dư không có bút toán (dữ liệu hoàn cọc kiểu cũ) thì ví bị trừ thiếu → `UserError`, không ghi nhận cọc sai.
 
 ---
 
@@ -210,13 +203,11 @@ Journal Entry (advance move):
 ### Hoàn cọc ví
 ```
 Journal Entry (refund move):
-  DR Receivable (no wallet_id)   ← reconcile đóng advance CR line (đảo ngược advance)
-  CR journal.default_account_id  ← non-receivable (không ảnh hưởng invoice)
-
-wallet.history 'refund' hoặc 'top-up' tạo trực tiếp (force_done=True)
+  DR Receivable (no wallet_id)   ← reconcile đóng các dòng Có cọc còn mở
+  CR Receivable (wallet_id)      ← to_wallet tạo wallet.history 'refund' (context wallet_add_history_type)
 ```
-- Advance CR line được đóng → không còn xuất hiện trong invoice outstanding credits
-- Wallet balance được cộng lại đúng type
+- Khoản cọc được đóng → không còn trong outstanding credits như tiền cọc
+- Ví tăng và có bút toán tương ứng → dùng ví lần sau đối soát/trừ đúng
 - Tracking qua `sale.advance.line` (`move_id` + `wallet_history_id`)
 
 ---
@@ -233,8 +224,10 @@ wallet.history 'refund' hoặc 'top-up' tạo trực tiếp (force_done=True)
 
 5. **Currency** — `_compute_advance_payment` convert currency của từng CR line sang `sale.currency_id` trước khi cộng. Dùng `line.amount_residual_currency` nếu line có `currency_id`, còn không dùng `amount_residual`.
 
-6. **Journal cho refund** — Journal dùng cho hoàn cọc ví cần có `default_account_id`. Nếu dùng journal type `general` (Hoạt động khác) → cần set tài khoản mặc định, hoặc đảm bảo có journal `cash`/`bank` trong hệ thống để fallback. Khuyến nghị tạo sổ nhật ký riêng cho đặt cọc ví.
+6. **Journal cho refund** — Hoàn cọc ví không còn dùng `default_account_id` của sổ (cả 2 dòng đều là 131). Khuyến nghị tạo sổ nhật ký riêng (loại Hoạt động khác) cho đặt cọc/hoàn cọc ví.
 
 7. **`_deduct_wallet_balance` trigger** — DR Receivable (wallet_id) trong advance entry kích hoạt `to_wallet._deduct_wallet_balance()` khi post. Method này gọi `_reconcile_wallet` → tìm wallet top-up credit lines → tạo partial reconcile → `_partial_deduct_wallet_balance` → sinh `wallet.history 'payment'`. Linked vào DR line qua `matched_credit_ids.wallet_history_id`.
 
-8. **Advance CR line phải đóng sau refund** — Nếu không đóng, advance CR vẫn xuất hiện trong invoice outstanding và auto-reconcile (`account_move.py`) sẽ áp dụng nhầm → khách được discount 2 lần. Logic refund đảm bảo reconcile DR refund với advance CR lines còn open.
+8. **Advance CR line phải đóng sau refund** — Nếu không đóng, advance CR vẫn xuất hiện trong invoice outstanding và auto-reconcile (`account_move.py`) sẽ áp dụng nhầm → khách được discount 2 lần. Logic refund reconcile DR refund với advance CR lines còn open và báo lỗi nếu không đóng hết.
+
+9. **Dữ liệu hoàn cọc kiểu cũ** — Các lần hoàn cọc trước bản sửa chỉ có wallet.history (không có Có 131 gắn ví) và ghi Có tài khoản tiền. Ví có số dư loại này sẽ bị chốt chặn khi đặt cọc vượt phần có bút toán; cần kế toán xử lý dữ liệu.

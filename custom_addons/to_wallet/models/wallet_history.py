@@ -66,12 +66,22 @@ class WalletHistory(models.Model):
             raise AccessError(
                 _("You are not allowed to done this wallet transaction history! Contact your administrator to request access if necessary.")
             )
+        histories_to_done = self
         for history in self:
+            wallet_history_type = history.wallet_history_type
+            # Ở Odoo 19 payment nháp chưa có bút toán nên lịch sử chờ (vd yêu cầu rút trên portal) chưa gắn dòng bút
+            # toán nào: xác nhận payment nháp có cùng tham chiếu, khi vào sổ lịch sử sẽ tự chuyển sang thành công.
+            if wallet_history_type in ['top-up', 'withdraw'] and history.state == 'pending' \
+                    and not history.account_move_line_ids:
+                payment = history._get_draft_wallet_payment()
+                if payment:
+                    payment.action_post()
+                    histories_to_done -= history
+                    continue
             # In some cases, transaction history is created in the 'pending' state but is not associated with any journal
             # items. When done such transaction history, the system will open a pop-up to create a corresponding payment
             # (For example, this case may occur when the user tops up the wallet from the portal using the payment method Wire Transfer).
-            wallet_history_type = history.wallet_history_type
-            if wallet_history_type in ['top-up', 'withdraw'] and history.payment_transaction_id and not history.payment_id:
+            if wallet_history_type in ['top-up', 'withdraw'] and history.payment_transaction_id and not history.payment_ids:
                 ctx = {
                     'default_type': 'inbound' if wallet_history_type == 'top-up' else 'outbound',
                     'default_amount': history.amount,
@@ -80,7 +90,20 @@ class WalletHistory(models.Model):
                 action = history.with_context(**ctx).wallet_id.action_create_payment()
                 action['context'].update(ctx)
                 return action
-        self.sudo()._set_done()
+        histories_to_done.sudo()._set_done()
+
+    def _get_draft_wallet_payment(self):
+        """Payment ví nháp (chưa vào sổ) được tạo cho lịch sử nạp/rút đang chờ này, nếu có."""
+        self.ensure_one()
+        if not self.reference:
+            return self.env['account.payment']
+        return self.env['account.payment'].search([
+            ('memo', '=', self.reference),
+            ('is_wallet', '=', True),
+            ('state', '=', 'draft'),
+            ('partner_id', '=', self.partner_id.id),
+            ('payment_type', '=', 'inbound' if self.wallet_history_type == 'top-up' else 'outbound'),
+        ], limit=1)
 
     def _set_done(self):
         histories_to_done = self.filtered(lambda h: h.state == 'pending')
@@ -132,7 +155,8 @@ class WalletHistory(models.Model):
             # 2. Update Reference for wallet histories by payments or default
             # Lấy ref từ tất cả payments (bỏ qua ref rỗng), join bằng ", "
             payment_refs = ', '.join(filter(None, history.payment_ids.mapped('memo')))
-            history.reference = payment_refs or f'WALLET/{history_type.upper()}/{history.name}'
+            # Giữ tham chiếu truyền vào (vd yêu cầu rút trên portal dùng chung tham chiếu với payment nháp)
+            history.reference = payment_refs or history.reference or f'WALLET/{history_type.upper()}/{history.name}'
 
             # 3. Update Memo (ref) for the related payments
             for payment in history.payment_ids:

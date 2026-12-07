@@ -239,20 +239,28 @@ class WalletPortal(CustomerPortal):
             'partner_id': wallet.partner_id.commercial_partner_id.id,
             'partner_type': 'customer',
             'company_id': wallet.company_id.id,
-            'ref': reference,
+            'memo': reference,
         }
 
     def _create_wallet_withdraw_payment(self, wallet, reference, amount, **kw):
-        payment_exists = request.env['account.payment'].sudo().search([('ref', '=', reference)], limit=1)
+        payment_exists = request.env['account.payment'].sudo().search([('memo', '=', reference)], limit=1)
         if payment_exists:
             raise ValidationError(_("Withdrawal request with reference %s already exists.") % reference)
+        if not amount or wallet.currency_id.compare_amounts(amount, 0) <= 0:
+            raise ValidationError(_("Amount must be greater than zero!"))
+        # Kiểm tra lại ở server (JS đã kiểm tra trước khi tạo link): loại ví cho rút, đủ số dư trừ các yêu cầu đang chờ
+        wallet.with_context(portal_check_before_top_up_or_withdraw_wallet=True).check_before_withdraw_wallet(amount)
         payment_vals = self._prepage_wallet_payment_withdraw_values(wallet, reference, amount, **kw)
         AccountPayment = request.env['account.payment'].with_context(wallet_withdraw_from_portal=True)
         payment = AccountPayment.with_user(SUPERUSER_ID).with_company(request.env.company).create(payment_vals)
-        receivable_line = payment.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
+        # Odoo 19: payment nháp chưa có bút toán nên chưa gắn được dòng 131. Lịch sử rút đang chờ dùng chung
+        # tham chiếu với payment; khi kế toán xác nhận payment (hoặc bấm Hoàn thành lịch sử) bút toán vào sổ
+        # sẽ tự gắn và chuyển lịch sử sang thành công (`account.move._link_pending_wallet_histories`).
+        receivable_line = payment.move_id.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
         wallet._create_wallet_history(
             amount=-1 * abs(amount),
             history_type='withdraw',
+            reference=reference,
             account_move_line_ids=[(6, 0, receivable_line.ids)]
         )
         return payment

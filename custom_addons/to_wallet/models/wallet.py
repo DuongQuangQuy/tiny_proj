@@ -44,13 +44,11 @@ class Wallet(models.Model):
         compute='_compute_move_lines_count', compute_sudo=True
         )
 
-    _sql_constraints = [
-        (
-            'currency_per_partner_uniq',
-            'unique(company_id, partner_id, wallet_type_id, currency_id)',
-            'Wallet error. Currency must be unique for per wallet type.'
-        )
-    ]
+    # Odoo 19 bỏ `_sql_constraints`, khai báo bằng models.Constraint (tên giữ như cũ: wallet_currency_per_partner_uniq)
+    _currency_per_partner_uniq = models.Constraint(
+        'unique(company_id, partner_id, wallet_type_id, currency_id)',
+        'Wallet error. Currency must be unique for per wallet type.',
+    )
 
     @api.depends('wallet_type_id', 'currency_id')
     def _compute_name(self):
@@ -132,6 +130,35 @@ class Wallet(models.Model):
         for r in self:
             r.display_name = f'[{r.partner_id.display_name}] {r.name}'
 
+    def _get_accounting_balance(self):
+        """Số dư ví có bút toán: tổng dư các dòng Có 131 gắn ví đã vào sổ, chưa dùng hết.
+
+        Ví chỉ bị trừ khi dòng Nợ 131 được đối soát với các dòng này (`_reconcile_wallet`). Nếu số dư ví (theo lịch
+        sử) lớn hơn số này thì phần chênh không có bút toán: dùng phần đó sẽ trừ ví mà chứng từ không được thanh toán.
+        """
+        self.ensure_one()
+        lines = self.env['account.move.line'].sudo().search([
+            ('wallet_id', '=', self.id),
+            ('parent_state', '=', 'posted'),
+            ('account_id.account_type', '=', 'asset_receivable'),
+            ('credit', '>', 0),
+            ('reconciled', '=', False),
+        ])
+        return sum(abs(l.wallet_amount_residual_currency) for l in lines)
+
+    def _check_accounting_balance(self, amount):
+        """Chặn trừ ví vượt phần số dư có bút toán (dữ liệu cũ: số dư ví không có dòng Có 131 gắn ví)."""
+        self.ensure_one()
+        accounting_balance = self._get_accounting_balance()
+        if self.currency_id.compare_amounts(amount, accounting_balance) > 0:
+            raise ValidationError(_(
+                "Only %(available)s of wallet %(wallet)s is backed by accounting entries (wallet balance: %(balance)s). "
+                "Please ask your accountant to check this wallet.",
+                available=self.currency_id.format(accounting_balance),
+                wallet=self.display_name,
+                balance=self.currency_id.format(self.amount),
+            ))
+
     def check_before_top_up_wallet(self, amount):
         self.ensure_one()
         if not self.wallet_type_id.allow_top_up:
@@ -161,6 +188,7 @@ class Wallet(models.Model):
             raise ValidationError(_(
                 "Wallet balance is unavailable! (Remaining balance: %d %s)") % (self.amount, self.currency_id.name)
             )
+        self._check_accounting_balance(amount)
 
     def _prepare_wallet_history_vals(self, amount, history_type, **extra_vals):
         self.ensure_one()

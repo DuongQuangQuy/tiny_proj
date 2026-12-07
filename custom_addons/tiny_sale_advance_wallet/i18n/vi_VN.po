@@ -246,3 +246,47 @@ msgstr "Lịch sử ví"
 #: model:ir.model.fields,field_description:tiny_sale_advance_wallet.field_account_voucher_wizard__wallet_type_id
 msgid "Wallet Type"
 msgstr "Loại ví"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/wizard/sale_advance_payment_wzd.py:0
+msgid ""
+"The wallet could only be charged %(charged)s of %(amount)s because part of "
+"its balance has no matching accounting entry. Please ask your accountant to "
+"check wallet %(wallet)s."
+msgstr ""
+"Ví chỉ trừ được %(charged)s trên %(amount)s vì một phần số dư ví không có "
+"bút toán kế toán tương ứng. Vui lòng nhờ kế toán kiểm tra ví %(wallet)s."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/wizard/sale_advance_payment_wzd.py:0
+msgid ""
+"Only %(refundable)s of the deposit has not been applied to invoices and can "
+"be refunded!"
+msgstr ""
+"Chỉ còn %(refundable)s tiền cọc chưa cấn trừ vào hóa đơn có thể hoàn trả!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/wizard/sale_advance_payment_wzd.py:0
+msgid ""
+"The wallet currency (%(wallet)s) must be the same as the sale order currency "
+"(%(sale)s)!"
+msgstr "Tiền tệ của ví (%(wallet)s) phải trùng với tiền tệ đơn bán (%(sale)s)!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/wizard/sale_advance_payment_wzd.py:0
+msgid ""
+"The deposit could not be fully closed by the refund, please check the "
+"deposit entries!"
+msgstr ""
+"Không cấn trừ được hết khoản cọc khi hoàn, vui lòng kiểm tra các bút toán "
+"đặt cọc!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/wizard/sale_advance_payment_wzd.py:0
+msgid "The wallet transaction for the refund could not be created!"
+msgstr "Không tạo được giao dịch ví cho khoản hoàn cọc!"

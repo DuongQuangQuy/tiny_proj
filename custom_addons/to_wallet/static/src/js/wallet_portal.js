@@ -1,176 +1,136 @@
-/** @odoo-module */
+import { _t } from "@web/core/l10n/translation";
+import { rpc } from "@web/core/network/rpc";
+import { registry } from "@web/core/registry";
+import { patch } from "@web/core/utils/patch";
+import { renderToMarkup } from "@web/core/utils/render";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { Interaction } from "@web/public/interaction";
+import { PortalHomeCounters } from "@portal/interactions/portal_home_counters";
 
+// Odoo 19: portal dùng Interaction thay cho publicWidget, rpc thay cho jsonrpc (rpc_service đã bỏ)
 
-import publicWidget from '@web/legacy/js/public/public_widget';
-import {_t} from "@web/core/l10n/translation";
-import {PortalHomeCounters} from "@portal/js/portal";
-import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
-import {renderToString} from "@web/core/utils/render";
-import {markup} from "@odoo/owl";
-import {jsonrpc} from "@web/core/network/rpc_service";
-
-
-PortalHomeCounters.include({
-    /**
-     * @override
-     */
-    _getCountersAlwaysDisplayed() {
-        return this._super(...arguments).concat(['wallet_count']);
+patch(PortalHomeCounters.prototype, {
+    getCountersAlwaysDisplayed() {
+        return super.getCountersAlwaysDisplayed(...arguments).concat(["wallet_count"]);
     },
 });
 
-publicWidget.registry.PortalWallet = publicWidget.Widget.extend({
-    selector: '.o_wallet_operations',
-    events: {
-        'click #btnTopUpWallet': '_onClickBtnTopUpWallet',
-        'click #btnWithdrawWallet': '_onClickBtnWithdrawWallet',
-        'click #btnViewWalletTransactionHistory': '_onClickBtnViewWalletTransactionHistory',
-    },
+/**
+ * Nút Nạp tiền / Rút tiền / Lịch sử trên từng thẻ ví ở /my/wallets.
+ */
+export class PortalWallet extends Interaction {
+    static selector = ".o_wallet_operations";
+    dynamicContent = {
+        "#btnTopUpWallet": { "t-on-click": this.onClickTopUp },
+        "#btnWithdrawWallet": { "t-on-click": this.onClickWithdraw },
+        "#btnViewWalletTransactionHistory": { "t-on-click": this.onClickViewHistory },
+    };
 
-	init: function () {
-		this._super.apply(this, arguments);
-		this.orm = this.bindService('orm');
-		this.dialog = this.bindService('dialog');
-		this.notification = this.bindService('notification');
-	},
+    setup() {
+        this.walletId = parseInt(this.el.dataset.walletId);
+        this.walletName = this.el.dataset.walletName;
+    }
 
-    _onClickBtnTopUpWallet: function (ev) {
-        const $btn = this.$('#btnTopUpWallet');
-        const walletId = $btn.closest('div').attr('data-wallet-id')
-        const walletName = $btn.closest('div').attr('data-wallet-name')
-        var dialogData = {
-			'wallet_id': parseInt(walletId),
-			'title': _t('Top Up Wallet: %s', walletName),
-			'precheck_method': 'check_before_top_up_wallet',
-			'wallet_operation': 'top-up',
-		};
-        this._onOpenWalletPaymentDialog(dialogData);
-    },
+    onClickTopUp() {
+        this.openWalletPaymentDialog({
+            title: _t("Top Up Wallet: %s", this.walletName),
+            precheckMethod: "check_before_top_up_wallet",
+            walletOperation: "top-up",
+        });
+    }
 
-	_onClickBtnWithdrawWallet: function (ev) {
-		const $btn = this.$('#btnWithdrawWallet');
-        const walletId = $btn.closest('div').attr('data-wallet-id')
-        const walletName = $btn.closest('div').attr('data-wallet-name')
-        var dialogData = {
-			'wallet_id': parseInt(walletId),
-			'title': _t('Withdraw Wallet: %s', walletName),
-			'precheck_method': 'check_before_withdraw_wallet',
-			'wallet_operation': 'withdraw',
-		};
-        this._onOpenWalletPaymentDialog(dialogData);
-    },
+    onClickWithdraw() {
+        this.openWalletPaymentDialog({
+            title: _t("Withdraw Wallet: %s", this.walletName),
+            precheckMethod: "check_before_withdraw_wallet",
+            walletOperation: "withdraw",
+        });
+    }
 
-	_onClickBtnViewWalletTransactionHistory: function (ev) {
-		const walletId = this.$('#btnViewWalletTransactionHistory').closest('div').attr('data-wallet-id');
-		window.location.href = encodeURIComponent(`/wallets/transaction-history/${walletId}`);
-	},
+    onClickViewHistory() {
+        window.location.href = `/my/wallets/transaction-history/${this.walletId}`;
+    }
 
-	_onOpenWalletPaymentDialog: function (dialogData) {
-		var self = this;
-		var location = window.location
-		const dialogContent = renderToString('WalletPaymentDialog', dialogData);
-		this.dialog.add(ConfirmationDialog, {
-			title: dialogData.title,
-			body: markup(dialogContent),
-			confirmLabel: _t('Confirm'),
-			confirm: async () => {
-				const paymentAmount = document.getElementById('paymentAmount');
-				const paymentAmountDisplay = document.getElementById('paymentAmountDisplay');
-				if (!paymentAmountDisplay.checkValidity()) {
-					this.notification.add(_t('Please enter amount!'), {
-						title: _t("Warning"),
-						type: 'warning',
-					})
-				} else if (parseFloat(paymentAmount.value) <= 0) {
-					this.notification.add(_t('Amount must be positive!'), {
-						title: _t("Warning"),
-						type: 'warning',
-					})
+    openWalletPaymentDialog({ title, precheckMethod, walletOperation }) {
+        this.services.dialog.add(ConfirmationDialog, {
+            title,
+            body: renderToMarkup("to_wallet.WalletPaymentDialog", {}),
+            confirmLabel: _t("Confirm"),
+            confirm: async () => {
+                const amountEl = document.getElementById("paymentAmount");
+                const amount = parseFloat(amountEl?.value);
+                if (!amountEl || !amountEl.value) {
+                    this.services.notification.add(_t("Please enter amount!"), {
+                        title: _t("Warning"),
+                        type: "warning",
+                    });
+                    return false; // Giữ hộp thoại mở để nhập lại
+                }
+                if (isNaN(amount) || amount <= 0) {
+                    this.services.notification.add(_t("Amount must be positive!"), {
+                        title: _t("Warning"),
+                        type: "warning",
+                    });
+                    return false;
+                }
+                await this.waitFor(
+                    this.services.orm.call("wallet", precheckMethod, [[this.walletId], amount], {
+                        context: { portal_check_before_top_up_or_withdraw_wallet: true },
+                    })
+                );
+                const url = await this.waitFor(
+                    this.services.orm.call(
+                        "payment.transaction",
+                        "genarate_payment_link_top_up_or_withdraw_wallet",
+                        [this.walletId, amount, walletOperation]
+                    )
+                );
+                window.location.href = url;
+            },
+            cancel: () => {}, // Hiện nút Huỷ
+        });
+    }
+}
 
-				} else {
-					await self.orm.call(
-						'wallet', dialogData.precheck_method,
-						[dialogData.wallet_id, parseFloat(paymentAmount.value)],
-						{
-							context: {'portal_check_before_top_up_or_withdraw_wallet': true}
-						}
-					)
+/**
+ * Nút "Thêm ví" ở /my/wallets.
+ */
+export class CreateWallet extends Interaction {
+    static selector = ".o_create_wallet";
+    dynamicContent = {
+        "#btnCreateWallet": { "t-on-click": this.onClickCreateWallet },
+    };
 
-					location.href = await self.orm.call(
-						'payment.transaction',
-						'genarate_payment_link_top_up_or_withdraw_wallet',
-						[dialogData.wallet_id, parseFloat(paymentAmount.value), dialogData.wallet_operation],
-					);
-				}
-			},
-			cancel: () => {} // show cancel button
-		})
-    },
+    async willStart() {
+        this.dialogData = await rpc("/my/wallets/initialization-data");
+    }
 
-});
+    onClickCreateWallet() {
+        this.services.dialog.add(ConfirmationDialog, {
+            title: _t("Add New Wallet"),
+            body: renderToMarkup("to_wallet.CreateWalletDialogContent", {
+                ...this.dialogData,
+                csrf_token: odoo.csrf_token,
+            }),
+            confirmLabel: _t("Confirm"),
+            confirm: async () => {
+                const form = document.getElementById("createWalletForm");
+                if (!form.reportValidity()) {
+                    return false;
+                }
+                const formData = Object.fromEntries(new FormData(form).entries());
+                const data = await this.waitFor(rpc("/my/wallets/create", formData));
+                if (data.success) {
+                    this.services.notification.add(_t("Create wallet successfully!"), { type: "info" });
+                    window.location.reload();
+                    return;
+                }
+                this.services.notification.add(data.error, { title: _t("Error"), type: "danger" });
+            },
+            cancel: () => {},
+        });
+    }
+}
 
-publicWidget.registry.CreateWallet = publicWidget.Widget.extend({
-    selector: '.o_create_wallet',
-    events: {
-        'click #btnCreateWallet': '_onClickBtnCreateWallet',
-    },
-
-	init: function () {
-        this._super.apply(this, arguments);
-        this.dialogData = null;
-		this.dialog = this.bindService('dialog');
-		this.notification = this.bindService('notification');
-    },
-
-	start: function () {
-		this._loadData();
-        return this._super.apply(this, arguments);
-    },
-
-	_loadData: function () {
-		var self = this
-		jsonrpc('/my/wallets/initialization-data').then(function (result) {
-			self.dialogData = result;
-		})
-	},
-
-    _onClickBtnCreateWallet: function (ev) {
-		// debugger
-		this._onOpenCreateWalletDialog(this.dialogData)
-    },
-
-	_onOpenCreateWalletDialog: function (dialogData) {
-		const dialogContent = renderToString('CreateWalletDialogContent', {
-			...dialogData,
-			csrf_token: odoo.csrf_token
-		})
-		this.dialog.add(ConfirmationDialog, {
-			title: _t('Add New Wallet'),
-			body: markup(dialogContent),
-			confirmLabel: _t('Confirm'),
-			confirm: () => {
-				const createWalletForm = document.getElementById('createWalletForm');
-				// debugger
-				const formValid = createWalletForm.reportValidity();
-				if (!formValid) return;
-
-				const formData = {};
-				$(createWalletForm).serializeArray().forEach(field => {
-					formData[field.name] = field.value;
-				});
-				jsonrpc('/my/wallets/create', formData).then(data => {
-					if (data.success) {this.notification.add(_t('Create wallet successfully!'), {type: 'info'})
-						location.reload();
-						return;
-					}
-					this.notification.add(data.error, {
-						'title': _t("Error"), type: 'danger'
-					});
-				});
-				console.log('confirm')
-			},
-			cancel: () => {} // show cancel button
-		});
-    },
-
-});
+registry.category("public.interactions").add("to_wallet.portal_wallet", PortalWallet);
+registry.category("public.interactions").add("to_wallet.create_wallet", CreateWallet);

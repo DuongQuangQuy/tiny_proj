@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 from odoo.tools import float_compare
 
 
@@ -80,11 +81,41 @@ class AccountPayment(models.Model):
 
         return super(AccountPayment, self).action_post()
 
+    def _get_pending_wallet_history(self):
+        """Lịch sử nạp/rút ví đang chờ mà payment này dùng để xác nhận.
+
+        Tìm theo giao dịch thanh toán online (nạp qua cổng thanh toán ở trạng thái chờ) hoặc theo tham chiếu
+        (memo) - wizard nạp ví điền tham chiếu của lịch sử chờ, yêu cầu rút trên portal dùng chung tham chiếu.
+        """
+        self.ensure_one()
+        histories = self.env['wallet.history']
+        if not (self.is_wallet and self.partner_id) or self.payment_type not in ('inbound', 'outbound'):
+            return histories
+        conditions = []
+        if self.payment_transaction_id:
+            conditions.append([('payment_transaction_id', '=', self.payment_transaction_id.id)])
+        if self.memo:
+            conditions.append([('reference', '=', self.memo)])
+        if not conditions:
+            return histories
+        domain = [
+            ('partner_id', '=', self.partner_id.commercial_partner_id.id),
+            ('wallet_history_type', '=', 'top-up' if self.payment_type == 'inbound' else 'withdraw'),
+            ('state', '=', 'pending'),
+            ('account_move_line_ids', '=', False),
+        ] + Domain.OR(conditions)
+        if self.wallet_id:
+            domain.append(('wallet_id', '=', self.wallet_id.id))
+        return histories.sudo().search(domain, order='id', limit=1)
+
     def action_cancel(self):
         res = super(AccountPayment, self).action_cancel()
         payments_todo = self.filtered('is_wallet')
         wallet_histories = payments_todo.move_id.line_ids.wallet_history_ids.filtered(
             lambda h: h.wallet_history_type == 'withdraw')
+        # Payment nháp ở Odoo 19 chưa có bút toán: tìm yêu cầu rút đang chờ theo tham chiếu
+        for pay in payments_todo.filtered(lambda p: p.payment_type == 'outbound'):
+            wallet_histories |= pay._get_pending_wallet_history()
         wallet_histories.filtered(lambda h: h.state == 'pending').action_cancel()
         return res
 

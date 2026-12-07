@@ -29,8 +29,12 @@ class SaleOrder(models.Model):
         'invoice_ids',
         'invoice_ids.state',
         'invoice_ids.amount_residual',
+        # Hoàn cọc về ví cấn trừ vào dòng Có của payment cọc ngân hàng/tiền mặt: cần tính lại theo số dư
+        'account_payment_ids.move_id.line_ids.amount_residual',
+        'account_payment_ids.move_id.line_ids.amount_residual_currency',
         'advance_line_ids',
         'advance_line_ids.advance_type',
+        'advance_line_ids.transaction_type',
         'advance_line_ids.state',
         'advance_line_ids.move_id',
         'advance_line_ids.move_id.state',
@@ -40,8 +44,11 @@ class SaleOrder(models.Model):
     def _compute_advance_payment(self):
         super()._compute_advance_payment()
         for order in self:
+            # Cọc ví còn lại = dư Có 131 (không gắn ví) của bút toán đặt cọc ví. Hoàn cọc cấn trừ vào chính các dòng
+            # này nên dư tự giảm; không tính bút toán hoàn cọc (dòng Có gắn ví là tiền của ví, không phải tiền cọc).
             wallet_moves = order.advance_line_ids.filtered(
                 lambda l: l.advance_type == 'wallet'
+                and l.transaction_type == 'deposit'
                 and l.state != 'cancel'
                 and l.move_id
             ).mapped('move_id')
@@ -49,6 +56,7 @@ class SaleOrder(models.Model):
             cr_lines = wallet_moves.mapped('line_ids').filtered(
                 lambda l: l.account_id.account_type == 'asset_receivable'
                 and not l.wallet_id
+                and l.credit > 0
                 and l.parent_state == 'posted'
             )
 

@@ -477,3 +477,15 @@ msgstr "Rút tiền"
 #: model_terms:ir.ui.view,arch_db:tiny_wallet_loyalty.wallet_loyalty_rule_form
 msgid "e.g. Top-Up 500k Get 50k Bonus"
 msgstr "VD: Nạp 500k tặng 50k"
+
+#. module: tiny_wallet_loyalty
+#. odoo-python
+#: code:addons/tiny_wallet_loyalty/models/account_payment.py:0
+msgid "Please set the Loyalty Bonus Account and Journal on wallet type '%s' before applying promotion '%s'."
+msgstr "Vui lòng cấu hình Tài khoản và Sổ nhật ký khuyến mãi trên loại ví '%s' trước khi áp dụng chương trình '%s'."
+
+#. module: tiny_wallet_loyalty
+#. odoo-python
+#: code:addons/tiny_wallet_loyalty/models/wallet_loyalty_rule.py:0
+msgid "Please set the Loyalty Bonus Account and Journal on reward wallet type '%s'."
+msgstr "Vui lòng cấu hình Tài khoản và Sổ nhật ký khuyến mãi trên loại ví nhận thưởng '%s'."

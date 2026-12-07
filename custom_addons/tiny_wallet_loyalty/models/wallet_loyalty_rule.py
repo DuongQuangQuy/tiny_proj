@@ -58,6 +58,16 @@ class WalletLoyaltyRule(models.Model):
             if r.reward_type == 'percent' and r.reward_value > 100:
                 raise ValidationError(_("Percentage reward cannot exceed 100%!"))
 
+    @api.constrains('reward_wallet_type_id')
+    def _check_reward_wallet_type_accounting(self):
+        for r in self:
+            wtype = r.reward_wallet_type_id
+            if not wtype.loyalty_bonus_account_id or not wtype.loyalty_bonus_journal_id:
+                raise ValidationError(_(
+                    "Please set the Loyalty Bonus Account and Journal on reward wallet type '%s'.",
+                    wtype.display_name,
+                ))
+
     @api.constrains('min_amount')
     def _check_min_amount(self):
         for r in self:

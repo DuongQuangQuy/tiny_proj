@@ -810,6 +810,12 @@ msgid "E-Wallet: Unable to identify transaction wallet!"
 msgstr "Ví điện tử: Không thể xác định được ví giao dịch!"
 
 #. module: to_wallet
+#. odoo-python
+#: code:addons/to_wallet/controllers/wallet_payment.py:0
+msgid "You are not allowed to pay this transaction with your wallet."
+msgstr "Bạn không được phép thanh toán giao dịch này bằng ví của mình."
+
+#. module: to_wallet
 #: model_terms:ir.ui.view,arch_db:to_wallet.wallet_type_form
 msgid "E.g: Reward Wallet"
 msgstr "Ví dụ: Ví phần thưởng"
@@ -1938,3 +1944,15 @@ msgstr "trạng thái"
 #: code:addons/to_wallet/controllers/wallet_portal.py:0
 msgid "wallet_history_type"
 msgstr "wallet_history_type"
+
+#. module: to_wallet
+#. odoo-python
+#: code:addons/to_wallet/models/wallet.py:0
+msgid "Only %(available)s of wallet %(wallet)s is backed by accounting entries (wallet balance: %(balance)s). Please ask your accountant to check this wallet."
+msgstr "Ví %(wallet)s chỉ có %(available)s có bút toán kế toán tương ứng (số dư ví: %(balance)s). Vui lòng nhờ kế toán kiểm tra ví này."
+
+#. module: to_wallet
+#. odoo-python
+#: code:addons/to_wallet/wizard/wallet_payment_wizard.py:0
+msgid "The wallet could not pay the selected journal items in full. Please ask your accountant to check wallet %s."
+msgstr "Ví không thanh toán được toàn bộ các bút toán đã chọn. Vui lòng nhờ kế toán kiểm tra ví %s."

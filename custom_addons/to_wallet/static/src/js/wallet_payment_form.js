@@ -1,80 +1,64 @@
-/** @odoo-module **/
+import { _t } from "@web/core/l10n/translation";
+import { rpc, RPCError } from "@web/core/network/rpc";
+import { patch } from "@web/core/utils/patch";
+import { PaymentForm } from "@payment/interactions/payment_form";
 
-import PaymentForm from "@payment/js/payment_form"
-import {_t} from "@web/core/l10n/translation";
-import {jsonrpc, RPCError} from "@web/core/network/rpc_service";
+// Odoo 19: form thanh toán là Interaction (@payment/interactions/payment_form), mở rộng bằng patch thay cho include
 
-
-PaymentForm.include({
-
-	/** 
-	 * Add `wallet_id` to the transaction route params if it is provided.
-	 * 
-	 * @private
-	 * @return {object} The transaction route params.
-	 */
-	_prepareTransactionRouteParams() {
-		const transactionRouteParams = this._super(...arguments);
-		if (this.paymentContext['walletId']) {
-			return {
-				...transactionRouteParams,
-				'wallet_id': parseInt(this.paymentContext['walletId']),
-			}
-		}
-		return transactionRouteParams
-	},
-
+patch(PaymentForm.prototype, {
     /**
-     * Overridden to prepare the inline form of Wallet for direct payment flow.
-	 * 
-     * For a provider to manage an inline form, it must override this method and render the content
-     * of the form.
+     * Thêm `wallet_id` vào tham số tạo giao dịch khi đang nạp ví (form có data-wallet-id).
      *
-     * @private
-     * @param {number} providerId - The id of the selected payment option's provider.
-     * @param {string} providerCode - The code of the selected payment option's provider.
-     * @param {number} paymentOptionId - The id of the selected payment option.
-     * @param {string} paymentMethodCode - The code of the selected payment method, if any.
-     * @param {string} flow - The online payment flow of the selected payment option.
-     * @return {void}
+     * @override
      */
-    async _prepareInlineForm(providerId, providerCode, paymentOptionId, paymentMethodCode, flow) {
-        if (providerCode !== 'wallet') {
-            return this._super(...arguments);
+    _prepareTransactionRouteParams() {
+        const transactionRouteParams = super._prepareTransactionRouteParams(...arguments);
+        const walletId = parseInt(this.paymentContext["walletId"]);
+        if (walletId) {
+            transactionRouteParams["wallet_id"] = walletId;
         }
-        this._setPaymentFlow('direct');
-        return Promise.resolve()
+        return transactionRouteParams;
     },
 
     /**
-     * Overridden to simulate a feedback from a payment provider and redirect the customer to the status page.
-	 * 
-	 * Process the provider-specific implementation of the direct payment flow.
-	 * 
-	 * @private
-     * @param {string} providerCode - The code of the selected payment option's provider.
-     * @param {number} paymentOptionId - The id of the selected payment option.
-     * @param {string} paymentMethodCode - The code of the selected payment method, if any.
-     * @param {object} processingValues - The processing values of the transaction.
-     * @return {void}
+     * Cổng Ví điện tử dùng luồng thanh toán trực tiếp (direct).
+     *
+     * @override
      */
-    _processDirectFlow(providerCode, paymentOptionId, paymentMethodCode, processingValues) {
-        if (providerCode !== 'wallet') {
-            return this._super(...arguments);
+    async _prepareInlineForm(providerId, providerCode, paymentOptionId, paymentMethodCode, flow) {
+        if (providerCode !== "wallet") {
+            await super._prepareInlineForm(...arguments);
+            return;
         }
-        const walletId = document.getElementById('wallet').value;
-        jsonrpc('/my/wallets/payment/status', {
-            'reference': processingValues.reference,
-            'wallet_id': parseInt(walletId)
-        }).then(() => {
-            window.location = '/payment/status';
-        }).catch(error => {
+        this._setPaymentFlow("direct");
+    },
+
+    /**
+     * Trừ ví ở server rồi chuyển sang trang trạng thái thanh toán.
+     *
+     * @override
+     */
+    async _processDirectFlow(providerCode, paymentOptionId, paymentMethodCode, processingValues) {
+        if (providerCode !== "wallet") {
+            await super._processDirectFlow(...arguments);
+            return;
+        }
+        const walletId = parseInt(this.el.querySelector("select#wallet")?.value);
+        try {
+            await this.waitFor(
+                rpc("/my/wallets/payment/status", {
+                    reference: processingValues.reference,
+                    wallet_id: walletId,
+                })
+            );
+            window.location = "/payment/status";
+        } catch (error) {
             if (error instanceof RPCError) {
                 this._displayErrorDialog(_t("Payment processing failed"), error.data.message);
-                this._enableButton?.(); // This method doesn't exists in Express Checkout form.
+                this._enableButton();
             } else {
-                return Promise.reject(error);
+                throw error;
             }
-        });
+        }
     },
 });

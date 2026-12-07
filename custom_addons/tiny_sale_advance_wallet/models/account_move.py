@@ -12,8 +12,11 @@ class AccountMove(models.Model):
             sale_order = move.mapped('line_ids.sale_line_ids.order_id')
             if not sale_order:
                 continue
+            # Chỉ cấn trừ khoản cọc bằng ví; bút toán hoàn cọc có dòng Có 131 gắn ví (tiền đã trả về ví của khách),
+            # nếu tự cấn vào hoá đơn thì khách vừa được hoàn vào ví vừa được trừ trên hoá đơn.
             wallet_advance_moves = sale_order.advance_line_ids.filtered(
                 lambda l: l.advance_type == 'wallet'
+                and l.transaction_type == 'deposit'
                 and l.state != 'cancel'
                 and l.move_id
             ).mapped('move_id')

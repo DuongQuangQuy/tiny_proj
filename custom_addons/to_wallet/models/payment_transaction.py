@@ -1,8 +1,12 @@
+import logging
+
 from werkzeug import urls
 
 from odoo import api, models, fields, _
 from odoo.exceptions import ValidationError
 from odoo.addons.payment import utils as payment_utils
+
+_logger = logging.getLogger(__name__)
 
 
 class PaymentTransaction(models.Model):
@@ -63,82 +67,105 @@ class PaymentTransaction(models.Model):
             **extra_value
         )
 
-    def _reconcile_after_done(self):
-        skip_txs = self.env['payment.transaction']
+    def _check_wallet_balance(self):
+        """Lý do ví không đủ số dư để thanh toán giao dịch này, hoặc False.
+
+        Trừ đi phần đã ghi nhận vào lịch sử ví của chính giao dịch (khi xử lý lại).
+        """
+        self.ensure_one()
+        wallet = self.wallet_id
+        wallet_histories = self.wallet_history_ids.filtered(lambda h: h.state != 'cancel')
+        remaining = self.amount - abs(sum(wallet_histories.mapped('amount')))
+        if self.currency_id.compare_amounts(remaining, wallet.amount) > 0:
+            return _("Wallet balance is unavailable! (Remaining balance: %s)") % (wallet.currency_id.format(wallet.amount))
+        if self.currency_id.compare_amounts(remaining, 0) > 0:
+            try:
+                wallet._check_accounting_balance(remaining)
+            except ValidationError as e:
+                return str(e)
+        return False
+
+    def _wallet_post_process(self):
+        """Ghi nhận thanh toán bằng ví cho các giao dịch ví đã thành công.
+
+        Odoo 19 thay `_reconcile_after_done` bằng `_post_process`; logic nghiệp vụ giữ nguyên như bản cũ:
+        - Không có hóa đơn: tạo lịch sử thanh toán (trừ ví), khi hóa đơn được vào sổ sau đó `account.move._post`
+          sẽ gắn lịch sử này vào dòng phải thu và đối soát.
+        - Có hóa đơn: mỗi hóa đơn tạo một lịch sử thanh toán theo số còn phải thu, vào sổ hóa đơn và đối soát với ví.
+        """
         context = {
             'force_pay_by_wallet': True,
             'skip_creating_wallet_history': self.env.context.get('skip_creating_wallet_history', {})
         }
         for tx in self:
-            wallet = tx.wallet_id
-            if tx.sudo().provider_id.code == 'wallet' and wallet:
-                tx_amount = tx.amount
-                wallet_histories = tx.wallet_history_ids.filtered(lambda h: h.state != 'cancel')
-                if tx.currency_id.compare_amounts(tx_amount - abs(sum(wallet_histories.mapped('amount'))), wallet.amount) > 0:
-                    msg = _("Wallet balance is unavailable! (Remaining balance: %s)") % (wallet.currency_id.format(wallet.amount))
-                    tx._set_error(state_message=msg)
-                    continue
-                invoices = tx.invoice_ids
-                if not invoices:
+            error = tx._check_wallet_balance()
+            if error:
+                # Số dư đã đổi giữa lúc xác nhận và lúc hậu xử lý: không trừ ví, để lại dấu vết cho kế toán xử lý
+                _logger.warning("E-Wallet: cannot post-process transaction %s: %s", tx.reference, error)
+                tx.state_message = error
+                continue
+            invoices = tx.invoice_ids
+            if not invoices:
+                if not tx.wallet_history_ids.filtered(lambda h: h.state != 'cancel'):
                     tx._create_wallet_payment_history()
-                    continue
-                for invoice in invoices:
-                    # On the invoice there is only one line with account type 'asset_receivable'
-                    receivable_line = invoice.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
-                    amount = -1 * receivable_line.amount_residual_currency
-                    wallet_history = tx._create_wallet_payment_history(amount=amount, account_move_line_ids=[(4, receivable_line.id)])
-                    context['skip_creating_wallet_history'][receivable_line.id] = wallet_history.ids
-                    # Validate invoices and reconcile invoices with wallet once the transaction is confirmed
-                    invoice.filtered(lambda inv: inv.state == 'draft').with_context(**context).action_post()
-                    # Make sure the data in the cache is identical to the data edited after calling `action_post()`
-                    receivable_line.invalidate_recordset(['reconciled'])
-                    if not receivable_line.reconciled:
-                        tx.wallet_id.with_context(**context)._reconcile_wallet(receivable_line)
-                skip_txs |= tx
-        return super(PaymentTransaction, self - skip_txs)._reconcile_after_done()
+                continue
+            for invoice in invoices:
+                # On the invoice there is only one line with account type 'asset_receivable'
+                receivable_line = invoice.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
+                if receivable_line.wallet_history_ids.filtered(
+                        lambda h: h.state != 'cancel' and h.payment_transaction_id == tx):
+                    continue  # Đã xử lý
+                amount = -1 * receivable_line.amount_residual_currency
+                wallet_history = tx._create_wallet_payment_history(amount=amount, account_move_line_ids=[(4, receivable_line.id)])
+                context['skip_creating_wallet_history'][receivable_line.id] = wallet_history.ids
+                # Validate invoices and reconcile invoices with wallet once the transaction is confirmed
+                invoice.filtered(lambda inv: inv.state == 'draft').with_context(**context).action_post()
+                # Make sure the data in the cache is identical to the data edited after calling `action_post()`
+                receivable_line.invalidate_recordset(['reconciled'])
+                if not receivable_line.reconciled:
+                    tx.wallet_id.with_context(**context)._reconcile_wallet(receivable_line)
 
-    def _process_notification_data(self, notification_data):
-        """ Override of payment to process the transaction based on dummy data.
+    def _post_process(self):
+        """Override of `payment` (Odoo 19) to record wallet payments of confirmed wallet transactions."""
+        wallet_txs = self.filtered(
+            lambda t: t.state == 'done' and t.wallet_id and t.sudo().provider_id.code == 'wallet'
+            and t.operation != 'validation'
+        )
+        wallet_txs._wallet_post_process()
+        return super()._post_process()
 
-        Note: self.ensure_one()
+    def _extract_amount_data(self, payment_data):
+        """Override of `payment`: the wallet provider does not send amount data, the wallet balance is checked instead."""
+        if self.provider_code != 'wallet':
+            return super()._extract_amount_data(payment_data)
+        return None
 
-        :param dict notification_data: The dummy notification data
-        :return: None
-        :raise: ValidationError if inconsistent data were received
+    def _apply_updates(self, payment_data):
+        """Override of `payment` (Odoo 19, replaces `_process_notification_data`) to confirm a wallet payment.
+
+        Note: self.ensure_one() from `_process`
         """
         if self.provider_code != 'wallet':
-            return super()._process_notification_data(notification_data)
+            return super()._apply_updates(payment_data)
 
         update_vals = {}
         if not self.wallet_id:
-            wallet_id = notification_data.get('wallet_id', False)
+            wallet_id = payment_data.get('wallet_id', False)
             if not wallet_id:
                 raise ValidationError(_('E-Wallet: Unable to identify transaction wallet!'))
-            update_vals['wallet_id'] = wallet_id
+            wallet = self.env['wallet'].browse(int(wallet_id)).exists()
+            # Chỉ được dùng ví của chính khách hàng trên giao dịch, đúng tiền tệ và cho phép thanh toán online
+            if not wallet or wallet.partner_id.commercial_partner_id != self.partner_id.commercial_partner_id \
+                    or wallet.currency_id != self.currency_id or not wallet.wallet_type_id.allow_pay_online:
+                raise ValidationError(_('E-Wallet: Unable to identify transaction wallet!'))
+            update_vals['wallet_id'] = wallet.id
         update_vals['provider_reference'] = payment_utils.singularize_reference_prefix(prefix='WALLET/PAYMENT', separator='/')
         self.write(update_vals)
+        error = self._check_wallet_balance()
+        if error:
+            self._set_error(error)
+            return
         self._set_done()
-
-    def _get_tx_from_notification_data(self, provider_code, notification_data):
-        """ Override of payment to find the transaction based on payment data.
-
-        :param str provider_code: The code of the provider that handled the transaction
-        :param dict notification_data: The payment notification data
-        :return: The transaction if found
-        :rtype: recordset of `payment.transaction`
-        :raise: ValidationError if the data match no transaction
-        """
-        tx = super()._get_tx_from_notification_data(provider_code, notification_data)
-        if provider_code != 'wallet':
-            return tx
-
-        reference = notification_data.get('reference')
-        tx = self.search([('reference', '=', reference), ('provider_code', '=', 'wallet')])
-        if not tx:
-            raise ValidationError(
-                _("E-Wallet: No transaction found matching reference %s.", reference)
-            )
-        return tx
 
     @api.model
     def genarate_payment_link_top_up_or_withdraw_wallet(self, wallet_id, amount, wallet_operation='top-up'):
@@ -152,7 +179,7 @@ class PaymentTransaction(models.Model):
         url_params = {
             'reference': payment_utils.singularize_reference_prefix(prefix=reference_prefix, separator='/'),
             'amount': amount,
-            'access_token': payment_utils.generate_access_token(wallet_sudo.partner_id.id, amount, currency.id),
+            'access_token': payment_utils.generate_access_token(wallet_sudo.partner_id.id, amount, currency.id, env=self.env),
             'wallet_id': wallet_id,
         }
         if wallet_operation == 'top-up':
@@ -162,13 +189,16 @@ class PaymentTransaction(models.Model):
         return f'{base_url}/my/wallets'
 
     def _set_pending(self, state_message=None, extra_allowed_states=()):
-        super(PaymentTransaction, self)._set_pending(state_message=state_message, extra_allowed_states=extra_allowed_states)
-        for tx in self:
+        txs_to_process = super(PaymentTransaction, self)._set_pending(
+            state_message=state_message, extra_allowed_states=extra_allowed_states)
+        for tx in (txs_to_process if txs_to_process is not None else self):
             wallet = tx.wallet_id
             # Create pending wallet history to schedule verification to backend users
-            if wallet and tx.provider_id.code != 'wallet':
+            if wallet and tx.provider_id.code != 'wallet' \
+                    and not tx.wallet_history_ids.filtered(lambda h: h.state != 'cancel'):
                 wallet._create_wallet_history(
                     amount=tx.amount,
                     history_type='top-up',
-                    payment_transaction_id=self.id,
+                    payment_transaction_id=tx.id,
                 )
+        return txs_to_process

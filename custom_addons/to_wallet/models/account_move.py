@@ -51,6 +51,7 @@ class AccountMove(models.Model):
                     'wallet_history_ids': [(4, h.id) for h in wallet_hisories]
                 })
                 skip_creating_wallet_history[receivable_invoice_line.id] = wallet_hisories.ids
+        pending_histories = self._link_pending_wallet_histories(skip_creating_wallet_history)
         self = self.with_context(skip_creating_wallet_history=skip_creating_wallet_history)
         res = super(AccountMove, self)._post(soft)
 
@@ -60,10 +61,50 @@ class AccountMove(models.Model):
         debit_receivable_lines = receivable_lines - credit_receivable_lines
 
         if credit_receivable_lines:
-            credit_receivable_lines.move_id._add_wallet_balance()  # top up, loyalty programs, affiliate programs, ...
+            credit_receivable_lines.move_id._add_wallet_balance(
+                history_type=self.env.context.get('wallet_add_history_type', 'top-up')
+            )  # top up, loyalty programs, affiliate programs, refund (context `wallet_add_history_type`)...
         if debit_receivable_lines:
             debit_receivable_lines.move_id._deduct_wallet_balance()  # withdraw, uses wallet money to pay for products or services.
+        # Lịch sử nạp/rút đang chờ đã được dùng cho bút toán này: chuyển sang thành công
+        pending_histories.filtered(lambda h: h.state == 'pending').with_context(
+            skip_post_wallet_payment=True)._set_done()
         return res
+
+    def _link_pending_wallet_histories(self, skip_creating_wallet_history):
+        """Gắn lịch sử nạp/rút ví đang chờ vào dòng 131 của payment ví sắp vào sổ.
+
+        Ở Odoo 19 payment nháp chưa có bút toán, bút toán chỉ được sinh khi xác nhận payment, nên lịch sử
+        chờ (khách nạp bằng chuyển khoản / gửi yêu cầu rút trên portal) không thể gắn sẵn vào dòng 131 như
+        bản cũ. Tại thời điểm vào sổ ta tìm lại lịch sử chờ của payment, gắn vào dòng 131 và đưa vào
+        `skip_creating_wallet_history` để không sinh thêm lịch sử mới (tránh cộng/trừ ví hai lần).
+
+        :param dict skip_creating_wallet_history: {account.move.line id: [wallet.history ids]}, được cập nhật tại chỗ
+        :return: các lịch sử chờ đã gắn, cần chuyển sang thành công sau khi vào sổ
+        """
+        pending_histories = self.env['wallet.history']
+        lines = self.line_ids.filtered(
+            lambda l: l.partner_id and l.account_id.account_type == 'asset_receivable'
+            and l.payment_id.is_wallet and l.id not in skip_creating_wallet_history
+        )
+        for line in lines:
+            payment = line.payment_id
+            history = payment._get_pending_wallet_history()
+            if not history or (line.wallet_id and line.wallet_id != history.wallet_id):
+                continue
+            # Ghi theo số tiền thực tế trên payment (kế toán có thể điều chỉnh so với số khách khai báo)
+            vals = {}
+            amount = payment.wallet_amount
+            if payment.currency_id.compare_amounts(amount, 0) > 0:
+                amount = amount if history.wallet_history_type == 'top-up' else -amount
+                if payment.currency_id.compare_amounts(amount, history.amount) != 0:
+                    vals['amount'] = amount
+            if vals:
+                history.write(vals)
+            line.write({'wallet_id': history.wallet_id.id, 'wallet_history_ids': [(4, history.id)]})
+            skip_creating_wallet_history[line.id] = history.ids
+            pending_histories |= history
+        return pending_histories
 
     def _add_wallet_balance(self, history_type='top-up'):
         wallet_histories = self.env['wallet.history']
