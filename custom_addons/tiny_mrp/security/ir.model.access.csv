@@ -5,3 +5,5 @@ access_mrp_reason_user,mrp.reason user,model_mrp_reason,base.group_user,1,1,1,1
 access_mrp_workorder_image_user,mrp.workorder.image user,model_mrp_workorder_image,mrp.group_mrp_user,1,1,1,1
 access_mrp_material_supplement_user,mrp.material.supplement user,model_mrp_material_supplement,mrp.group_mrp_user,1,1,1,1
 access_mrp_material_supplement_line_user,mrp.material.supplement.line user,model_mrp_material_supplement_line,mrp.group_mrp_user,1,1,1,1
+access_mrp_workorder_priority_user,mrp.workorder.priority user,model_mrp_workorder_priority,base.group_user,1,0,0,0
+access_mrp_workorder_priority_manager,mrp.workorder.priority manager,model_mrp_workorder_priority,mrp.group_mrp_manager,1,1,1,1

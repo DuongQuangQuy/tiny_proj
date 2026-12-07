@@ -1419,16 +1419,11 @@ msgid "You are not allowed to cancel slip %s."
 msgstr "Bạn không có quyền hủy phiếu %s."
 
 #. module: tiny_mrp
-#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder__priority
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder__priority_id
 msgid "Priority"
 msgstr "Mức ưu tiên"
 
 #. module: tiny_mrp
-#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_workorder__priority__0
-msgid "Normal"
-msgstr "Bình thường"
-
-#. module: tiny_mrp
-#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_workorder__priority__1
-msgid "Urgent"
-msgstr "Ưu tiên"
+#: model:ir.model,name:tiny_mrp.model_mrp_workorder_priority
+msgid "Work Order Priority"
+msgstr "Ưu tiên công đoạn"

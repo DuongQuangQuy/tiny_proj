@@ -87,9 +87,10 @@ class MrpPortal(CustomerPortal):
             ('production_id.is_mrp_pattern', '=', True),
             ('production_id.state_stock', '=', 'confirmed'),
         ])
-        # Công đoạn ưu tiên lên đầu, sau đó theo ngày bắt đầu lệnh sản xuất như cũ
+        # Sắp theo thứ tự master Ưu tiên (chưa gán xếp cuối), sau đó theo ngày bắt đầu lệnh sản xuất như cũ
         workorders = workorders.sorted(key=lambda wo: (
-            wo.priority != '1', wo.production_id.date_start or fields.Datetime.max, not wo.is_pattern, wo.id))
+            not wo.priority_id, wo.priority_id.sequence, wo.priority_id.id,
+            wo.production_id.date_start or fields.Datetime.max, not wo.is_pattern, wo.id))
         active_times = request.env['mrp.workcenter.productivity'].sudo().search([
             ('user_mrp_id', '=', user.id),
             ('date_end', '=', False),
@@ -98,6 +99,7 @@ class MrpPortal(CustomerPortal):
         return request.render('tiny_mrp.portal_my_workorders', {
             'workorders': workorders,
             'active_wo_ids': active_wo_ids,
+            'top_priority': self._get_top_workorder_priority(),
             'page_name': 'workorder',
             'state_label': _STATE_LABEL,
             'state_color': _STATE_COLOR,
@@ -120,12 +122,17 @@ class MrpPortal(CustomerPortal):
             ('workorder_id', '!=', exclude_workorder_id),
         ], limit=1)
 
+    def _get_top_workorder_priority(self):
+        """Mức ưu tiên cao nhất (thứ tự đầu tiên) trong master: hiển thị badge đỏ trên portal."""
+        return request.env['mrp.workorder.priority'].sudo().search([], limit=1)
+
     def _workorder_detail_values(self, workorder, user, **extra):
         has_open_time = bool(workorder.time_ids.filtered(lambda t: not t.date_end))
         other_active = self._get_user_other_active_workorder(user, workorder.id)
         product = workorder.production_id.product_id
         vals = {
             'workorder': workorder,
+            'top_priority': self._get_top_workorder_priority(),
             'has_open_time': has_open_time,
             'has_other_active': bool(other_active),
             'other_active_name': other_active.workorder_id.name if other_active else '',

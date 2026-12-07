@@ -14,11 +14,13 @@
     ],
     'data': [
         'security/ir.model.access.csv',
+        'data/mrp_workorder_priority_data.xml',
         'views/res_users_views.xml',
         'views/mrp_workcenter_views.xml',
         'views/mrp_routing_workcenter_views.xml',
         'views/mrp_workorder_views.xml',
         'views/mrp_reason_views.xml',
+        'views/mrp_workorder_priority_views.xml',
         'views/mrp_workorder_portal_template.xml',
         'views/mrp_production_views.xml',
         'views/mrp_production_portal_template.xml',

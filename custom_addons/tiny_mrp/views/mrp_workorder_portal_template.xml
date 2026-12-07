@@ -47,8 +47,9 @@
                                     style="cursor: pointer;">
                                     <td class="fw-semibold">
                                         <t t-esc="wo.name"/>
-                                        <span t-if="wo.priority == '1'" class="badge bg-danger ms-1">
-                                            <i class="fa fa-star me-1"/>Ưu tiên
+                                        <span t-if="wo.priority_id"
+                                              t-att-class="'badge ms-1 ' + ('bg-danger' if wo.priority_id == top_priority else 'bg-secondary')">
+                                            <i t-if="wo.priority_id == top_priority" class="fa fa-star me-1"/><t t-esc="wo.priority_id.name"/>
                                         </span>
                                         <span t-if="wo.is_pattern" class="badge bg-warning text-dark ms-1">Rập</span>
                                         <!-- Có ảnh từ công đoạn khác gửi đến -->
@@ -113,8 +114,9 @@
                                 <t t-esc="state_label.get(workorder.state, workorder.state)"/>
                             </span>
                             <span t-if="workorder.is_passed" class="badge fs-6 bg-secondary ms-1">Pass</span>
-                            <span t-if="workorder.priority == '1'" class="badge fs-6 bg-danger ms-1">
-                                <i class="fa fa-star me-1"/>Ưu tiên
+                            <span t-if="workorder.priority_id"
+                                  t-att-class="'badge fs-6 ms-1 ' + ('bg-danger' if workorder.priority_id == top_priority else 'bg-secondary')">
+                                <i t-if="workorder.priority_id == top_priority" class="fa fa-star me-1"/><t t-esc="workorder.priority_id.name"/>
                             </span>
                         </div>
                         <div class="card-body">
