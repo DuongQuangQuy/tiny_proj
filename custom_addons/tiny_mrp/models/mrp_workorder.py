@@ -12,6 +12,9 @@ class MrpWorkorder(models.Model):
     user_mrp_ids = fields.Many2many('res.users', 'mrp_workorder_user_mrp_rel', string='Operators',
                                     compute='_compute_user_mrp_ids', store=True, readonly=False)
     reason_ids = fields.One2many('mrp.pause.reason', 'workorder_id', string='Pause Reasons')
+    # Mức ưu tiên cấu hình trên công đoạn của lệnh sản xuất, hiển thị ra portal cho nhân viên
+    priority = fields.Selection([('0', 'Normal'), ('1', 'Urgent')], string='Priority',
+                                default='0', required=True, index=True)
     is_pattern = fields.Boolean(string='Pattern Work Order', compute='_compute_is_pattern', store=True, readonly=False)
     # Công đoạn bỏ qua vì đã có sẵn: hoàn thành không ghi giờ làm, không tính KPI
     is_passed = fields.Boolean(string='Passed (no KPI)', copy=False, readonly=True)

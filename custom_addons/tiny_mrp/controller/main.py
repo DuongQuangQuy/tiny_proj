@@ -87,8 +87,9 @@ class MrpPortal(CustomerPortal):
             ('production_id.is_mrp_pattern', '=', True),
             ('production_id.state_stock', '=', 'confirmed'),
         ])
+        # Công đoạn ưu tiên lên đầu, sau đó theo ngày bắt đầu lệnh sản xuất như cũ
         workorders = workorders.sorted(key=lambda wo: (
-            wo.production_id.date_start or fields.Datetime.max, not wo.is_pattern, wo.id))
+            wo.priority != '1', wo.production_id.date_start or fields.Datetime.max, not wo.is_pattern, wo.id))
         active_times = request.env['mrp.workcenter.productivity'].sudo().search([
             ('user_mrp_id', '=', user.id),
             ('date_end', '=', False),

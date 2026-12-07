@@ -1417,3 +1417,18 @@ msgstr "Chỉ phiếu nháp mới được hủy (%s)."
 #, python-format
 msgid "You are not allowed to cancel slip %s."
 msgstr "Bạn không có quyền hủy phiếu %s."
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_workorder__priority
+msgid "Priority"
+msgstr "Mức ưu tiên"
+
+#. module: tiny_mrp
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_workorder__priority__0
+msgid "Normal"
+msgstr "Bình thường"
+
+#. module: tiny_mrp
+#: model:ir.model.fields.selection,name:tiny_mrp.selection__mrp_workorder__priority__1
+msgid "Urgent"
+msgstr "Ưu tiên"
