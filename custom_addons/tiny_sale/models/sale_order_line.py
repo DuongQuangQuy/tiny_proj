@@ -44,3 +44,11 @@ class SaleOrderLine(models.Model):
             product = rec.product_id
             rec.code_fabric = (product.code_fabric or product.product_tmpl_id.code_fabric) if product else False
 
+
+    def _ws_get_size(self):
+        """Cột SIZE trên Báo giá WS: thuộc tính biến thể (SIZE 8), không có thì lấy số đo."""
+        self.ensure_one()
+        values = self.product_id.product_template_attribute_value_ids
+        if values:
+            return ', '.join('%s %s' % (value.attribute_id.name, value.name) for value in values).upper()
+        return self.product_size or ''

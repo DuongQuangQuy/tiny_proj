@@ -12,6 +12,11 @@
                 <xpath expr="//group[@name='sale_shipping']/div[field[@name='commitment_date']]" position="move"/>
             </xpath>
 
+            <!-- Nút "Xem trước WS" cạnh nút Xem trước chuẩn -->
+            <xpath expr="//button[@name='action_preview_sale_order']" position="after">
+                <button string="Xem trước WS" name="action_preview_sale_order_ws" type="object" class="btn-secondary"/>
+            </xpath>
+
             <xpath expr="//field[@name='payment_term_id']" position="after" >
                 <field name="ship_to" />
             </xpath>

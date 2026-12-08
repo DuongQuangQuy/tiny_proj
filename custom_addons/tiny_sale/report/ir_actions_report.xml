@@ -36,4 +36,28 @@
         <field name="print_report_name">object.name</field>
         <field name="paperformat_id" ref="paperformat_tiny_sale"/>
     </record>
+
+    <!-- Báo giá WS (khách sỉ): bản in PDF trong menu In của đơn hàng -->
+    <record id="action_report_saleorder_ws" model="ir.actions.report">
+        <field name="name">Báo giá WS</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tiny_sale.report_saleorder_ws</field>
+        <field name="report_file">tiny_sale.report_saleorder_ws</field>
+        <field name="print_report_name">'WS - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_tiny_sale"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Báo giá WS dạng HTML, gọi từ nút "Xem trước WS" trên đơn hàng -->
+    <record id="action_report_saleorder_ws_preview" model="ir.actions.report">
+        <field name="name">Xem trước WS</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">tiny_sale.report_saleorder_ws_preview</field>
+        <field name="report_file">tiny_sale.report_saleorder_ws_preview</field>
+        <field name="print_report_name">'WS - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_tiny_sale"/>
+    </record>
 </odoo>

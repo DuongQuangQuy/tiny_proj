@@ -17,6 +17,12 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: tiny_sale
+#: model:ir.actions.report,print_report_name:tiny_sale.action_report_saleorder_ws
+#: model:ir.actions.report,print_report_name:tiny_sale.action_report_saleorder_ws_preview
+msgid "'WS - %s' % object.name"
+msgstr "'WS - %s' % object.name"
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "* Hoặc chuyển khoản theo thông tin dưới đây"
@@ -39,26 +45,86 @@ msgstr ""
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "11E Phan Kế Bính, Tân Định,"
 msgstr "11E Phan Kế Bính, Tân Định,"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid ""
+"58 Nguyen Dinh Chieu, Dakao ward, District 1, Ho Chi Minh city, Vietnam"
+msgstr ""
+"58 Nguyen Dinh Chieu, Dakao ward, District 1, Ho Chi Minh city, Vietnam"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>* CHUYỂN KHOẢN NGÂN HÀNG</strong>"
+msgstr "<strong>* CHUYỂN KHOẢN NGÂN HÀNG</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>* PAYPAL</strong>"
+msgstr "<strong>* PAYPAL</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid ""
+"<strong>*Điều khoản:</strong> Phí vận chuyển được báo giá riêng. Thuế và phí"
+" nhập khẩu (nếu có) do bên mua chi trả."
+msgstr ""
+"<strong>*Điều khoản:</strong> Phí vận chuyển được báo giá riêng. Thuế và phí"
+" nhập khẩu (nếu có) do bên mua chi trả."
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "<strong>Bill To</strong>"
 msgstr "<strong>Thanh toán cho</strong>"
 
 #. module: tiny_sale
-#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
-#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
-msgid "<strong>Khách hàng</strong>"
-msgstr "<strong>Khách hàng</strong>"
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Còn phải trả</strong>"
+msgstr "<strong>Còn phải trả</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Email</strong>"
+msgstr "<strong>Email</strong>"
 
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Khách hàng</strong>"
+msgstr "<strong>Khách hàng</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Người nhận</strong>"
+msgstr "<strong>Người nhận</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "<strong>Ship to</strong>"
 msgstr "<strong>Giao đến</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Số điện thoại</strong>"
+msgstr "<strong>Số điện thoại</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Tạm tính</strong>"
+msgstr "<strong>Tạm tính</strong>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "<strong>Tổng cộng</strong>"
+msgstr "<strong>Tổng cộng</strong>"
 
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
@@ -69,8 +135,19 @@ msgstr "<strong>Điện thoại</strong>"
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "<strong>Địa chỉ</strong>"
 msgstr "<strong>Địa chỉ</strong>"
+
+#. module: tiny_sale
+#: model:ir.actions.report,name:tiny_sale.action_report_saleorder_ws
+msgid "Báo giá WS"
+msgstr "Báo giá WS"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "CTY CO PHAN THUONG MAI DICH VU TINY INK"
+msgstr "CTY CO PHAN THUONG MAI DICH VU TINY INK"
 
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
@@ -95,13 +172,27 @@ msgid "Còn lại"
 msgstr "Còn lại"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid ""
+"Cảm ơn bạn đã mang nghệ thuật thời trang của TINY INK đến với khách hàng của"
+" mình. Để cập nhật đơn hàng hoặc đặt hàng lại, vui lòng liên hệ đại diện "
+"TINY INK phụ trách."
+msgstr ""
+"Cảm ơn bạn đã mang nghệ thuật thời trang của TINY INK đến với khách hàng của"
+" mình. Để cập nhật đơn hàng hoặc đặt hàng lại, vui lòng liên hệ đại diện "
+"TINY INK phụ trách."
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "Delivery Date"
 msgstr "Ngày giao hàng"
 
 #. module: tiny_sale
+#: model:ir.model.fields,field_description:tiny_sale.field_account_move__display_name
 #: model:ir.model.fields,field_description:tiny_sale.field_ir_sequence__display_name
+#: model:ir.model.fields,field_description:tiny_sale.field_sale_order__display_name
+#: model:ir.model.fields,field_description:tiny_sale.field_sale_order_line__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -129,6 +220,16 @@ msgid "Giao hàng"
 msgstr "Giao hàng"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "HDBCVNVX"
+msgstr "HDBCVNVX"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Ho Chi Minh City Development Joint Stock Commercial Bank"
+msgstr "Ho Chi Minh City Development Joint Stock Commercial Bank"
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "HÌNH HOA TIẾT"
@@ -139,6 +240,11 @@ msgstr "HÌNH HOA TIẾT"
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "HÌNH SP"
 msgstr "HÌNH SP"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "HÌNH ẢNH"
+msgstr "HÌNH ẢNH"
 
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
@@ -153,11 +259,15 @@ msgstr ""
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "Hồ Chí Minh, 700000"
 msgstr "Hồ Chí Minh, 700000"
 
 #. module: tiny_sale
+#: model:ir.model.fields,field_description:tiny_sale.field_account_move__id
 #: model:ir.model.fields,field_description:tiny_sale.field_ir_sequence__id
+#: model:ir.model.fields,field_description:tiny_sale.field_sale_order__id
+#: model:ir.model.fields,field_description:tiny_sale.field_sale_order_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -184,6 +294,11 @@ msgid "MÃ HOA TIẾT"
 msgstr "MÃ HOA TIẾT"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "MÃ MẪU"
+msgstr "MÃ MẪU"
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "MÃ SP"
@@ -192,6 +307,7 @@ msgstr "MÃ SP"
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "MÃ VẢI"
 msgstr "MÃ VẢI"
 
@@ -208,6 +324,16 @@ msgid "New"
 msgstr "Mới"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Ngày giao dự kiến"
+msgstr "Ngày giao dự kiến"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Ngày đặt hàng"
+msgstr "Ngày đặt hàng"
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "Ngân hàng"
@@ -216,6 +342,7 @@ msgstr "Ngân hàng"
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "No."
 msgstr "STT"
 
@@ -268,6 +395,21 @@ msgid "Reset Daily"
 msgstr "Reset theo ngày"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "SIZE"
+msgstr "SIZE"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "SL"
+msgstr "SL"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "SWIFT/BIC"
+msgstr "SWIFT/BIC"
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
 msgid "Sau chiết khấu"
@@ -301,10 +443,51 @@ msgid "Số TK"
 msgstr "Số TK"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Số báo giá"
+msgstr "Số báo giá"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Số tài khoản"
+msgstr "Số tài khoản"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "THÀNH TIỀN<br/>("
+msgstr "THÀNH TIỀN<br/>("
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "THÔNG TIN THANH TOÁN"
+msgstr "THÔNG TIN THANH TOÁN"
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "TINYINK.VN"
 msgstr "TINYINK.VN"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Thuế"
+msgstr "Thuế"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Tài khoản PayPal: <span>Quyenhtn@tinyink.com.vn</span>"
+msgstr "Tài khoản PayPal: <span>Quyenhtn@tinyink.com.vn</span>"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Tên ngân hàng"
+msgstr "Tên ngân hàng"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Tên người thụ hưởng"
+msgstr "Tên người thụ hưởng"
 
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
@@ -315,6 +498,7 @@ msgstr "Tổng tiền"
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "Vietnam"
 msgstr "Việt Nam"
 
@@ -328,6 +512,12 @@ msgstr ""
 "riêng và số thứ tự bắt đầu lại từ 1."
 
 #. module: tiny_sale
+#: model:ir.actions.report,name:tiny_sale.action_report_saleorder_ws_preview
+#: model_terms:ir.ui.view,arch_db:tiny_sale.view_sale_order_form_inherit
+msgid "Xem trước WS"
+msgstr "Xem trước WS"
+
+#. module: tiny_sale
 #: model:ir.actions.report,name:tiny_sale.action_report_saleorder_preview
 msgid "Xem trước đơn hàng"
 msgstr "Xem trước đơn hàng"
@@ -335,6 +525,7 @@ msgstr "Xem trước đơn hàng"
 #. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "customercare@tinyink.com.vn"
 msgstr "customercare@tinyink.com.vn"
 
@@ -344,7 +535,18 @@ msgid "object.name"
 msgstr "object.name"
 
 #. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "ĐƠN GIÁ<br/>("
+msgstr "ĐƠN GIÁ<br/>("
+
+#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "Đặt cọc"
 msgstr "Đặt cọc"
+
+#. module: tiny_sale
+#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
+msgid "Địa chỉ ngân hàng"
+msgstr "Địa chỉ ngân hàng"

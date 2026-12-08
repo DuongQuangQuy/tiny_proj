@@ -20,6 +20,7 @@
         'report/ir_actions_report.xml',
         'report/ir_actions_report_templates.xml',
         'report/sale_order_preview_templates.xml',
+        'report/sale_order_ws_templates.xml',
 
     ],
     'application': True,
