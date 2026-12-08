@@ -31,17 +31,18 @@ class TestSaleWsReport(TransactionCase):
         return html.decode()
 
     def test_render_english(self):
-        """Khách tiếng Anh: nhãn như mẫu, size theo biến thể, số chẵn bỏ thập phân, cọc 50%."""
+        """Khách tiếng Anh: nhãn như mẫu, size theo biến thể; cọc/còn lại lấy từ đơn như mẫu báo giá gốc."""
         html = self._render()
         for text in ('Invoice No.', 'Est. Ship Date', 'Consignee', 'STYLE CODE', 'UNIT PRICE', 'QTY',
                      'Invoice Total', 'Balance', 'PAYMENT INFORMATION', 'BANK TRANSFER', 'Beneficiary Name',
-                     'Shipping is quoted separately', 'SS25-1602', 'SIZE 8', 'SIZE 10', 'Deposit', '(50%)'):
+                     'Shipping is quoted separately', 'Đầm', 'SIZE 8', 'SIZE 10', 'Deposit'):
             self.assertIn(text, html)
-        self.assertIn('1,750', html)
-        self.assertNotIn('1,750.00', html)
+        self.assertIn('1,750.00', html)
         self.assertNotIn('Số báo giá', html)
-        deposit, percent = self.order._ws_get_deposit()
-        self.assertEqual((deposit, percent), (1312.5, 50))
+        self.assertNotIn('(50%)', html)
+        # Chưa cọc: total_advance = 0, còn lại = amount_residual (= tổng đơn)
+        self.assertEqual(self.order.total_advance, 0)
+        self.assertEqual(self.order.amount_residual, 2625)
 
     def test_render_vietnamese(self):
         self.partner.lang = 'vi_VN'

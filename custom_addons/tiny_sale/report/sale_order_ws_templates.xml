@@ -8,9 +8,7 @@
            <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)" />
            <t t-set="base_url" t-value="env['ir.config_parameter'].sudo().get_param('web.base.url')" />
            <t t-set="shipping" t-value="doc.partner_shipping_id or doc.partner_id"/>
-           <t t-set="lines" t-value="doc.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment)"/>
-           <t t-set="deposit_info" t-value="doc._ws_get_deposit()"/>
-           <t t-set="ship_date" t-value="doc.commitment_date or doc.expected_date"/>
+           <t t-set="lines" t-value="doc.order_line.filtered(lambda l: not l.display_type)"/>
            <t t-set="th_style" t-value="'border: 1px solid #fff; padding: 8px 4px; text-align: center; vertical-align: middle; background-color: #146b62; color: white; -webkit-text-stroke: 0.8px; letter-spacing: 1.2px'"/>
            <t t-set="td_style" t-value="'border: 1px solid #ddd; padding: 8px; vertical-align: middle;'"/>
            <meta charset="UTF-8"/>
@@ -85,11 +83,11 @@
                                         </tr>
                                         <tr>
                                             <td style="padding: 5px 8px; font-weight: bold; font-style: italic; text-align: left; white-space: nowrap; -webkit-text-stroke: 0.9px black; letter-spacing: 1.3px">Ngày đặt hàng</td>
-                                            <td style="padding: 5px 8px; text-align: right;" t-out="context_timestamp(doc.date_order).strftime('%d/%m/%Y') if doc.date_order else ''"/>
+                                            <td style="padding: 5px 8px; text-align: right;" t-out="doc.date_order.strftime('%d/%m/%Y') if doc.date_order else ''"/>
                                         </tr>
                                         <tr>
                                             <td style="padding: 5px 8px; font-weight: bold; font-style: italic; text-align: left; white-space: nowrap; -webkit-text-stroke: 0.9px black; letter-spacing: 1.3px">Ngày giao dự kiến</td>
-                                            <td style="padding: 5px 8px; text-align: right;" t-out="context_timestamp(ship_date).strftime('%d/%m/%Y') if ship_date else ''"/>
+                                            <td style="padding: 5px 8px; text-align: right;" t-out="doc.commitment_date.strftime('%d/%m/%Y') if doc.commitment_date else ''"/>
                                         </tr>
                                     </table>
                                 </td>
@@ -183,7 +181,7 @@
                                             <!-- No. -->
                                             <td t-att-style="td_style" t-out="'%02d' % (line_index + 1)"/>
                                             <!-- Mã mẫu -->
-                                            <td t-att-style="td_style" t-out="line.product_id.default_code or line.product_id.name or ''"/>
+                                            <td t-att-style="td_style" t-out="line.product_id.name or ''"/>
                                             <!-- Hình ảnh -->
                                             <td t-att-style="td_style + ' text-align: center;'">
                                                 <img t-if="line.image_128" t-att-src="image_data_uri(line.image_128)" style="max-width: 70px; max-height: 90px;"/>
@@ -195,11 +193,11 @@
                                             <!-- Mã vải -->
                                             <td t-att-style="td_style" t-out="(line.code_fabric.default_code or line.code_fabric.name) if line.code_fabric else ''"/>
                                             <!-- Đơn giá -->
-                                            <td t-att-style="td_style + ' text-align: right;'" t-out="doc._ws_format_amount(line.price_unit)"/>
+                                            <td t-att-style="td_style + ' text-align: right;'" t-out="line.price_unit or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                             <!-- Số lượng -->
-                                            <td t-att-style="td_style + ' text-align: right;'" t-out="doc._ws_format_number(line.product_uom_qty)"/>
+                                            <td t-att-style="td_style + ' text-align: right;'" t-out="int(line.product_uom_qty) if line.product_uom_qty == int(line.product_uom_qty) else line.product_uom_qty"/>
                                             <!-- Thành tiền -->
-                                            <td t-att-style="td_style + ' text-align: right;'" t-out="doc._ws_format_amount(line.price_subtotal)"/>
+                                            <td t-att-style="td_style + ' text-align: right;'" t-out="line.price_subtotal or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                         </tr>
                                     </t>
                                     <!-- Dòng trống cuối bảng như mẫu -->
@@ -220,23 +218,23 @@
                                     <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
                                         <tr>
                                             <td style="padding: 4px 5px;"><strong>Tạm tính</strong></td>
-                                            <td style="padding: 4px 8px; text-align: right;"><strong t-out="doc._ws_format_amount(doc.amount_untaxed, symbol=True)"/></td>
+                                            <td style="padding: 4px 8px; text-align: right;"><strong t-out="doc.amount_untaxed or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
                                         </tr>
                                         <tr>
                                             <td style="padding: 4px 5px;">Thuế</td>
-                                            <td style="padding: 4px 8px; text-align: right;" t-out="doc._ws_format_amount(doc.amount_tax, symbol=True)"/>
+                                            <td style="padding: 4px 8px; text-align: right;" t-out="doc.amount_tax or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                         </tr>
                                         <tr>
                                             <td style="padding: 6px 5px;"><strong>Tổng cộng</strong></td>
-                                            <td style="padding: 6px 8px; text-align: right; background-color: #146b62; color: white; font-size: 10pt;" t-out="doc._ws_format_amount(doc.amount_total, symbol=True)"/>
+                                            <td style="padding: 6px 8px; text-align: right; background-color: #146b62; color: white; font-size: 10pt;" t-out="doc.amount_total or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                         </tr>
                                         <tr>
-                                            <td style="padding: 4px 5px;">Đặt cọc<span t-out="' (' + str(deposit_info[1]) + '%)'"/></td>
-                                            <td style="padding: 4px 8px; text-align: right;"><strong t-out="doc._ws_format_amount(deposit_info[0], symbol=True)"/></td>
+                                            <td style="padding: 4px 5px;">Đặt cọc<span t-if="doc.total_advance and doc.amount_total" t-out="' (' + str(round(doc.total_advance / doc.amount_total * 100)) + '%)'"/></td>
+                                            <td style="padding: 4px 8px; text-align: right;"><strong t-out="doc.total_advance or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
                                         </tr>
                                         <tr>
                                             <td style="padding: 6px 5px;"><strong>Còn phải trả</strong></td>
-                                            <td style="padding: 6px 8px; text-align: right; background-color: #146b62; color: white; font-size: 10pt;" t-out="doc._ws_format_amount(doc.amount_total - deposit_info[0], symbol=True)"/>
+                                            <td style="padding: 6px 8px; text-align: right; background-color: #146b62; color: white; font-size: 10pt;" t-out="doc.amount_residual or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                         </tr>
                                     </table>
                                 </td>

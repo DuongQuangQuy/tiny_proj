@@ -10,7 +10,7 @@
     'version': '19.0.0.3',
     'license': 'LGPL-3',
     'depends': [
-        'base', 'sale', 'sale_stock', 'tiny_contacts', 'sale_order_line_product_image', 'tiny_product'
+        'base', 'sale', 'sale_stock', 'tiny_contacts', 'sale_order_line_product_image', 'tiny_product', 'sale_advance_payment'
     ],
     'data': [
         'data/sequence.xml',
