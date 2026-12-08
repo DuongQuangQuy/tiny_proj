@@ -133,7 +133,9 @@ in tràn tem) và mã trống bằng mã 8 số mới; mã có chữ hoặc đã
 - `code_fabric` và `note` khai báo riêng trên cả `product.template` và `product.product`, nên phải ghi cả hai nơi.
   `code_fabric` là Many2one `product.product` (danh mục có `is_main_fabric`). Biến thể mới lấy theo template; đổi trên template
   chỉ cập nhật biến thể đang trống hoặc trùng mã cũ (`ProductTemplate.write`). Chữ cũ trước khi chuyển nằm ở cột `code_fabric_text_bak`.
-- `create()` không chạy onchange: tạo dòng SO bằng code phải tự truyền `image_128`, `code_fabric`, `product_pattern_image`.
+- Dòng SO: `image_128` (theo `product_id`), `product_pattern_image` (theo `product_pattern_id`), `code_fabric` là compute lưu DB
+  (`tiny_sale`), không dùng onchange. App điện thoại mở dòng bằng kanban/form không có các ô này, Odoo bỏ giá trị onchange
+  của ô không có trong view. Code truyền sẵn giá trị khi tạo thì giữ nguyên giá trị đó.
 - Tạo bản ghi có lịch làm việc cho công ty khác (như `mrp.workcenter`) phải dùng `with_company`, nếu không sẽ lỗi lệch công ty.
 - Xác nhận SO ở công ty thương mại cần quyền Mua hàng, vì `tiny_sale_purchase` xác nhận PO bằng quyền người dùng hiện tại.
 

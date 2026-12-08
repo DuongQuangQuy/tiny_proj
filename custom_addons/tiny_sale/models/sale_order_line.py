@@ -16,19 +16,25 @@ class SaleOrderLine(models.Model):
     note = fields.Text(string='Notes')
     default_code = fields.Char(string='Reference Code')
     product_pattern_id = fields.Many2one('product.product', string='Pattern Code')
-    product_pattern_image = fields.Binary(string='Pattern Image')
+    # Ảnh lấy bằng compute thay vì onchange: app điện thoại mở dòng đơn bằng kanban/form không có ô ảnh,
+    # Odoo bỏ giá trị onchange của ô không có trong view nên ảnh không được lưu
+    image_128 = fields.Binary(compute='_compute_image_128', store=True, readonly=False)
+    product_pattern_image = fields.Binary(
+        string='Pattern Image', compute='_compute_product_pattern_image', store=True, readonly=False)
     note_pattern = fields.Text(string='Pattern Notes')
     code_fabric = fields.Many2one(
         'product.product', string='Fabric Code', domain="[('categ_id.is_main_fabric', '=', True)]",
         compute='_compute_code_fabric', store=True, readonly=False, precompute=True)
 
-    @api.onchange('product_pattern_id')
-    def onchange_sale_product_pattern_image(self):
+    @api.depends('product_id')
+    def _compute_image_128(self):
         for line in self:
-            if line.product_pattern_id.image_128:
-                line.product_pattern_image = line.product_pattern_id.image_128
-            else:
-                line.product_pattern_image = False
+            line.image_128 = line.product_id.image_128 or False
+
+    @api.depends('product_pattern_id')
+    def _compute_product_pattern_image(self):
+        for line in self:
+            line.product_pattern_image = line.product_pattern_id.image_128 or False
 
     @api.depends('product_id')
     def _compute_code_fabric(self):
