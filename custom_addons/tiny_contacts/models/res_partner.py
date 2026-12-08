@@ -62,10 +62,40 @@ class ResPartner(models.Model):
 
         return seq
 
+    def _get_max_partner_code_number(self):
+        """Số lớn nhất trong mã KH dạng X-YY-NNNN (kể cả mã import, KH lưu trữ, mọi công ty)."""
+        # mã vừa gán có thể còn trong cache, phải ghi xuống DB trước khi đọc bằng SQL
+        self.env['res.partner'].flush_model(['code'])
+        self.env.cr.execute(r"""
+            SELECT MAX(substring(code FROM '-([0-9]+)$')::bigint)
+            FROM res_partner
+            WHERE code ~ '^[^-]+-[0-9]{2}-[0-9]{1,7}$'
+        """)
+        return self.env.cr.fetchone()[0] or 0
+
+    def _sync_partner_sequence_with_codes(self):
+        """Phần số của mã KH chạy liên tục qua các năm, nhưng mã cũ được import nên bộ đếm sequence
+        không biết. Nếu bộ đếm đang nhỏ hơn hoặc bằng số lớn nhất đã có thì đẩy lên số kế tiếp."""
+        seq = self.env.ref("tiny_contacts.seq_code_partner").sudo()
+        counter = seq
+        if seq.use_date_range:
+            today = fields.Date.today()
+            counter = self.env["ir.sequence.date_range"].sudo().search([
+                ("sequence_id", "=", seq.id),
+                ("date_from", "<=", today),
+                ("date_to", ">=", today),
+            ], limit=1) or seq
+        max_number = self._get_max_partner_code_number()
+        # number_next_actual đọc từ sequence PostgreSQL, giá trị trong cache có thể đã cũ sau nextval
+        counter.invalidate_recordset(['number_next_actual'])
+        if counter.number_next_actual <= max_number:
+            counter.write({"number_next": max_number + 1})
+
     def _generate_partner_code(self):
         self.ensure_one()
 
         self._ensure_partner_sequence_range()
+        self._sync_partner_sequence_with_codes()
 
         sequence = self.env["ir.sequence"].next_by_code(
             "res.partner.code"

@@ -122,6 +122,13 @@ cũ chưa có barcode, sản phẩm đã có giữ nguyên.
 Hành động "Đổi barcode sang 8 số" (`action_shorten_barcode`) thay mã toàn số dài hơn 8 số (mã 13 số sinh trước đây,
 in tràn tem) và mã trống bằng mã 8 số mới; mã có chữ hoặc đã ngắn giữ nguyên.
 
+## tiny_contacts: mã khách hàng
+
+Mã KH dạng `X-YY-NNNN` (chữ đầu của từ cuối trong tên - năm tạo - số thứ tự), sinh khi tạo KH loại `customer` hoặc bấm
+chuyển thành khách hàng. Phần số chạy liên tục qua các năm (mã cũ import từ hệ thống trước, VD `H-18-0008`).
+Sequence `res.partner.code` dùng date range theo năm, nên trước khi lấy số `_sync_partner_sequence_with_codes` đẩy bộ đếm
+lên số lớn nhất đang có + 1 (tìm bằng SQL, kể cả KH lưu trữ). Bộ đếm đã lớn hơn thì giữ nguyên.
+
 ## Lưu ý khi sửa code
 
 - Dữ liệu của công ty sản xuất phải đọc bằng `sudo().with_company(...)`. `standard_price` phụ thuộc công ty
