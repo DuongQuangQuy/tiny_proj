@@ -36,6 +36,16 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return self.name or ''
 
+    # Mức ưu tiên theo master (cùng master với công đoạn), hiển thị trên portal lệnh sản xuất cho kho xác nhận.
+    # Nhãn khác 'Priority' vì trường sao chuẩn `priority` đã dùng nhãn đó.
+    priority_id = fields.Many2one('mrp.workorder.priority', string='Priority Level', index=True,
+                                  ondelete='restrict', tracking=True)
+
+    def _is_top_priority(self):
+        """Lệnh có mức ưu tiên cao nhất (thứ tự đầu trong master): portal hiện badge đỏ."""
+        self.ensure_one()
+        return bool(self.priority_id) and self.priority_id == self.env['mrp.workorder.priority'].sudo().search([], limit=1)
+
     def _default_user_stock(self):
         return self.env['res.users'].search(['|', ('is_mrp_stock', '=', True), ('is_mrp_pattern', '=', True)])
 

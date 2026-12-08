@@ -1427,3 +1427,8 @@ msgstr "Mức ưu tiên"
 #: model:ir.model,name:tiny_mrp.model_mrp_workorder_priority
 msgid "Work Order Priority"
 msgstr "Ưu tiên công đoạn"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__priority_id
+msgid "Priority Level"
+msgstr "Mức ưu tiên"

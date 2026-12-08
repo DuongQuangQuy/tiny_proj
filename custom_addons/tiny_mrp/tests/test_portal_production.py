@@ -225,3 +225,41 @@ class TestPortalProduction(HttpCase):
         with self.assertRaises(ValidationError):
             Image.create({'workorder_id': workorder.id, 'target_workorder_id': other.id, 'image': image})
         self.assertEqual(workorder._get_image_target_workorders(), production.workorder_ids - workorder)
+
+    def test_07_portal_production_priority(self):
+        """Mức ưu tiên lệnh sản xuất hiện trên portal kho; lệnh ưu tiên cao nhất lên đầu, badge đỏ."""
+        admin = self.env.ref('base.user_admin')
+        admin.is_mrp_stock = True
+        Priority = self.env['mrp.workorder.priority']
+        top = Priority.search([], limit=1)
+        normal = Priority.search([('id', '!=', top.id)], limit=1) or Priority.create({'name': 'Thường test', 'sequence': 99})
+        product = self.env['product.product'].create({'name': 'Áo ưu tiên test', 'is_storable': True})
+        component = self.env['product.product'].create({'name': 'Vải ưu tiên test', 'is_storable': True})
+
+        def create_mo(priority):
+            mo = self.env['mrp.production'].create({
+                'product_id': product.id,
+                'product_qty': 1,
+                'user_mrp_stock_ids': [(6, 0, admin.ids)],
+                'priority_id': priority.id,
+                'move_raw_ids': [(0, 0, {'product_id': component.id, 'product_uom_qty': 1})],
+            })
+            mo.action_confirm()
+            return mo
+
+        mo_top = create_mo(top)
+        mo_normal = create_mo(normal)
+        mo_none = create_mo(Priority)  # chưa gán: tạo sau cùng nhưng xếp cuối
+        self.assertTrue(mo_top._is_top_priority())
+        self.assertFalse(mo_normal._is_top_priority())
+        self.assertFalse(mo_none._is_top_priority())
+
+        self.authenticate('admin', 'admin')
+        html = self.url_open('/my/productions').text
+        self.assertTrue('Mức ưu tiên' in html or 'Priority Level' in html)
+        pos = [html.index(mo.full_name or mo.name) for mo in (mo_top, mo_normal, mo_none)]
+        self.assertEqual(pos, sorted(pos), 'Lệnh sắp theo mức ưu tiên, chưa gán xếp cuối')
+
+        detail = self.url_open(f'/my/productions/{mo_top.id}').text
+        self.assertIn(top.name, detail)
+        self.assertIn('badge fs-6 bg-danger', detail)

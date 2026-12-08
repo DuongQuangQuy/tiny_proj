@@ -330,6 +330,9 @@ class MrpPortal(CustomerPortal):
         productions_main = MrpProduction.search(
             base_domain + [('is_mrp_pattern', '=', False)], order='id desc'
         )
+        # Lệnh có mức ưu tiên lên đầu theo thứ tự master (chưa gán xếp cuối), cùng mức thì lệnh mới trước như cũ
+        productions_main = productions_main.sorted(key=lambda mo: (
+            not mo.priority_id, mo.priority_id.sequence, mo.priority_id.id, -mo.id))
         productions_sub = MrpProduction.search([
             ('user_mrp_stock_ids', 'in', user.id),
             ('is_mrp_pattern', '=', True),

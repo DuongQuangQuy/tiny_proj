@@ -7,7 +7,7 @@
     'author': "Tiny",
     'website': "https://tiny.com.vn/",
     'category': 'Mrp',
-    'version': '19.0.0.4',
+    'version': '19.0.0.5',
     'license': 'LGPL-3',
     'depends': [
         'base', 'mrp', 'portal', 'website', 'tiny_product'

@@ -23,6 +23,7 @@
                     <thead class="table-light">
                         <tr>
                             <th>Tên lệnh</th>
+                            <th class="text-center">Mức ưu tiên</th>
                             <th>Sản phẩm</th>
                             <th class="text-end">Số lượng</th>
                             <th>Ngày bắt đầu</th>
@@ -34,6 +35,15 @@
                             t-attf-onclick="window.location='/my/productions/#{mo.id}'"
                             style="cursor: pointer;">
                             <td class="fw-semibold"><t t-esc="mo.full_name or mo.name"/></td>
+                            <td class="text-center">
+                                <t t-if="mo.priority_id">
+                                    <t t-set="mo_top_priority" t-value="mo._is_top_priority()"/>
+                                    <span t-att-class="'badge ' + ('bg-danger' if mo_top_priority else 'bg-secondary')">
+                                        <i t-if="mo_top_priority" class="fa fa-star me-1"/><t t-esc="mo.priority_id.name"/>
+                                    </span>
+                                </t>
+                                <t t-else="">—</t>
+                            </td>
                             <td><t t-esc="mo.product_id.display_name or '—'"/></td>
                             <td class="text-end">
                                 <t t-esc="mo.product_qty"/>
@@ -135,9 +145,18 @@
                                 <i class="fa fa-industry me-1 text-muted"/>
                                 <t t-esc="production.full_name or production.name"/>
                             </h5>
-                            <span t-att-class="'badge fs-6 ' + production_state_color.get(production.state, 'bg-secondary')">
-                                <t t-esc="production_state_label.get(production.state, production.state)"/>
-                            </span>
+                            <div class="d-flex align-items-center gap-1">
+                                <!-- Mức ưu tiên lệnh sản xuất: kho xem để xác nhận trước -->
+                                <t t-if="production.priority_id">
+                                    <t t-set="production_top_priority" t-value="production._is_top_priority()"/>
+                                    <span t-att-class="'badge fs-6 ' + ('bg-danger' if production_top_priority else 'bg-secondary')">
+                                        <i t-if="production_top_priority" class="fa fa-star me-1"/><t t-esc="production.priority_id.name"/>
+                                    </span>
+                                </t>
+                                <span t-att-class="'badge fs-6 ' + production_state_color.get(production.state, 'bg-secondary')">
+                                    <t t-esc="production_state_label.get(production.state, production.state)"/>
+                                </span>
+                            </div>
                         </div>
                         <div class="card-body">
                             <!-- Ảnh sản phẩm giống trang lệnh công việc: tính ngay trong template

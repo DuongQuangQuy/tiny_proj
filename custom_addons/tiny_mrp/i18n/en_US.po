@@ -1419,3 +1419,20 @@ msgstr ""
 #, python-format
 msgid "You are not allowed to cancel slip %s."
 msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__priority_id
+msgid "Priority Level"
+msgstr ""
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_production_detail
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_productions_table
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_production_search_inherit
+msgid "Mức ưu tiên"
+msgstr "Priority Level"
+
+#. module: tiny_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_production_form_inherit
+msgid "Chọn mức ưu tiên..."
+msgstr "Select a priority level..."

@@ -11,6 +11,13 @@
                 <button name="action_confirm_pattern" string="Xác nhận rập (NVL)" type="object" invisible="state_pattern != 'draft' or state not in ('confirmed', 'progress') or is_mrp_pattern or not need_pattern_confirm or not pattern_workorders_done"/>
                 <button name="action_confirm_stock" string="Xác nhận kho" type="object" invisible="state_stock != 'draft' or (need_pattern_confirm and state_pattern != 'confirmed') or state not in ('confirmed', 'progress') or is_mrp_pattern"/>
             </xpath>
+            <!-- Mức ưu tiên (master) cạnh ô sao ưu tiên chuẩn, hiện ra portal cho kho -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <label for="priority_id" class="fw-bold mb-0"/>
+                    <field name="priority_id" options="{'no_create': True}" placeholder="Chọn mức ưu tiên..." style="min-width: 200px;"/>
+                </div>
+            </xpath>
             <xpath expr="//field[@name='user_id']" position="after" >
                 <field name="user_mrp_stock_ids" widget="many2many_tags"/>
                 <field name="state_pattern" readonly="1"/>
@@ -47,6 +54,7 @@
             </xpath>
             <xpath expr="//field[@name='name']" position="after">
                 <field name="full_name" decoration-bf="1"/>
+                <field name="priority_id" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -59,6 +67,12 @@
             <!-- Tìm theo số lệnh cũng tìm cả tên đầy đủ (số đơn, tên khách) -->
             <xpath expr="//field[@name='name']" position="attributes">
                 <attribute name="filter_domain">['|', '|', ('name', 'ilike', self), ('origin', 'ilike', self), ('full_name', 'ilike', self)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="priority_id"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <filter string="Mức ưu tiên" name="group_priority_id" context="{'group_by': 'priority_id'}"/>
             </xpath>
         </field>
     </record>

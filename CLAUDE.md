@@ -57,6 +57,9 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   Trạng thái Nháp/Xác nhận; chỉ user `is_mrp_stock` xác nhận được. Portal `/my/material-supplements`: kho thấy mọi phiếu,
   người khác chỉ thấy phiếu mình tạo (`_supplement_domain`). Backend: Sản xuất > Vận hành > Phiếu xuất bù NVL, nút thống kê trên MO.
   Trạng thái Nháp/Xác nhận/Đã hủy: chỉ hủy được phiếu Nháp, do người tạo hoặc NV kho (`_user_can_cancel`); phiếu đã xác nhận không hủy.
+- `tiny_mrp`: `mrp.production.priority_id` ("Mức ưu tiên", cùng master `mrp.workorder.priority` với công đoạn, đặt dưới tiêu đề
+  form cạnh ô sao `priority` chuẩn). Portal `/my/productions` có cột Mức ưu tiên và xếp lệnh theo thứ tự master (chưa gán
+  xếp cuối); trang chi tiết lệnh có badge. Mức đầu master là badge đỏ có sao (`_is_top_priority`).
 - `tiny_mrp` portal lệnh sản xuất: cột "Còn khả dụng" và trang chi tiết dòng NVL dùng `stock.move._get_portal_stock_qty()`
   (tồn thực tế, khả dụng = tồn thực tế - đã giữ hàng, theo kho của lệnh). Kho thêm/sửa chi tiết (move line) mà phần tăng thêm
   vượt khả dụng thì `_check_portal_free_qty` báo lỗi, yêu cầu tạo yêu cầu phê duyệt. Chọn theo lô có sẵn đã tự giới hạn theo tồn lô.
