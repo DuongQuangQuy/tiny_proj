@@ -211,8 +211,41 @@
                         <!-- Điều khoản + Tổng tiền -->
                         <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
                             <tr>
-                                <td style="width: 70%; vertical-align: top; padding-right: 15px; padding-top: 4px; font-size: 8.5pt; -webkit-text-stroke: 0.4px;">
-                                    <strong>*Điều khoản:</strong> Phí vận chuyển được báo giá riêng. Thuế và phí nhập khẩu (nếu có) do bên mua chi trả.
+                                <td style="width: 70%; vertical-align: top; padding-right: 15px; padding-top: 4px;">
+                                    <div style="font-size: 8.5pt; -webkit-text-stroke: 0.4px;">
+                                        <strong>*Điều khoản:</strong> Phí vận chuyển được báo giá riêng. Thuế và phí nhập khẩu (nếu có) do bên mua chi trả.
+                                    </div>
+                                    <!-- Thông tin thanh toán: cột trái, ngay dưới điều khoản, song song khối tổng tiền -->
+                                    <div style="margin-top: 16px; font-size: 9pt;">
+                                        <div style="font-size: 11pt; letter-spacing: 0.5px; margin-bottom: 6px;">THÔNG TIN THANH TOÁN</div>
+                                        <div style="padding-left: 18px; margin-bottom: 4px;"><strong>* PAYPAL</strong></div>
+                                        <div style="padding-left: 34px; margin-bottom: 10px;">
+                                            Tài khoản PayPal: <span>Quyenhtn@tinyink.com.vn</span>
+                                        </div>
+                                        <div style="padding-left: 18px; margin-bottom: 4px;"><strong>* CHUYỂN KHOẢN NGÂN HÀNG</strong></div>
+                                        <table style="margin-left: 34px; width: 90%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.8;">
+                                            <tr>
+                                                <td style="width: 28%; color: #555; vertical-align: top;">Số tài khoản</td>
+                                                <td style="vertical-align: top;">168840070000444</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="color: #555; vertical-align: top;">Tên người thụ hưởng</td>
+                                                <td style="vertical-align: top;">CTY CO PHAN THUONG MAI DICH VU TINY INK</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="color: #555; vertical-align: top;">Tên ngân hàng</td>
+                                                <td style="vertical-align: top;">Ho Chi Minh City Development Joint Stock Commercial Bank</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="color: #555; vertical-align: top;">SWIFT/BIC</td>
+                                                <td style="vertical-align: top;">HDBCVNVX</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="color: #555; vertical-align: top;">Địa chỉ ngân hàng</td>
+                                                <td style="vertical-align: top; font-style: italic;">58 Nguyen Dinh Chieu, Dakao ward, District 1, Ho Chi Minh city, Vietnam</td>
+                                            </tr>
+                                        </table>
+                                    </div>
                                 </td>
                                 <td style="width: 30%; vertical-align: top;">
                                     <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
@@ -240,38 +273,6 @@
                                 </td>
                             </tr>
                         </table>
-
-                        <!-- Thông tin thanh toán -->
-                        <div style="margin-top: 14px; font-size: 9pt;">
-                            <div style="font-size: 11pt; letter-spacing: 0.5px; margin-bottom: 6px;">THÔNG TIN THANH TOÁN</div>
-                            <div style="padding-left: 18px; margin-bottom: 4px;"><strong>* PAYPAL</strong></div>
-                            <div style="padding-left: 34px; margin-bottom: 10px;">
-                                Tài khoản PayPal: <span>Quyenhtn@tinyink.com.vn</span>
-                            </div>
-                            <div style="padding-left: 18px; margin-bottom: 4px;"><strong>* CHUYỂN KHOẢN NGÂN HÀNG</strong></div>
-                            <table style="margin-left: 34px; width: 75%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.8;">
-                                <tr>
-                                    <td style="width: 28%; color: #555; vertical-align: top;">Số tài khoản</td>
-                                    <td style="vertical-align: top;">168840070000444</td>
-                                </tr>
-                                <tr>
-                                    <td style="color: #555; vertical-align: top;">Tên người thụ hưởng</td>
-                                    <td style="vertical-align: top;">CTY CO PHAN THUONG MAI DICH VU TINY INK</td>
-                                </tr>
-                                <tr>
-                                    <td style="color: #555; vertical-align: top;">Tên ngân hàng</td>
-                                    <td style="vertical-align: top;">Ho Chi Minh City Development Joint Stock Commercial Bank</td>
-                                </tr>
-                                <tr>
-                                    <td style="color: #555; vertical-align: top;">SWIFT/BIC</td>
-                                    <td style="vertical-align: top;">HDBCVNVX</td>
-                                </tr>
-                                <tr>
-                                    <td style="color: #555; vertical-align: top;">Địa chỉ ngân hàng</td>
-                                    <td style="vertical-align: top; font-style: italic;">58 Nguyen Dinh Chieu, Dakao ward, District 1, Ho Chi Minh city, Vietnam</td>
-                                </tr>
-                            </table>
-                        </div>
 
                         <!-- Lời cảm ơn + Footer Brand -->
                         <div style="margin-top: 20px; border-top: 1px solid #146b62; padding-top: 12px; text-align: center;">
