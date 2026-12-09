@@ -214,12 +214,6 @@ msgid "GIÁ"
 msgstr "GIÁ"
 
 #. module: tiny_sale
-#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_document
-#: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_preview_document
-msgid "Giao hàng"
-msgstr "Giao hàng"
-
-#. module: tiny_sale
 #: model_terms:ir.ui.view,arch_db:tiny_sale.report_saleorder_ws_document
 msgid "HDBCVNVX"
 msgstr "HDBCVNVX"

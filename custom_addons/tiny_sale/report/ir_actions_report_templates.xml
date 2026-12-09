@@ -75,10 +75,6 @@
                                             <td style="padding: 5px 8px; font-weight: bold; font-style: italic; text-align: left;-webkit-text-stroke: 0.9px black;letter-spacing: 1.3px">Delivery Date</td>
                                             <td style="padding: 5px 8px; text-align: right;" t-esc="doc.commitment_date.strftime('%d/%m/%Y') if doc.commitment_date else ''"></td>
                                         </tr>
-                                        <tr>
-                                            <td style="padding: 5px 8px; font-weight: bold; font-style: italic; text-align: left;-webkit-text-stroke: 0.9px black;letter-spacing: 1.3px">Giao hàng</td>
-                                            <td style="padding: 5px 8px; text-align: right;" t-esc="doc.carrier_id.name or ''"></td>
-                                        </tr>
                                     </table>
                                 </td>
                             </tr>
