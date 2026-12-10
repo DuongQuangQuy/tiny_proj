@@ -104,8 +104,14 @@ class ResPartner(models.Model):
         name = (self.name or "").strip()
 
         if name:
-            last_word = name.split()[-1]
-            first_char = last_word[0].upper()
+            words = name.split()
+            # KH Việt Nam (hoặc chưa chọn quốc gia): chữ đầu của từ cuối (tên).
+            # KH nước ngoài: chữ đầu của từ đầu tiên.
+            country_code = self.country_id.code
+            if country_code and country_code != "VN":
+                first_char = words[0][0].upper()
+            else:
+                first_char = words[-1][0].upper()
         else:
             first_char = "X"
 
