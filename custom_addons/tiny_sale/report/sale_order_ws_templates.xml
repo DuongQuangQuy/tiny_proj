@@ -191,7 +191,7 @@
                                                 <div style="line-height: 1.25em; max-height: 6.25em; overflow: hidden;" t-out="line._ws_get_size()"/>
                                             </td>
                                             <!-- Mã vải -->
-                                            <td t-att-style="td_style" t-out="(line.code_fabric.default_code or line.code_fabric.name) if line.code_fabric else ''"/>
+                                            <td t-att-style="td_style" t-out="line.code_fabric.name or ''"/>
                                             <!-- Đơn giá -->
                                             <td t-att-style="td_style + ' text-align: right;'" t-out="line.price_unit or 0" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                             <!-- Số lượng -->

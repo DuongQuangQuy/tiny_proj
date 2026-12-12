@@ -181,7 +181,7 @@
                                             </td>
                                             <!-- MÃ VẢI -->
                                             <td style="border: 1px solid #ddd; padding: 8px; text-align: center; vertical-align: top;">
-                                                <span t-esc="(line.code_fabric.default_code or line.code_fabric.name) if line.code_fabric else ''"></span>
+                                                <span t-esc="line.code_fabric.name or ''"></span>
                                             </td>
                                             <!-- MÃ HOA TIẾT -->
                                             <td style="border: 1px solid #ddd; padding: 8px; text-align: center; vertical-align: top;">
