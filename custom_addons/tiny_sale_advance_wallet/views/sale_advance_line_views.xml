@@ -5,7 +5,7 @@
         <field name="name">sale.advance.line.tree</field>
         <field name="model">sale.advance.line</field>
         <field name="arch" type="xml">
-            <list string="Advance Lines" create="0" delete="0" editable="bottom">
+            <list string="Advance Lines" create="0" delete="0" decoration-muted="state == 'cancel'">
                 <field name="date"/>
                 <field name="advance_type"/>
                 <field name="transaction_type"/>
@@ -14,6 +14,14 @@
                 <field name="currency_id" invisible="1"/>
                 <field name="amount" sum="Total"/>
                 <field name="state"/>
+                <button name="action_open_document" type="object" icon="fa-external-link"
+                        title="Mở chứng từ"/>
+                <button name="action_cancel_advance" type="object" icon="fa-times" title="Hủy khoản cọc"
+                        invisible="state == 'cancel' or advance_type == 'wallet'"
+                        confirm="Hủy khoản cọc này? Thanh toán liên kết sẽ bị hủy và tiền cọc trên đơn được tính lại."/>
+                <button name="action_delete_advance" type="object" icon="fa-trash" title="Xóa dòng đã hủy"
+                        invisible="state != 'cancel'"
+                        confirm="Xóa dòng đặt cọc đã hủy này?"/>
             </list>
         </field>
     </record>

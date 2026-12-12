@@ -290,3 +290,39 @@ msgstr ""
 #: code:addons/tiny_sale_advance_wallet/wizard/sale_advance_payment_wzd.py:0
 msgid "The wallet transaction for the refund could not be created!"
 msgstr "Không tạo được giao dịch ví cho khoản hoàn cọc!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "This deposit line has no linked payment or journal entry!"
+msgstr "Dòng đặt cọc này không có thanh toán hoặc bút toán liên kết!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Wallet deposits/refunds cannot be cancelled. To reverse a wrong wallet deposit, use \"Pay sale advanced\" with a refund to the wallet."
+msgstr "Không thể hủy khoản đặt cọc/hoàn cọc bằng ví. Nếu đặt cọc ví sai, hãy dùng \"Thanh toán đặt cọc đơn hàng\" để hoàn cọc về ví."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "This deposit line has no linked payment!"
+msgstr "Dòng đặt cọc này không có thanh toán liên kết!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Payment %(payment)s is already reconciled (invoice, bank statement or refund). Please unreconcile it before cancelling the deposit."
+msgstr "Thanh toán %(payment)s đã được đối soát (hóa đơn, sao kê ngân hàng hoặc hoàn cọc). Vui lòng bỏ đối soát trước khi hủy khoản cọc."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Deposit %(payment)s (%(amount)s) has been cancelled."
+msgstr "Đã hủy khoản đặt cọc %(payment)s (%(amount)s)."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Only cancelled deposit lines can be deleted!"
+msgstr "Chỉ được xóa các dòng đặt cọc đã hủy!"

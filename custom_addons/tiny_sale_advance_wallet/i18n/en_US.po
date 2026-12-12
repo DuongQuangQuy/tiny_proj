@@ -247,3 +247,64 @@ msgstr "Wallet History"
 #: model:ir.model.fields,field_description:tiny_sale_advance_wallet.field_account_voucher_wizard__wallet_type_id
 msgid "Wallet Type"
 msgstr "Wallet Type"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "This deposit line has no linked payment or journal entry!"
+msgstr "This deposit line has no linked payment or journal entry!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Wallet deposits/refunds cannot be cancelled. To reverse a wrong wallet deposit, use \"Pay sale advanced\" with a refund to the wallet."
+msgstr "Wallet deposits/refunds cannot be cancelled. To reverse a wrong wallet deposit, use \"Pay sale advanced\" with a refund to the wallet."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "This deposit line has no linked payment!"
+msgstr "This deposit line has no linked payment!"
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Payment %(payment)s is already reconciled (invoice, bank statement or refund). Please unreconcile it before cancelling the deposit."
+msgstr "Payment %(payment)s is already reconciled (invoice, bank statement or refund). Please unreconcile it before cancelling the deposit."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Deposit %(payment)s (%(amount)s) has been cancelled."
+msgstr "Deposit %(payment)s (%(amount)s) has been cancelled."
+
+#. module: tiny_sale_advance_wallet
+#. odoo-python
+#: code:addons/tiny_sale_advance_wallet/models/sale_advance_line.py:0
+msgid "Only cancelled deposit lines can be deleted!"
+msgstr "Only cancelled deposit lines can be deleted!"
+
+#. module: tiny_sale_advance_wallet
+#: model_terms:ir.ui.view,arch_db:tiny_sale_advance_wallet.view_sale_advance_line_tree
+msgid "Mở chứng từ"
+msgstr "Open document"
+
+#. module: tiny_sale_advance_wallet
+#: model_terms:ir.ui.view,arch_db:tiny_sale_advance_wallet.view_sale_advance_line_tree
+msgid "Hủy khoản cọc"
+msgstr "Cancel deposit"
+
+#. module: tiny_sale_advance_wallet
+#: model_terms:ir.ui.view,arch_db:tiny_sale_advance_wallet.view_sale_advance_line_tree
+msgid "Hủy khoản cọc này? Thanh toán liên kết sẽ bị hủy và tiền cọc trên đơn được tính lại."
+msgstr "Cancel this deposit? The linked payment will be cancelled and the order deposit recomputed."
+
+#. module: tiny_sale_advance_wallet
+#: model_terms:ir.ui.view,arch_db:tiny_sale_advance_wallet.view_sale_advance_line_tree
+msgid "Xóa dòng đã hủy"
+msgstr "Delete cancelled line"
+
+#. module: tiny_sale_advance_wallet
+#: model_terms:ir.ui.view,arch_db:tiny_sale_advance_wallet.view_sale_advance_line_tree
+msgid "Xóa dòng đặt cọc đã hủy này?"
+msgstr "Delete this cancelled deposit line?"
