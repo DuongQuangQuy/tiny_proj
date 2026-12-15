@@ -7,10 +7,10 @@
     'author': "Tiny",
     'website': "https://tiny.com.vn/",
     'category': 'Sale',
-    'version': '19.0.0.1',
+    'version': '19.0.0.2',
     'license': 'LGPL-3',
     'depends': [
-        'base', 'tiny_sale_purchase',  'sale_stock'
+        'base', 'tiny_sale_purchase', 'sale_stock', 'sale_purchase_stock'
     ],
     'data': [
         'views/stock_route_views.xml',

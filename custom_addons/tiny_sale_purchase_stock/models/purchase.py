@@ -19,3 +19,12 @@ class PurchaseOrderLine(models.Model):
             'route_ids': route.ids,
         })
         return res
+
+    def _find_candidate(self, product_id, product_qty, product_uom, location_id, name, origin, company_id, values):
+        """Công ty thương mại: chỉ cộng số lượng vào dòng PO của chính dòng SO đó, không cộng vào dòng cùng sản phẩm."""
+        lines = self
+        if company_id.is_service and values.get('sale_line_id'):
+            lines = self.filtered(
+                lambda line: values['sale_line_id'] in (line.sale_line_id | line.move_dest_ids.sale_line_id).ids)
+        return super(PurchaseOrderLine, lines)._find_candidate(
+            product_id, product_qty, product_uom, location_id, name, origin, company_id, values)

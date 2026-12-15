@@ -35,6 +35,9 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   (`_is_purchase_from_mrp_company`). Khi đó dòng SO sản xuất lấy hình, mã họa tiết và hình họa tiết theo sản phẩm
   (`_vals_pattern_from_product`); migrate `19.0.0.2` điền cho các đơn đã tạo trước đó.
 - `tiny_sale_purchase_stock`: dòng SO công ty sản xuất lấy route có `stock.route.is_mrp = True`.
+- Dòng SO dùng chung sản phẩm (khác vải, số đo) không được gộp: mỗi dòng SO thương mại = một dòng PO = một dòng SO sản xuất = một MO.
+  `tiny_sale_purchase_stock` tách dòng PO theo `sale_line_id` (`_get_procurements_to_merge_groupby`, `_find_candidate`, chỉ công ty `is_service`);
+  `tiny_sale_mrp` thêm `sale_line_id` vào `_make_mo_get_domain`. Tăng số lượng thì cộng vào đúng dòng PO nháp/MO của dòng đó.
 - `tiny_sale_mrp`: `mrp.production.date_deadline` = `commitment_date` của SO công ty sản xuất (`_get_mrp_sale_order`),
   đổi ngày giao trên SO thì hạn chót lệnh đổi theo (trừ lệnh done/cancel). SO chưa có ngày giao thì tính như chuẩn.
 - `tiny_sale_mrp_trial_delivery`: `_get_origin_sale_order` truy ngược từ MO về SO gốc.
