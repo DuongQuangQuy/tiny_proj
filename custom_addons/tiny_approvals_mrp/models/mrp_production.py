@@ -41,6 +41,15 @@ class MrpProduction(models.Model):
     review_duration_total = fields.Float(string='Review Time (minutes)', compute='_compute_review_durations', store=True)
     rework_count = fields.Integer(string='Rework Count', compute='_compute_review_durations', store=True)
 
+    @api.depends('full_name')
+    @api.depends_context('show_full_name')
+    def _compute_display_name(self):
+        """Màn hình Duyệt công đoạn hiện tên đầy đủ (số lệnh/số đơn + tên khách), nơi khác giữ số lệnh."""
+        super()._compute_display_name()
+        if self.env.context.get('show_full_name'):
+            for production in self.filtered('full_name'):
+                production.display_name = production.full_name
+
     @api.depends('review_ids.state', 'return_ids.state', 'workorder_ids.review_state')
     def _compute_open_review_rework(self):
         for production in self:

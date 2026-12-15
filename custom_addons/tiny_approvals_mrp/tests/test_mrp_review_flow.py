@@ -396,3 +396,15 @@ class TestMrpReviewFlow(TransactionCase):
         review.action_start_review()
         review.action_pass()
         self._mark_done(production)
+
+    def test_12_review_shows_production_full_name(self):
+        """Duyệt công đoạn hiện tên đầy đủ của lệnh, nơi khác vẫn hiện số lệnh."""
+        production = self._full_production()
+        production.full_name = '%s/261212-OR-02 Khách test' % production.name
+        self.assertEqual(production.display_name, production.name)
+        self.assertEqual(production.with_context(show_full_name=True).display_name, production.full_name)
+        production.full_name = False
+        self.assertEqual(production.with_context(show_full_name=True).display_name, production.name)
+        for view in ('mrp_workorder_review_list', 'mrp_workorder_review_form'):
+            arch = self.env.ref('tiny_approvals_mrp.%s' % view).arch
+            self.assertIn("'show_full_name': True", arch)

@@ -7,7 +7,8 @@
         <field name="model">mrp.workorder.review</field>
         <field name="arch" type="xml">
             <list create="0">
-                <field name="production_id"/>
+                <field name="production_id" context="{'show_full_name': True}"/>
+                <field name="product_id" optional="show"/>
                 <field name="workorder_id"/>
                 <field name="workcenter_id" optional="show"/>
                 <field name="round_no"/>
@@ -49,7 +50,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="production_id"/>
+                            <field name="production_id" context="{'show_full_name': True}"/>
                             <field name="workorder_id" readonly="1"/>
                             <field name="workcenter_id"/>
                             <field name="product_id"/>
