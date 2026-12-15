@@ -236,20 +236,30 @@ class TestPortalProduction(HttpCase):
         product = self.env['product.product'].create({'name': 'Áo ưu tiên test', 'is_storable': True})
         component = self.env['product.product'].create({'name': 'Vải ưu tiên test', 'is_storable': True})
 
-        def create_mo(priority):
+        def create_mo(priority, state='confirmed'):
             mo = self.env['mrp.production'].create({
                 'product_id': product.id,
-                'product_qty': 1,
+                'product_qty': 2,
                 'user_mrp_stock_ids': [(6, 0, admin.ids)],
                 'priority_id': priority.id,
                 'move_raw_ids': [(0, 0, {'product_id': component.id, 'product_uom_qty': 1})],
             })
-            mo.action_confirm()
+            if state != 'draft':
+                mo.action_confirm()
+            if state == 'progress':
+                mo.qty_producing = 1
+            self.assertEqual(mo.state, state)
             return mo
 
+        # Tạo trước để id nhỏ nhất: nếu chỉ xếp theo lệnh mới thì sẽ nằm dưới
+        mo_none_progress_old = create_mo(Priority, 'progress')
+        mo_none_progress = create_mo(Priority, 'progress')
+        mo_normal_progress = create_mo(normal, 'progress')
         mo_top = create_mo(top)
         mo_normal = create_mo(normal)
-        mo_none = create_mo(Priority)  # chưa gán: tạo sau cùng nhưng xếp cuối
+        mo_none = create_mo(Priority)  # chưa gán: tạo sau nhưng xếp dưới lệnh có ưu tiên
+        mo_none_new = create_mo(Priority)
+        mo_none_draft = create_mo(Priority, 'draft')
         self.assertTrue(mo_top._is_top_priority())
         self.assertFalse(mo_normal._is_top_priority())
         self.assertFalse(mo_none._is_top_priority())
@@ -257,8 +267,10 @@ class TestPortalProduction(HttpCase):
         self.authenticate('admin', 'admin')
         html = self.url_open('/my/productions').text
         self.assertTrue('Mức ưu tiên' in html or 'Priority Level' in html)
-        pos = [html.index(mo.full_name or mo.name) for mo in (mo_top, mo_normal, mo_none)]
-        self.assertEqual(pos, sorted(pos), 'Lệnh sắp theo mức ưu tiên, chưa gán xếp cuối')
+        pos = [html.index(mo.full_name or mo.name) for mo in (
+            mo_top, mo_normal_progress, mo_normal,
+            mo_none_progress, mo_none_progress_old, mo_none_new, mo_none, mo_none_draft)]
+        self.assertEqual(pos, sorted(pos), 'Xếp theo mức ưu tiên, rồi trạng thái, rồi lệnh mới trước')
 
         detail = self.url_open(f'/my/productions/{mo_top.id}').text
         self.assertIn(top.name, detail)

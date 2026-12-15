@@ -26,6 +26,9 @@ _PRODUCTION_STATE_LABEL = {
     'cancel': 'Đã hủy',
 }
 
+# Thứ tự trạng thái trong danh sách lệnh sản xuất, sau mức ưu tiên
+_PRODUCTION_STATE_ORDER = {'progress': 0, 'confirmed': 1, 'draft': 2}
+
 _PRODUCTION_STATE_COLOR = {
     'draft': 'bg-secondary',
     'confirmed': 'bg-info text-dark',
@@ -330,9 +333,11 @@ class MrpPortal(CustomerPortal):
         productions_main = MrpProduction.search(
             base_domain + [('is_mrp_pattern', '=', False)], order='id desc'
         )
-        # Lệnh có mức ưu tiên lên đầu theo thứ tự master (chưa gán xếp cuối), cùng mức thì lệnh mới trước như cũ
+        # Lệnh có mức ưu tiên lên đầu theo thứ tự master (chưa gán xếp cuối), cùng mức thì
+        # Đang thực hiện, Đã xác nhận, Nháp; cùng trạng thái thì lệnh mới trước
         productions_main = productions_main.sorted(key=lambda mo: (
-            not mo.priority_id, mo.priority_id.sequence, mo.priority_id.id, -mo.id))
+            not mo.priority_id, mo.priority_id.sequence, mo.priority_id.id,
+            _PRODUCTION_STATE_ORDER.get(mo.state, len(_PRODUCTION_STATE_ORDER)), -mo.id))
         productions_sub = MrpProduction.search([
             ('user_mrp_stock_ids', 'in', user.id),
             ('is_mrp_pattern', '=', True),
