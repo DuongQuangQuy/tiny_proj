@@ -8,6 +8,8 @@ from odoo.tools.date_utils import float_to_time
 from odoo.tools.misc import formatLang
 from markupsafe import Markup
 
+from .approval_category import MRP_APPROVAL_TYPES
+
 _logger = logging.getLogger(__name__)
 
 
@@ -19,10 +21,10 @@ class ApprovalRequest(models.Model):
     def action_confirm(self):
         pending_before = self.approver_ids.filtered(lambda a: a.status == 'pending')
         res = super().action_confirm()
-        # Phiếu phê duyệt mua hàng (mrp_stock): nhắn tin cho người duyệt vừa đến lượt duyệt.
+        # Phiếu phê duyệt mua hàng, bổ sung hàng: nhắn tin cho người duyệt vừa đến lượt duyệt.
         # Áp dụng cho mọi cách nộp: portal từ lệnh sản xuất, portal tạo trực tiếp, nút Nộp trên backend.
         # Lỗi khi gửi tin chỉ ghi log, không chặn việc nộp phiếu.
-        if self.approval_type == 'mrp_stock':
+        if self.approval_type in MRP_APPROVAL_TYPES:
             approvers = self.approver_ids.filtered(lambda a: a.status == 'pending') - pending_before
             try:
                 with self.env.cr.savepoint():
@@ -45,9 +47,15 @@ class ApprovalRequest(models.Model):
                 line.product_uom_id.name or '',
             ) for line in self.product_line_ids
         )
-        body = Markup('<p>%s</p>') % _(
-            '%(owner)s submitted the purchase approval request "%(name)s" and is waiting for your approval.',
-            owner=self.request_owner_id.name, name=self.name)
+        if self.approval_type == 'mrp_replenishment':
+            intro = _(
+                '%(owner)s submitted the replenishment approval request "%(name)s" and is waiting for your approval.',
+                owner=self.request_owner_id.name, name=self.name)
+        else:
+            intro = _(
+                '%(owner)s submitted the purchase approval request "%(name)s" and is waiting for your approval.',
+                owner=self.request_owner_id.name, name=self.name)
+        body = Markup('<p>%s</p>') % intro
         if production:
             body += Markup('<p>%s</p>') % _(
                 'Manufacturing order: %s', production.full_name or production.name)

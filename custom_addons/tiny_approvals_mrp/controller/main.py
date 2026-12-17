@@ -4,6 +4,7 @@ from odoo.exceptions import UserError
 from odoo.addons.tiny_mrp.controller.main import (
     MrpPortal, _PRODUCTION_STATE_LABEL, _PRODUCTION_STATE_COLOR, _make_fmt_dt
 )
+from odoo.addons.tiny_approvals_mrp.models.approval_category import MRP_APPROVAL_TYPES
 
 _APPROVAL_STATUS_LABEL = {
     'new': 'Nháp',
@@ -29,7 +30,7 @@ class MrpApprovalsPortal(MrpPortal):
         if 'approval_count' in counters:
             values['approval_count'] = request.env['approval.request'].sudo().search_count([
                 ('request_owner_id', '=', request.env.user.id),
-                ('approval_type', '=', 'mrp_stock'),
+                ('approval_type', 'in', MRP_APPROVAL_TYPES),
                 ('request_status', 'in', ('new', 'pending')),
             ])
         return values
@@ -41,7 +42,7 @@ class MrpApprovalsPortal(MrpPortal):
             return None
         if approval.request_owner_id.id != user.id:
             return None
-        if approval.approval_type != 'mrp_stock':
+        if approval.approval_type not in MRP_APPROVAL_TYPES:
             return None
         return approval
 
@@ -74,22 +75,31 @@ class MrpApprovalsPortal(MrpPortal):
         return product_line_vals
 
     def _create_stock_approval(self, user, production=None):
-        """Tạo và nộp phiếu phê duyệt mua hàng (loại mrp_stock) của công ty sản xuất.
-        production: lệnh sản xuất liên quan, None nếu tạo trực tiếp từ trang Phiếu phê duyệt."""
+        """Tạo và nộp phiếu phê duyệt của công ty sản xuất.
+        production: lệnh sản xuất liên quan, None nếu tạo trực tiếp từ trang Phiếu phê duyệt.
+        Loại phê duyệt theo ô Danh mục user chọn; không gửi lên thì theo nút: từ lệnh sản xuất là mua hàng
+        (mrp_stock), từ trang Phiếu phê duyệt là bổ sung hàng (mrp_replenishment)."""
+        approval_type = request.httprequest.form.get('approval_type') or (
+            'mrp_stock' if production else 'mrp_replenishment')
+        if approval_type not in MRP_APPROVAL_TYPES:
+            raise UserError(_('Invalid approval type.'))
         mrp_company = request.env['res.company'].sudo().search([('is_mrp', '=', True)], limit=1)
         if not mrp_company:
             raise UserError(_('No manufacturing company (is_mrp) is configured. Please contact your administrator.'))
         category = request.env['approval.category'].sudo().search([
-            ('approval_type', '=', 'mrp_stock'),
+            ('approval_type', '=', approval_type),
             ('company_id', '=', mrp_company.id),
         ], limit=1)
+        if not category and approval_type == 'mrp_replenishment':
+            raise UserError(_('The approval type "MRP Replenishment Approval" is not configured for the manufacturing company. Please contact your administrator.'))
         if not category:
-            raise UserError(_('The approval type "MRP Stock Approval" is not configured for the manufacturing company. Please contact your administrator.'))
+            raise UserError(_('The approval type "MRP Purchase Approval" is not configured for the manufacturing company. Please contact your administrator.'))
         product_line_vals = self._parse_approval_lines()
-        if production:
-            name = _('Purchase Approval - %s') % production.name
+        source_name = production.name if production else user.name
+        if approval_type == 'mrp_stock':
+            name = _('Purchase Approval - %s') % source_name
         else:
-            name = _('Replenishment Approval - %s') % user.name
+            name = _('Replenishment Approval - %s') % source_name
         # Phiếu thuộc công ty sản xuất (theo loại phê duyệt): tạo trong ngữ cảnh công ty đó để
         # kho mặc định của các dòng sản phẩm cùng công ty với phiếu.
         # Savepoint: nộp phiếu lỗi (vd. thiếu người duyệt) thì không để lại phiếu nháp dở dang
@@ -121,7 +131,7 @@ class MrpApprovalsPortal(MrpPortal):
     def _approval_list_values(self, user, **extra):
         approvals = request.env['approval.request'].sudo().search([
             ('request_owner_id', '=', user.id),
-            ('approval_type', '=', 'mrp_stock'),
+            ('approval_type', 'in', MRP_APPROVAL_TYPES),
         ], order='id desc')
         vals = {
             'approvals': approvals,
@@ -308,7 +318,7 @@ class MrpApprovalsPortal(MrpPortal):
     def _get_stock_approval_request(self, production):
         return request.env['approval.request'].sudo().search([
             ('mrp_production_id', '=', production.id),
-            ('approval_type', '=', 'mrp_stock'),
+            ('approval_type', 'in', MRP_APPROVAL_TYPES),
             ('request_status', 'not in', ('refused', 'cancel')),
         ], limit=1)
 

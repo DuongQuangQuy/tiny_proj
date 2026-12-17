@@ -21,8 +21,16 @@ class TestStockApproval(HttpCase):
             'name': 'Người duyệt test', 'login': 'tiny_approver', 'password': 'tiny_approver',
             'group_ids': [(6, 0, groups + [self.env.ref('approvals.group_approval_user').id])]})
         self.category = self.env['approval.category'].create({
-            'name': 'Phê duyệt kho MRP test',
+            'name': 'Phê duyệt mua hàng MRP test',
             'approval_type': 'mrp_stock',
+            'company_id': self.company.id,
+            'has_product': 'required',
+            'has_quantity': 'required',
+            'approver_ids': [(0, 0, {'user_id': self.approver.id})],
+        })
+        self.replenishment_category = self.env['approval.category'].create({
+            'name': 'Phê duyệt bổ sung hàng test',
+            'approval_type': 'mrp_replenishment',
             'company_id': self.company.id,
             'has_product': 'required',
             'has_quantity': 'required',
@@ -52,10 +60,40 @@ class TestStockApproval(HttpCase):
         approval = self.env['approval.request'].search([('request_owner_id', '=', self.stock_user.id)])
         self.assertEqual(len(approval), 1)
         self.assertFalse(approval.mrp_production_id)
+        self.assertEqual(approval.approval_type, 'mrp_replenishment')
+        self.assertIn('/my/approvals/%d' % approval.id, self.url_open('/my/approvals').text)
         self.assertEqual(approval.request_status, 'pending')
         self.assertEqual(approval.product_line_ids.product_id, self.product)
         self.assertEqual(approval.product_line_ids.quantity, 2.5)
         self.assertEqual(len(self._approver_messages(approval)), 1)
+
+    def test_01b_choose_other_type(self):
+        """Loại mặc định theo nút, user đổi lại được ở cả hai trang; loại lạ bị từ chối."""
+        self.authenticate('tiny_stock_appr', 'tiny_stock_appr')
+        Approval = self.env['approval.request']
+        domain = [('request_owner_id', '=', self.stock_user.id)]
+        lines = {'product_ids[]': [self.product.id], 'descriptions[]': [''], 'quantities[]': ['1']}
+        selected = r'<option value="%s" selected="[^"]*">'
+        self.assertRegex(self.url_open('/my/approvals').text, selected % 'mrp_replenishment')
+        self._post('/my/approvals/create', '/my/approvals', dict(lines, approval_type='mrp_stock'))
+        approval = Approval.search(domain)
+        self.assertEqual(approval.approval_type, 'mrp_stock')
+        self.assertEqual(approval.category_id, self.category)
+
+        production = self.env['mrp.production'].create({
+            'product_id': self.env['product.product'].create({'name': 'Áo test', 'is_storable': True}).id,
+            'product_qty': 1,
+            'user_mrp_stock_ids': [(6, 0, self.stock_user.ids)],
+        })
+        url = '/my/productions/%d' % production.id
+        self.assertRegex(self.url_open(url).text, selected % 'mrp_stock')
+        self._post(url + '/action', url, dict(lines, action='request_stock_approval', approval_type='mrp_replenishment'))
+        approval = Approval.search(domain) - approval
+        self.assertEqual(approval.approval_type, 'mrp_replenishment')
+        self.assertEqual(approval.mrp_production_id, production)
+
+        self._post('/my/approvals/create', '/my/approvals', dict(lines, approval_type='purchase'))
+        self.assertEqual(Approval.search_count(domain), 2)
 
     def test_02_not_stock_user_cannot_create(self):
         self.authenticate('tiny_not_stock', 'tiny_not_stock')

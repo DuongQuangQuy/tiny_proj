@@ -701,8 +701,8 @@ msgstr "Lỗi / ghi chú"
 
 #. module: tiny_approvals_mrp
 #: model:ir.model.fields.selection,name:tiny_approvals_mrp.selection__approval_category__approval_type__mrp_stock
-msgid "MRP Stock Approval"
-msgstr "Phê duyệt kho MRP"
+msgid "MRP Purchase Approval"
+msgstr "Phê duyệt mua hàng MRP"
 
 #. module: tiny_approvals_mrp
 #: model:ir.model.fields.selection,name:tiny_approvals_mrp.selection__mrp_routing_workcenter__review_policy__optional
@@ -977,8 +977,8 @@ msgstr "Phiếu phê duyệt"
 
 #. module: tiny_approvals_mrp
 #: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.portal_production_detail_approvals
-msgid "Phê duyệt kho MRP"
-msgstr "Phê duyệt kho MRP"
+msgid "Phê duyệt mua hàng MRP"
+msgstr "Phê duyệt mua hàng MRP"
 
 #. module: tiny_approvals_mrp
 #. odoo-python
@@ -1289,10 +1289,10 @@ msgstr "Thao tác"
 #. odoo-python
 #: code:addons/tiny_approvals_mrp/controller/main.py:0
 msgid ""
-"The approval type \"MRP Stock Approval\" is not configured for the "
+"The approval type \"MRP Purchase Approval\" is not configured for the "
 "manufacturing company. Please contact your administrator."
 msgstr ""
-"Chưa cấu hình loại phê duyệt \"Phê duyệt kho MRP\" cho công ty sản xuất. Vui"
+"Chưa cấu hình loại phê duyệt \"Phê duyệt mua hàng MRP\" cho công ty sản xuất. Vui"
 " lòng liên hệ quản trị viên."
 
 #. module: tiny_approvals_mrp
@@ -1882,3 +1882,41 @@ msgstr "Sản phẩm: %s"
 #, python-format
 msgid "Open review"
 msgstr "Mở phiếu duyệt"
+
+#. module: tiny_approvals_mrp
+#: model:ir.model.fields.selection,name:tiny_approvals_mrp.selection__approval_category__approval_type__mrp_replenishment
+msgid "MRP Replenishment Approval"
+msgstr "Phê duyệt bổ sung hàng MRP"
+
+#. module: tiny_approvals_mrp
+#. odoo-python
+#: code:addons/tiny_approvals_mrp/models/approval_request.py:0
+msgid "%(owner)s submitted the replenishment approval request \"%(name)s\" and is waiting for your approval."
+msgstr "%(owner)s đã gửi yêu cầu phê duyệt bổ sung hàng \"%(name)s\" và đang chờ bạn phê duyệt."
+
+#. module: tiny_approvals_mrp
+#. odoo-python
+#: code:addons/tiny_approvals_mrp/controller/main.py:0
+msgid "The approval type \"MRP Replenishment Approval\" is not configured for the manufacturing company. Please contact your administrator."
+msgstr "Chưa cấu hình loại phê duyệt \"Phê duyệt bổ sung hàng MRP\" cho công ty sản xuất. Vui lòng liên hệ quản trị viên."
+
+#. module: tiny_approvals_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.stock_approval_modal
+msgid "Phê duyệt bổ sung hàng"
+msgstr "Phê duyệt bổ sung hàng"
+
+#. module: tiny_approvals_mrp
+#. odoo-python
+#: code:addons/tiny_approvals_mrp/controller/main.py:0
+msgid "Invalid approval type."
+msgstr "Loại phê duyệt không hợp lệ."
+
+#. module: tiny_approvals_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.stock_approval_modal
+msgid "Phê duyệt mua hàng"
+msgstr "Phê duyệt mua hàng"
+
+#. module: tiny_approvals_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.stock_approval_modal
+msgid "Yêu cầu phê duyệt"
+msgstr "Yêu cầu phê duyệt"

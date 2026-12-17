@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Smart button: phiếu bổ sung hàng -> dịch chuyển điều chỉnh tồn (nút PO dùng của approvals_purchase) -->
+    <record id="approval_request_view_form_mrp_purchase" model="ir.ui.view">
+        <field name="name">approval.request.form.mrp.purchase</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_stock_moves" type="object" class="oe_stat_button" icon="fa-cubes"
+                        invisible="stock_move_count == 0" groups="stock.group_stock_user">
+                    <field name="stock_move_count" string="Điều chỉnh tồn" widget="statinfo"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- Cho chọn nhà cung cấp trên phiếu mua hàng MRP, như loại 'purchase' của core -->
+    <record id="approval_product_line_view_list_mrp_purchase" model="ir.ui.view">
+        <field name="name">approval.product.line.list.mrp.purchase</field>
+        <field name="model">approval.product.line</field>
+        <field name="inherit_id" ref="approvals_purchase.approval_purchase_product_line_view_tree_inherit"/>
+        <field name="arch" type="xml">
+            <field name="seller_id" position="attributes">
+                <attribute name="column_invisible">parent.approval_type not in ('purchase', 'mrp_stock')</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

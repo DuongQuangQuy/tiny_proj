@@ -38,7 +38,7 @@
                     </div>
                     <t t-call="tiny_approvals_mrp.stock_approval_modal">
                         <t t-set="approval_form_action" t-value="'/my/approvals/create'"/>
-                        <t t-set="approval_modal_title">Yêu cầu phê duyệt bổ sung hàng</t>
+                        <t t-set="approval_default_type" t-value="'mrp_replenishment'"/>
                     </t>
                 </t>
 

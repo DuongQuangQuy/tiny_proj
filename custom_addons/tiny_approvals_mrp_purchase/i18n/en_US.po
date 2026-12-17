@@ -1,0 +1,87 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* tiny_approvals_mrp_purchase
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: tiny_approvals_mrp_purchase
+#: model:ir.model.fields,field_description:tiny_approvals_mrp_purchase.field_approval_product_line__stock_move_id
+msgid "Stock Adjustment"
+msgstr "Stock Adjustment"
+
+#. module: tiny_approvals_mrp_purchase
+#: model:ir.model.fields,field_description:tiny_approvals_mrp_purchase.field_approval_request__stock_move_count
+msgid "Stock Move Count"
+msgstr "Stock Move Count"
+
+#. module: tiny_approvals_mrp_purchase
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp_purchase.approval_request_view_form_mrp_purchase
+msgid "Điều chỉnh tồn"
+msgstr "Adjustments"
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_product_line.py:0
+msgid "You must select a product for each line of requested products."
+msgstr "You must select a product for each line of requested products."
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_product_line.py:0
+msgid "The quantity must be greater than 0."
+msgstr "The quantity must be greater than 0."
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_product_line.py:0
+msgid "No warehouse is configured for company %s."
+msgstr "No warehouse is configured for company %s."
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_product_line.py:0
+msgid "Replenishment approval: %s"
+msgstr "Replenishment approval: %s"
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_request.py:0
+msgid "Please set a vendor on these products before approving: %s"
+msgstr "Please set a vendor on these products before approving: %s"
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_request.py:0
+msgid "These products do not track inventory, so their stock cannot be replenished: %s"
+msgstr "These products do not track inventory, so their stock cannot be replenished: %s"
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_request.py:0
+msgid "Stock has been replenished:"
+msgstr "Stock has been replenished:"
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_request.py:0
+msgid "The stock of request \"%s\" has already been replenished. Adjust the stock with a physical inventory instead."
+msgstr "The stock of request \"%s\" has already been replenished. Adjust the stock with a physical inventory instead."
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_request.py:0
+msgid "Purchase order %s is already being processed. Cancel it before changing this request."
+msgstr "Purchase order %s is already being processed. Cancel it before changing this request."
+
+#. module: tiny_approvals_mrp_purchase
+#. odoo-python
+#: code:addons/tiny_approvals_mrp_purchase/models/approval_request.py:0
+msgid "Stock Adjustments"
+msgstr "Stock Adjustments"
