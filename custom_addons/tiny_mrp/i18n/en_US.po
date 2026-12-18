@@ -1436,3 +1436,14 @@ msgstr "Priority Level"
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.view_mrp_production_form_inherit
 msgid "Chọn mức ưu tiên..."
 msgstr "Select a priority level..."
+
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__last_done_workorder_name
+msgid "Last Done Work Order"
+msgstr ""
+
+#. module: tiny_mrp
+#: model:ir.model.fields,help:tiny_mrp.field_mrp_production__last_done_workorder_name
+msgid "The last work order (in work order order) of this manufacturing order that is done."
+msgstr ""

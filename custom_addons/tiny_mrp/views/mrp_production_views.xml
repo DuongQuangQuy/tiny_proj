@@ -56,6 +56,9 @@
                 <field name="full_name" decoration-bf="1"/>
                 <field name="priority_id" optional="show"/>
             </xpath>
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="last_done_workorder_name" widget="badge" decoration-success="last_done_workorder_name" optional="show"/>
+            </xpath>
         </field>
     </record>
 

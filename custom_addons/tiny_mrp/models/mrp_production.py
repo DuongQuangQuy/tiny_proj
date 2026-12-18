@@ -66,6 +66,19 @@ class MrpProduction(models.Model):
     pattern_workorders_done = fields.Boolean(string='Pattern Done', compute='_compute_pattern_workorders')
     need_pattern_confirm = fields.Boolean(string='Pattern Confirmation Required', compute='_compute_pattern_workorders')
 
+    # Công đoạn xong sau cùng (theo thứ tự công đoạn), VD xong rập, cắt, may thì là "May".
+    # Hiện trên list lệnh sản xuất và portal dạng "Đã xong May"
+    last_done_workorder_name = fields.Char(
+        string='Last Done Work Order', compute='_compute_last_done_workorder_name', store=True,
+        help='The last work order (in work order order) of this manufacturing order that is done.')
+
+    @api.depends('workorder_ids.state', 'workorder_ids.name', 'workorder_ids.sequence')
+    def _compute_last_done_workorder_name(self):
+        for production in self:
+            done = production.workorder_ids.filtered(lambda wo: wo.state == 'done')
+            last = done.sorted(lambda wo: (wo.sequence, wo.id))[-1:]
+            production.last_done_workorder_name = last.name or False
+
     @api.depends('workorder_ids.is_pattern', 'workorder_ids.state')
     def _compute_pattern_workorders(self):
         for production in self:

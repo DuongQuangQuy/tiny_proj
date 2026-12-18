@@ -147,6 +147,25 @@ class TestPortalProduction(HttpCase):
         self.assertTrue(pattern.is_passed)
         self.assertTrue(production.pattern_workorders_done)
 
+    def test_04b_last_done_workorder_on_list_and_portal(self):
+        """Chỉ hiện công đoạn xong sau cùng (theo thứ tự công đoạn) trên list lệnh sản xuất và portal."""
+        production = self._create_production_with_operations([('Cắt', False), ('Thêu', False), ('May', False)])
+        production.user_mrp_stock_ids = self.env.ref('base.user_admin')
+        self.assertFalse(production.last_done_workorder_name)
+
+        production.action_confirm_stock()
+        production.workorder_ids.filtered(lambda wo: wo.name == 'Cắt').action_pass()
+        self.assertEqual(production.last_done_workorder_name, 'Cắt')
+        # Xong Thêu thì chỉ còn hiện Thêu, không hiện lại Cắt
+        production.workorder_ids.filtered(lambda wo: wo.name == 'Thêu').action_pass()
+        self.assertEqual(production.last_done_workorder_name, 'Thêu')
+
+        self.authenticate('admin', 'admin')
+        for url in ('/my/productions', f'/my/productions/{production.id}'):
+            text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', self.url_open(url).text))
+            self.assertIn('Đã xong Thêu', text)
+            self.assertNotIn('Đã xong Cắt', text)
+
     def _png_bytes(self, color='red'):
         import io
         from PIL import Image

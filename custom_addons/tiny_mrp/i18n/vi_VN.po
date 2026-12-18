@@ -1432,3 +1432,14 @@ msgstr "Ưu tiên công đoạn"
 #: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__priority_id
 msgid "Priority Level"
 msgstr "Mức ưu tiên"
+
+
+#. module: tiny_mrp
+#: model:ir.model.fields,field_description:tiny_mrp.field_mrp_production__last_done_workorder_name
+msgid "Last Done Work Order"
+msgstr "Đã xong công đoạn"
+
+#. module: tiny_mrp
+#: model:ir.model.fields,help:tiny_mrp.field_mrp_production__last_done_workorder_name
+msgid "The last work order (in work order order) of this manufacturing order that is done."
+msgstr "Công đoạn xong sau cùng (theo thứ tự công đoạn) của lệnh sản xuất."

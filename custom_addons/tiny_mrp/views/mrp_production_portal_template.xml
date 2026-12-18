@@ -27,6 +27,7 @@
                             <th>Sản phẩm</th>
                             <th class="text-end">Số lượng</th>
                             <th>Ngày bắt đầu</th>
+                            <th>Công đoạn</th>
                             <th class="text-center">Trạng thái</th>
                         </tr>
                     </thead>
@@ -55,6 +56,10 @@
                                 <t t-if="mo.date_start">
                                     <t t-esc="mo.date_start" t-options="{'widget': 'date'}"/>
                                 </t>
+                                <t t-else="">—</t>
+                            </td>
+                            <td>
+                                <span t-if="mo.last_done_workorder_name" class="badge bg-success">Đã xong <t t-esc="mo.last_done_workorder_name"/></span>
                                 <t t-else="">—</t>
                             </td>
                             <td class="text-center">
@@ -238,6 +243,12 @@
                                 <dt class="col-sm-5 text-muted">Deadline</dt>
                                 <dd class="col-sm-7">
                                     <t t-esc="fmt_dt(production.date_deadline)"/>
+                                </dd>
+
+                                <dt class="col-sm-5 text-muted">Công đoạn</dt>
+                                <dd class="col-sm-7">
+                                    <span t-if="production.last_done_workorder_name" class="badge bg-success">Đã xong <t t-esc="production.last_done_workorder_name"/></span>
+                                    <t t-else="">—</t>
                                 </dd>
                             </dl>
                         </div>
