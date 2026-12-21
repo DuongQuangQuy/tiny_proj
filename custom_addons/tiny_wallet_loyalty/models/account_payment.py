@@ -17,6 +17,12 @@ class AccountPayment(models.Model):
         currency_field='currency_id',
         compute='_compute_loyalty_bonus_amount',
     )
+    loyalty_bonus_move_id = fields.Many2one(
+        comodel_name='account.move',
+        string='Loyalty Bonus Entry',
+        copy=False,
+        readonly=True,
+    )
 
     @api.depends('loyalty_rule_id', 'wallet_amount')
     def _compute_loyalty_bonus_amount(self):
@@ -36,12 +42,17 @@ class AccountPayment(models.Model):
             and p.state in ('in_process', 'paid')  # Odoo 19: payment ngân hàng đã vào sổ ở 'in_process'
             and p.wallet_type_id
             and p.loyalty_rule_id
+            # Chỉ thưởng khi tiền nạp đã vào ví (có bút toán), và chưa thưởng lần nào (đưa về nháp rồi xác nhận lại)
+            and p.move_id
+            and not p.loyalty_bonus_move_id
         ):
             payment._apply_loyalty_reward(payment.loyalty_rule_id)
         return res
 
     def _apply_loyalty_reward(self, rule):
         self.ensure_one()
+        if self.loyalty_bonus_move_id:
+            return
         bonus = rule.compute_reward(self.wallet_amount)
         if self.currency_id.compare_amounts(bonus, 0) <= 0:
             return
@@ -112,3 +123,4 @@ class AccountPayment(models.Model):
         })
         # _post() → _add_wallet_balance() tự tạo wallet.history liên kết dòng 131
         move.action_post()
+        self.loyalty_bonus_move_id = move

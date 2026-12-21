@@ -489,3 +489,8 @@ msgstr "Vui lòng cấu hình Tài khoản và Sổ nhật ký khuyến mãi tr�
 #: code:addons/tiny_wallet_loyalty/models/wallet_loyalty_rule.py:0
 msgid "Please set the Loyalty Bonus Account and Journal on reward wallet type '%s'."
 msgstr "Vui lòng cấu hình Tài khoản và Sổ nhật ký khuyến mãi trên loại ví nhận thưởng '%s'."
+
+#. module: tiny_wallet_loyalty
+#: model:ir.model.fields,field_description:tiny_wallet_loyalty.field_account_payment__loyalty_bonus_move_id
+msgid "Loyalty Bonus Entry"
+msgstr "Bút toán thưởng khuyến mãi"
