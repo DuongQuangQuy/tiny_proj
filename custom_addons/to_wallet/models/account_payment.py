@@ -52,6 +52,7 @@ class AccountPayment(models.Model):
     def action_post(self):
         payments_todo = self.filtered('is_wallet')
         payments_todo._create_wallets_if_not_exist()
+        payments_todo._ensure_wallet_outstanding_account()
         for pay in payments_todo:
             wallet = pay.wallet_id
             wallet_amount = pay.wallet_amount
@@ -118,6 +119,21 @@ class AccountPayment(models.Model):
             wallet_histories |= pay._get_pending_wallet_history()
         wallet_histories.filtered(lambda h: h.state == 'pending').action_cancel()
         return res
+
+    def _ensure_wallet_outstanding_account(self):
+        """Payment nạp/rút ví phải có bút toán.
+
+        Ở Odoo 19, phương thức thanh toán của sổ không cấu hình "Tài khoản chờ thanh toán" (thường gặp ở sổ Tiền mặt)
+        thì payment không sinh bút toán. Số dư ví lại là dòng Có/Nợ 131 gắn ví trên bút toán, nên payment vẫn
+        "Đã thanh toán" mà ví không được cộng/trừ. Lấy lại tài khoản theo phương thức thanh toán (payment tạo trước khi
+        cấu hình sổ vẫn giữ giá trị trống cũ), không có thì gán tài khoản chờ mặc định (như Odoo làm với
+        `force_payment_move`) để payment ví luôn sinh bút toán.
+        """
+        for pay in self.filtered(lambda p: p.is_wallet and not p.move_id and not p.outstanding_account_id):
+            pay.outstanding_account_id = (
+                pay.payment_method_line_id.payment_account_id
+                or pay._get_outstanding_account(pay.payment_type)
+            )
 
     def _create_wallets_if_not_exist(self):
         for r in self:

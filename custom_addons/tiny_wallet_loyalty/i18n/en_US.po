@@ -477,3 +477,8 @@ msgstr "Withdraw"
 #: model_terms:ir.ui.view,arch_db:tiny_wallet_loyalty.wallet_loyalty_rule_form
 msgid "e.g. Top-Up 500k Get 50k Bonus"
 msgstr "e.g. Top-Up 500k Get 50k Bonus"
+
+#. module: tiny_wallet_loyalty
+#: model:ir.model.fields,field_description:tiny_wallet_loyalty.field_account_payment__loyalty_bonus_move_id
+msgid "Loyalty Bonus Entry"
+msgstr "Loyalty Bonus Entry"
