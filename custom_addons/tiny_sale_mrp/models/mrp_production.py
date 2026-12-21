@@ -36,12 +36,20 @@ class MrpProduction(models.Model):
             lambda line: line.product_id == self.product_id)[:1]
 
     def _prepare_full_name(self):
-        """Số lệnh/số đơn công ty thương mại + tên khách, ví dụ TNM/MO/000063/261112-OR-02 Cult Mia."""
+        """Số lệnh/số đơn công ty thương mại + tên khách (mã KH),
+        ví dụ TNM/MO/000063/261112-OR-02 Cult Mia (M-26-0012)."""
         name = super()._prepare_full_name()
         sale_order = self._get_service_sale_order()
         if not sale_order:
             return name
-        return ('%s/%s %s' % (name, sale_order.name, sale_order.partner_id.name or '')).strip()
+        customer = ' '.join(filter(None, self._get_customer_name_parts(sale_order)))
+        return ('%s/%s %s' % (name, sale_order.name, customer)).strip()
+
+    def _get_customer_name_parts(self, sale_order):
+        """Tên khách và mã KH dạng "(mã)" của đơn gốc. Người liên hệ chưa có mã thì lấy mã của công ty mẹ."""
+        partner = sale_order.partner_id
+        code = (partner.code or partner.commercial_partner_id.code or '').strip()
+        return (partner.name or '').strip(), code and '(%s)' % code
 
     def _get_service_sale_order(self):
         """Đơn gốc ở công ty thương mại: SO công ty sản xuất -> PO (purchase_multi_origin) -> SO gốc.

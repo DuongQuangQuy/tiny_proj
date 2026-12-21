@@ -40,6 +40,8 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   `tiny_sale_mrp` thêm `sale_line_id` vào `_make_mo_get_domain`. Tăng số lượng thì cộng vào đúng dòng PO nháp/MO của dòng đó.
 - `tiny_sale_mrp`: `mrp.production.date_deadline` = `commitment_date` của SO công ty sản xuất (`_get_mrp_sale_order`),
   đổi ngày giao trên SO thì hạn chót lệnh đổi theo (trừ lệnh done/cancel). SO chưa có ngày giao thì tính như chuẩn.
+- `tiny_sale_mrp`: `mrp.production.full_name` = số lệnh/số đơn thương mại + tên khách + (mã KH `res.partner.code`), hiện trên form, list,
+  portal và phiếu in A5 (`_get_customer_name_parts`). Đổi/cấp mã KH sau khi đã có lệnh thì `res.partner.write` tính lại tên các lệnh.
 - `tiny_sale_mrp_trial_delivery`: `_get_origin_sale_order` truy ngược từ MO về SO gốc.
 - Portal chi tiết lệnh công việc (`tiny_sale_mrp/views/mrp_workorder_portal_template.xml`) hiện số đo, ghi chú, mã vải,
   họa tiết của dòng SO công ty sản xuất (`mrp.production._get_mrp_sale_line`).

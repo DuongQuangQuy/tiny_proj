@@ -71,13 +71,18 @@
                     </td>
                 </tr>
             </table>
-            <!-- Tách "số lệnh/số đơn" và "tên khách" thành 2 cụm để tên khách xuống dòng nguyên cụm khi dài -->
+            <!-- Tách "số lệnh/số đơn", "tên khách" và "(mã KH)" thành các cụm để xuống dòng nguyên cụm khi dài -->
             <t t-set="title_full" t-value="o.full_name or o.name or ''"/>
-            <t t-set="customer_name" t-value="(o._get_service_sale_order().partner_id.name or '').strip()"/>
-            <t t-set="has_customer" t-value="customer_name and title_full.endswith(customer_name)"/>
+            <t t-set="customer_parts" t-value="[part for part in o._get_customer_name_parts(o._get_service_sale_order()) if part]"/>
+            <t t-set="customer_label" t-value="' '.join(customer_parts)"/>
+            <t t-set="has_customer" t-value="customer_label and title_full.endswith(customer_label)"/>
             <div class="o_tpo_title" style="padding-bottom: 6px; border-bottom: 1.5px solid #333;">
-                <span t-esc="title_full[:-len(customer_name)].strip() if has_customer else title_full"/>
-                <span t-if="has_customer" t-esc="customer_name"/>
+                <span t-esc="title_full[:-len(customer_label)].strip() if has_customer else title_full"/>
+                <t t-if="has_customer">
+                    <t t-foreach="customer_parts" t-as="customer_part">
+                        <span t-esc="customer_part"/>
+                    </t>
+                </t>
             </div>
 
             <!-- Thông tin chung -->
