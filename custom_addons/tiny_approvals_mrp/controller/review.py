@@ -86,10 +86,10 @@ class MrpReviewPortal(MrpApprovalsPortal):
         ])
         workorders = qcontext['workorders']
         workorders = workorders + (reworks - workorders)
+        flow_block_reasons = {wo.id: wo._get_flow_block_reason() for wo in workorders if wo.state != 'progress'}
         qcontext.update({
-            'workorders': workorders,
-            'flow_block_reasons': {
-                wo.id: wo._get_flow_block_reason() for wo in workorders if wo.state != 'progress'},
+            'workorders': self._sort_portal_workorders(workorders, flow_block_reasons),
+            'flow_block_reasons': flow_block_reasons,
             **self._review_common_values(),
         })
         return response

@@ -90,10 +90,7 @@ class MrpPortal(CustomerPortal):
             ('production_id.is_mrp_pattern', '=', True),
             ('production_id.state_stock', '=', 'confirmed'),
         ])
-        # Sắp theo thứ tự master Ưu tiên (chưa gán xếp cuối), sau đó theo ngày bắt đầu lệnh sản xuất như cũ
-        workorders = workorders.sorted(key=lambda wo: (
-            not wo.priority_id, wo.priority_id.sequence, wo.priority_id.id,
-            wo.production_id.date_start or fields.Datetime.max, not wo.is_pattern, wo.id))
+        workorders = self._sort_portal_workorders(workorders)
         active_times = request.env['mrp.workcenter.productivity'].sudo().search([
             ('user_mrp_id', '=', user.id),
             ('date_end', '=', False),
@@ -107,6 +104,20 @@ class MrpPortal(CustomerPortal):
             'state_label': _STATE_LABEL,
             'state_color': _STATE_COLOR,
         })
+
+    def _sort_portal_workorders(self, workorders, block_reasons=None):
+        """Công đoạn làm được ngay (Sẵn sàng/Đang thực hiện và không bị khóa) lên trước, rồi đến các công đoạn còn lại.
+        Trong mỗi nhóm: thứ tự master Ưu tiên (chưa gán xếp cuối), ngày bắt đầu lệnh sản xuất, công đoạn rập trước."""
+        if block_reasons is None:
+            block_reasons = {wo.id: wo._get_flow_block_reason() for wo in workorders if wo.state == 'ready'}
+
+        def is_workable(wo):
+            return wo.state == 'progress' or (wo.state == 'ready' and not block_reasons.get(wo.id))
+
+        return workorders.sorted(key=lambda wo: (
+            not is_workable(wo),
+            not wo.priority_id, wo.priority_id.sequence, wo.priority_id.id,
+            wo.production_id.date_start or fields.Datetime.max, not wo.is_pattern, wo.id))
 
     def _get_product_image_src(self, product):
         if not product:

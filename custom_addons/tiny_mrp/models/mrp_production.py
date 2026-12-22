@@ -75,9 +75,17 @@ class MrpProduction(models.Model):
     @api.depends('workorder_ids.state', 'workorder_ids.name', 'workorder_ids.sequence')
     def _compute_last_done_workorder_name(self):
         for production in self:
-            done = production.workorder_ids.filtered(lambda wo: wo.state == 'done')
-            last = done.sorted(lambda wo: (wo.sequence, wo.id))[-1:]
-            production.last_done_workorder_name = last.name or False
+            production.last_done_workorder_name = production._get_last_done_workorder().name or False
+
+    def _get_last_done_workorder(self):
+        self.ensure_one()
+        done = self.workorder_ids.filtered(lambda wo: wo.state == 'done')
+        return done.sorted(lambda wo: (wo.sequence, wo.id))[-1:]
+
+    def _get_last_done_badge_class(self):
+        """Màu badge "Đã xong ..." trên portal: xong công đoạn rập (khu vực rập) màu vàng để kho thấy lệnh cần xuất kho."""
+        self.ensure_one()
+        return 'bg-warning text-dark' if self._get_last_done_workorder().is_pattern else 'bg-success'
 
     @api.depends('workorder_ids.is_pattern', 'workorder_ids.state')
     def _compute_pattern_workorders(self):

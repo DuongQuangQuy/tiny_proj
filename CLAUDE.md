@@ -65,6 +65,10 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
 - `tiny_mrp`: `mrp.production.priority_id` ("Mức ưu tiên", cùng master `mrp.workorder.priority` với công đoạn, đặt dưới tiêu đề
   form cạnh ô sao `priority` chuẩn). Portal `/my/productions` có cột Mức ưu tiên và xếp lệnh theo thứ tự master (chưa gán
   xếp cuối); trang chi tiết lệnh có badge. Mức đầu master là badge đỏ có sao (`_is_top_priority`).
+- `tiny_mrp` portal `/my/productions`: badge "Đã xong ..." (`last_done_workorder_name`) màu vàng khi công đoạn xong sau cùng là
+  công đoạn rập (`is_pattern`, `_get_last_done_badge_class`) để kho thấy lệnh cần xuất kho, công đoạn khác màu xanh.
+- `tiny_mrp` portal `/my/workorders` (`_sort_portal_workorders`): công đoạn làm được ngay (Đang thực hiện, hoặc Sẵn sàng và không có
+  `_get_flow_block_reason`) lên trước, sau đó mới theo mức ưu tiên, ngày bắt đầu lệnh. `tiny_approvals_mrp` sắp lại sau khi thêm công đoạn chỉnh lại.
 - `tiny_mrp` portal lệnh sản xuất: cột "Còn khả dụng" và trang chi tiết dòng NVL dùng `stock.move._get_portal_stock_qty()`
   (tồn thực tế, khả dụng = tồn thực tế - đã giữ hàng, theo kho của lệnh). Kho thêm/sửa chi tiết (move line) mà phần tăng thêm
   vượt khả dụng thì `_check_portal_free_qty` báo lỗi, yêu cầu tạo yêu cầu phê duyệt. Chọn theo lô có sẵn đã tự giới hạn theo tồn lô.

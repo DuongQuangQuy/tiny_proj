@@ -166,6 +166,42 @@ class TestPortalProduction(HttpCase):
             self.assertIn('Đã xong Thêu', text)
             self.assertNotIn('Đã xong Cắt', text)
 
+    def test_04c_pattern_done_badge_color(self):
+        """Xong công đoạn rập thì badge "Đã xong" màu vàng, xong công đoạn khác thì màu xanh."""
+        production = self._create_production_with_operations([('Rập', True), ('Cắt', False)])
+        production.user_mrp_stock_ids = self.env.ref('base.user_admin')
+        production.workorder_ids.filtered('is_pattern').action_pass()
+        self.assertEqual(production._get_last_done_badge_class(), 'bg-warning text-dark')
+
+        self.authenticate('admin', 'admin')
+        badge = '<span class="badge bg-warning text-dark">Đã xong Rập</span>'
+        for url in ('/my/productions', f'/my/productions/{production.id}'):
+            self.assertIn(badge, re.sub(r'\s+', ' ', self.url_open(url).text))
+
+        production.state_pattern = 'confirmed'
+        production.action_confirm_stock()
+        production.workorder_ids.filtered(lambda wo: wo.name == 'Cắt').action_pass()
+        self.assertEqual(production.last_done_workorder_name, 'Cắt')
+        self.assertEqual(production._get_last_done_badge_class(), 'bg-success')
+
+    def test_04d_workorders_workable_first(self):
+        """Portal lệnh công việc: công đoạn sẵn sàng, không bị khóa lên trước công đoạn chưa làm được."""
+        older = self._create_production_with_operations([('Cắt', False), ('May', False)])
+        newer = self._create_production_with_operations([('Thêu', False)])
+        older.date_start = '2026-01-01 08:00:00'
+        newer.date_start = '2026-01-02 08:00:00'
+        (older | newer).action_confirm_stock()
+        cut, sew = older.workorder_ids.sorted('sequence')
+        embroider = newer.workorder_ids
+        self.assertEqual(cut.state, 'ready')
+        self.assertEqual(embroider.state, 'ready')
+        self.assertNotEqual(sew.state, 'ready')
+
+        self.authenticate('admin', 'admin')
+        html = self.url_open('/my/workorders').text
+        links = [html.index(f'/my/workorders/{wo.id}&#39;') for wo in (cut, embroider, sew)]
+        self.assertEqual(links, sorted(links))
+
     def _png_bytes(self, color='red'):
         import io
         from PIL import Image
