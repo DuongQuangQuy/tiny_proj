@@ -721,6 +721,7 @@ msgstr "Điều chuyển tồn kho"
 
 #. module: tiny_mrp
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_production_detail
+#: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_my_workorders
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_productions_table
 #: model_terms:ir.ui.view,arch_db:tiny_mrp.portal_workorder_detail
 msgid "Sản phẩm"

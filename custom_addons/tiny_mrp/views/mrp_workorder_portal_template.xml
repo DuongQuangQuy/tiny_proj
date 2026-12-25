@@ -37,6 +37,7 @@
                                 <tr>
                                     <th>Tên lệnh</th>
                                     <th>Lệnh sản xuất</th>
+                                    <th>Sản phẩm</th>
                                     <th>Trạm làm việc</th>
                                     <th class="text-center">Trạng thái</th>
                                 </tr>
@@ -64,6 +65,7 @@
                                         </t>
                                     </td>
                                     <td><t t-esc="wo.production_id.full_name or wo.production_id.name or '—'"/></td>
+                                    <td><t t-esc="wo.production_id.product_id.display_name or '—'"/></td>
                                     <td><t t-esc="wo.workcenter_id.name or '—'"/></td>
                                     <td class="text-center">
                                         <span t-att-class="'badge ' + state_color.get(wo.state, 'bg-secondary')">
@@ -301,8 +303,9 @@
                                         </div>
                                     </form>
                                 </div>
-                                <!-- Hoàn thành submit trực tiếp -->
-                                <form t-attf-action="/my/workorders/#{workorder.id}/action" method="POST">
+                                <!-- Hoàn thành: hỏi lại trước khi gửi để tránh bấm nhầm -->
+                                <form t-attf-action="/my/workorders/#{workorder.id}/action" method="POST"
+                                      onsubmit="return confirm('Bạn có chắc muốn hoàn thành công đoạn này? Nếu bấm nhầm, hãy chọn Hủy.');">
                                     <input type="hidden" name="csrf_token"
                                            t-att-value="request.csrf_token()"/>
                                     <button name="action" value="finish" type="submit"

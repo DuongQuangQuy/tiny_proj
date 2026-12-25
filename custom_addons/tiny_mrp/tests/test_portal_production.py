@@ -130,6 +130,26 @@ class TestPortalProduction(HttpCase):
         # Công đoạn còn lại vẫn làm bình thường, không bị đánh dấu pass
         self.assertFalse((production.workorder_ids - workorder).is_passed)
 
+    def test_02b_portal_finish_confirm(self):
+        """Nút Hoàn thành trên portal hỏi xác nhận trước khi gửi, xác nhận xong thì công đoạn hoàn thành."""
+        production = self._create_production_with_operations([('Thêu', False), ('May', False)])
+        production.action_confirm_stock()
+        workorder = production.workorder_ids.filtered(lambda wo: wo.name == 'Thêu')
+        url = f'/my/workorders/{workorder.id}'
+
+        self.authenticate('admin', 'admin')
+        csrf_token = re.search(r'name="csrf_token"[^>]*?value="([^"]+)"', self.url_open(url).text).group(1)
+        page = self.url_open(f'{url}/action', data={'action': 'start', 'csrf_token': csrf_token}).text
+        workorder.invalidate_recordset()
+        self.assertEqual(workorder.state, 'progress')
+        forms = [form for form in re.findall(r'<form.*?</form>', page, re.S) if 'value="finish"' in form]
+        self.assertEqual(len(forms), 1)
+        self.assertIn('return confirm(', forms[0][:forms[0].index('>')])
+
+        self.url_open(f'{url}/action', data={'action': 'finish', 'csrf_token': csrf_token})
+        workorder.invalidate_recordset()
+        self.assertEqual(workorder.state, 'done')
+
     def test_03_pass_respects_flow(self):
         """Không pass được khi quy trình chưa cho phép (kho chưa xác nhận)."""
         production = self._create_production_with_operations([('May', False)])
@@ -201,6 +221,9 @@ class TestPortalProduction(HttpCase):
         html = self.url_open('/my/workorders').text
         links = [html.index(f'/my/workorders/{wo.id}&#39;') for wo in (cut, embroider, sew)]
         self.assertEqual(links, sorted(links))
+        # Mỗi dòng hiện sản phẩm của lệnh sản xuất
+        row = html[links[0]:html.index('</tr>', links[0])]
+        self.assertIn(f'<td>{older.product_id.display_name}</td>', re.sub(r'<td[^>]*>', '<td>', row))
 
     def _png_bytes(self, color='red'):
         import io
