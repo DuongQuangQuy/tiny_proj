@@ -1,0 +1,369 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* tiny_hr_holidays
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 03:39+0000\n"
+"PO-Revision-Date: 2026-12-25 03:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "%g days"
+msgstr "%g days"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "%s hours"
+msgstr "%s hours"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+msgid "<i class=\"fa fa-plus me-1\"/>Xin nghỉ"
+msgstr "<i class=\"fa fa-plus me-1\"/>Request Time Off"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "<option value=\"am\">Sáng</option>"
+msgstr "<option value=\"am\">Morning</option>"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Bạn chưa có loại nghỉ nào để chọn. Vui lòng liên hệ quản lý."
+msgstr ""
+"There is no time off type available to you. Please contact your manager."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+msgid "Bạn chưa có đơn xin nghỉ nào."
+msgstr "You have no time off requests yet."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Bắt đầu nghỉ từ buổi"
+msgstr "Starting from"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_state
+msgid "Bị từ chối"
+msgstr "Refused"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_breadcrumbs_time_off
+msgid "Chi tiết đơn"
+msgstr "Request Details"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Chiều"
+msgstr "Afternoon"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_state
+msgid "Chờ duyệt"
+msgstr "To Approve"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_state
+msgid "Chờ duyệt lần 2"
+msgstr "Second Approval"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_balances
+msgid "Còn"
+msgstr "Remaining:"
+
+#. module: tiny_hr_holidays
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_res_users__display_name
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_website_menu__display_name
+msgid "Display Name"
+msgstr "Display Name"
+
+#. module: tiny_hr_holidays
+#: model:ir.model,name:tiny_hr_holidays.model_hr_employee
+msgid "Employee"
+msgstr "Employee"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "File \"%s\" is larger than 20MB."
+msgstr "File \"%s\" is larger than 20MB."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "File \"%s\" is not an image or a PDF."
+msgstr "File \"%s\" is not an image or a PDF."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Giấy tờ"
+msgstr "Documents"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Giấy tờ kèm theo (ảnh hoặc PDF, không bắt buộc)"
+msgstr "Supporting documents (image or PDF, optional)"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Gửi đơn"
+msgstr "Submit"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Hủy đơn"
+msgstr "Cancel Request"
+
+#. module: tiny_hr_holidays
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_hr_employee__id
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_hr_leave__id
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_res_users__id
+#: model:ir.model.fields,field_description:tiny_hr_holidays.field_website_menu__id
+msgid "ID"
+msgstr "ID"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Loại nghỉ"
+msgstr "Time Off Type"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Lý do"
+msgstr "Reason"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Lý do hủy"
+msgstr "Cancellation Reason"
+
+#. module: tiny_hr_holidays
+#: model:website.menu,name:tiny_hr_holidays.website_menu_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_breadcrumbs_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_home_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+msgid "Nghỉ phép"
+msgstr "Time Off"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Nghỉ đến hết buổi"
+msgstr "Until the end of"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Người duyệt"
+msgstr "Approver"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "Please choose dates within one year from today."
+msgstr "Please choose dates within one year from today."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/models/hr_leave.py:0
+msgid "Please enter the reason for the cancellation."
+msgstr "Please enter the reason for the cancellation."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "Please enter the reason for your time off."
+msgstr "Please enter the reason for your time off."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "Please enter the start date and the end date."
+msgstr "Please enter the start date and the end date."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "Please enter the start time and the end time."
+msgstr "Please enter the start time and the end time."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "Please select a time off type."
+msgstr "Please select a time off type."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "Please select morning or afternoon."
+msgstr "Please select morning or afternoon."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Quay lại"
+msgstr "Back"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Số lượng"
+msgstr "Duration"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "The end time must be after the start time."
+msgstr "The end time must be after the start time."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "The start date must be before or equal to the end date."
+msgstr "The start date must be before or equal to the end date."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid ""
+"The time off cannot start in the afternoon and end in the morning of the "
+"same day."
+msgstr ""
+"The time off cannot start in the afternoon and end in the morning of the "
+"same day."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/models/hr_leave.py:0
+msgid "This time off can no longer be cancelled. Please contact your manager."
+msgstr ""
+"This time off can no longer be cancelled. Please contact your manager."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Thời gian"
+msgstr "Period"
+
+#. module: tiny_hr_holidays
+#: model:ir.model,name:tiny_hr_holidays.model_hr_leave
+msgid "Time Off"
+msgstr "Time Off"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+msgid "Trạng thái"
+msgstr "Status"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_time_off
+msgid ""
+"Tài khoản của bạn chưa được gắn với nhân viên nào. Vui lòng liên hệ quản lý."
+msgstr ""
+"Your account is not linked to an employee. Please contact your manager."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Từ giờ"
+msgstr "From"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Từ ngày"
+msgstr "From Date"
+
+#. module: tiny_hr_holidays
+#: model:ir.model,name:tiny_hr_holidays.model_res_users
+msgid "User"
+msgstr "User"
+
+#. module: tiny_hr_holidays
+#: model:ir.model,name:tiny_hr_holidays.model_website_menu
+msgid "Website Menu"
+msgstr "Website Menu"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_breadcrumbs_time_off
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Xin nghỉ"
+msgstr "Request Time Off"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_my_home_time_off
+msgid "Xin nghỉ, xem số phép còn lại và trạng thái duyệt"
+msgstr "Request time off, check your balance and approval status"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Xác nhận hủy"
+msgstr "Confirm Cancellation"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/models/hr_employee.py:0
+msgid ""
+"You are not scheduled to work during this period, so no time off is needed."
+msgstr ""
+"You are not scheduled to work during this period, so no time off is needed."
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "afternoon"
+msgstr "afternoon"
+
+#. module: tiny_hr_holidays
+#. odoo-python
+#: code:addons/tiny_hr_holidays/controller/main.py:0
+msgid "morning"
+msgstr "morning"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_balances
+msgid "trên tổng"
+msgstr "out of"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_state
+msgid "Đã duyệt"
+msgstr "Approved"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Đã gửi đơn xin nghỉ."
+msgstr "Your time off request has been sent."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_state
+msgid "Đã hủy"
+msgstr "Cancelled"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_detail
+msgid "Đã hủy đơn xin nghỉ."
+msgstr "Your time off request has been cancelled."
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Đến giờ"
+msgstr "To"
+
+#. module: tiny_hr_holidays
+#: model_terms:ir.ui.view,arch_db:tiny_hr_holidays.portal_time_off_form
+msgid "Đến ngày"
+msgstr "To Date"

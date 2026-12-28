@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="tiny_attendance_location_view_list" model="ir.ui.view">
+        <field name="name">tiny.attendance.location.list</field>
+        <field name="model">tiny.attendance.location</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="latitude"/>
+                <field name="longitude"/>
+                <field name="radius"/>
+                <field name="max_accuracy" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tiny_attendance_location_view_form" model="ir.ui.view">
+        <field name="name">tiny.attendance.location.form</field>
+        <field name="model">tiny.attendance.location</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Đã lưu trữ" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="VD: Xưởng may"/></h1>
+                    </div>
+                    <group>
+                        <group string="Tọa độ">
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <div colspan="2" class="d-flex flex-wrap gap-2">
+                                <widget name="tiny_current_position"/>
+                                <button name="action_open_map" type="object" class="btn-link" icon="fa-map-marker"
+                                        string="Xem trên bản đồ" invisible="not latitude and not longitude"/>
+                            </div>
+                        </group>
+                        <group string="Điều kiện điểm danh">
+                            <field name="radius"/>
+                            <field name="max_accuracy"/>
+                            <field name="company_id" groups="base.group_multi_company" placeholder="Mọi công ty"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tiny_attendance_location_view_search" model="ir.ui.view">
+        <field name="name">tiny.attendance.location.search</field>
+        <field name="model">tiny.attendance.location</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="inactive" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="tiny_attendance_location_action" model="ir.actions.act_window">
+        <field name="name">Vị trí điểm danh</field>
+        <field name="res_model">tiny.attendance.location</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tạo vị trí điểm danh đầu tiên</p>
+            <p>Nhân viên chỉ điểm danh được trên portal khi đứng trong bán kính của một vị trí.</p>
+        </field>
+    </record>
+</odoo>

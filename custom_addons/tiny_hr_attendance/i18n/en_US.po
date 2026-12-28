@@ -1,0 +1,447 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* tiny_hr_attendance
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 03:22+0000\n"
+"PO-Revision-Date: 2026-12-25 03:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "<i class=\"fa fa-sign-in me-1\"/>Vào ca"
+msgstr "<i class=\"fa fa-sign-in me-1\"/>Check in"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "<i class=\"fa fa-sign-out me-1\"/>Ra ca"
+msgstr "<i class=\"fa fa-sign-out me-1\"/>Check out"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "<span class=\"badge text-bg-secondary\">Chưa vào ca</span>"
+msgstr "<span class=\"badge text-bg-secondary\">Not checked in</span>"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid ""
+"<span class=\"badge text-bg-success\">Đang trong ca</span>\n"
+"                                từ"
+msgstr ""
+"<span class=\"badge text-bg-success\">Checked in</span>\n"
+"                                since"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid ""
+"<span class=\"spinner-border spinner-border-sm me-1\"/>Đang lấy vị trí "
+"GPS..."
+msgstr ""
+"<span class=\"spinner-border spinner-border-sm me-1\"/>Getting your GPS "
+"position..."
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__active
+msgid "Active"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__radius
+msgid "Allowed Radius (m)"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model,name:tiny_hr_attendance.model_hr_attendance
+msgid "Attendance"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model,name:tiny_hr_attendance.model_tiny_attendance_location
+msgid "Attendance Location"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid ""
+"Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trang này rồi "
+"thử lại."
+msgstr ""
+"Location access is not allowed. Please allow it for this page and try again."
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__in_distance
+msgid "Check In Distance (m)"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__in_accuracy
+msgid "Check In GPS Error (m)"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__in_attendance_location_id
+msgid "Check In Location"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__out_distance
+msgid "Check Out Distance (m)"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__out_accuracy
+msgid "Check Out GPS Error (m)"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__out_attendance_location_id
+msgid "Check Out Location"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Chưa có lần điểm danh nào."
+msgstr "No attendance yet."
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__company_id
+msgid "Company"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Công ty chưa cấu hình vị trí điểm danh. Vui lòng liên hệ quản lý."
+msgstr ""
+"No attendance location has been set up for your company. Please contact your"
+" manager."
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_res_users__display_name
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__display_name
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_website_menu__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model,name:tiny_hr_attendance.model_hr_employee
+msgid "Employee"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,help:tiny_hr_attendance.field_tiny_attendance_location__radius
+msgid "Employees can check in/out within this distance from the location."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__id
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_employee__id
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_res_users__id
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__id
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_website_menu__id
+msgid "ID"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Không xác định được vị trí. Hãy bật GPS trên điện thoại rồi thử lại."
+msgstr ""
+"Your position could not be determined. Please turn on GPS on your phone and "
+"try again."
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__latitude
+msgid "Latitude"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,help:tiny_hr_attendance.field_tiny_attendance_location__company_id
+msgid "Leave empty to use this location for every company."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__name
+msgid "Location Name"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__longitude
+msgid "Longitude"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-javascript
+#: code:addons/tiny_hr_attendance/static/src/widgets/current_position.xml:0
+msgid "Lấy vị trí hiện tại"
+msgstr "Use current position"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Lấy vị trí quá lâu. Hãy ra chỗ thoáng rồi thử lại."
+msgstr ""
+"Getting your position took too long. Please move to an open area and try "
+"again."
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Lịch sử điểm danh"
+msgstr "Attendance history"
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_tiny_attendance_location__max_accuracy
+msgid "Maximum GPS Error (m)"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__in_mode
+msgid "Mode"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_form
+msgid "Mọi công ty"
+msgstr "All companies"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.actions.act_window,help:tiny_hr_attendance.tiny_attendance_location_action
+msgid ""
+"Nhân viên chỉ điểm danh được trên portal khi đứng trong bán kính của một vị "
+"trí."
+msgstr ""
+"Employees can only check in/out on the portal within the radius of a "
+"location."
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/models/hr_employee.py:0
+msgid ""
+"No attendance location has been set up for your company. Please contact your"
+" manager."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,field_description:tiny_hr_attendance.field_hr_attendance__out_mode
+msgid "Out Mode"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/controller/systray.py:0
+msgid "Please check in and check out from the portal attendance page."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/models/tiny_attendance_location.py:0
+msgid "Please enter the coordinates of %s."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields.selection,name:tiny_hr_attendance.selection__hr_attendance__in_mode__portal
+#: model:ir.model.fields.selection,name:tiny_hr_attendance.selection__hr_attendance__out_mode__portal
+msgid "Portal"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-javascript
+#: code:addons/tiny_hr_attendance/static/src/widgets/current_position.js:0
+msgid "Position filled in, GPS error of %s m."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.fields,help:tiny_hr_attendance.field_tiny_attendance_location__max_accuracy
+msgid ""
+"Positions with a larger GPS error are refused, because they may be far from "
+"the real position. 0 to accept any error."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Ra ca"
+msgstr "Check out"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Số giờ"
+msgstr "Hours"
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/models/hr_employee.py:0
+msgid ""
+"The GPS signal is too weak (error of %(accuracy)s m). Turn on precise "
+"location, move to an open area and try again."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.constraint,message:tiny_hr_attendance.constraint_tiny_attendance_location_check_radius
+msgid "The allowed radius must be greater than 0."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-javascript
+#: code:addons/tiny_hr_attendance/static/src/widgets/current_position.js:0
+msgid "The browser cannot read the GPS position. Please use an https address."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/models/tiny_attendance_location.py:0
+msgid "The coordinates of %s are not valid."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model:ir.model.constraint,message:tiny_hr_attendance.constraint_tiny_attendance_location_check_max_accuracy
+msgid "The maximum GPS error cannot be negative."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Trình duyệt không lấy được GPS. Hãy mở trang bằng địa chỉ https."
+msgstr ""
+"The browser cannot read the GPS position. Please use an https address."
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid ""
+"Tài khoản của bạn chưa được gắn với nhân viên nào. Vui lòng liên hệ quản lý."
+msgstr ""
+"Your account is not linked to an employee. Please contact your manager."
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.actions.act_window,help:tiny_hr_attendance.tiny_attendance_location_action
+msgid "Tạo vị trí điểm danh đầu tiên"
+msgstr "Create your first attendance location"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_form
+msgid "Tọa độ"
+msgstr "Coordinates"
+
+#. module: tiny_hr_attendance
+#: model:ir.model,name:tiny_hr_attendance.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_form
+msgid "VD: Xưởng may"
+msgstr "E.g. Sewing workshop"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Vào ca"
+msgstr "Check in"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_home_attendance
+msgid "Vào ca, ra ca và xem lịch sử chấm công"
+msgstr "Check in, check out and see your attendance history"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Vị trí"
+msgstr "Location"
+
+#. module: tiny_hr_attendance
+#: model:ir.actions.act_window,name:tiny_hr_attendance.tiny_attendance_location_action
+#: model:ir.ui.menu,name:tiny_hr_attendance.menu_tiny_attendance_location
+msgid "Vị trí điểm danh"
+msgstr "Attendance Locations"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Vị trí được điểm danh:"
+msgstr "Allowed locations:"
+
+#. module: tiny_hr_attendance
+#: model:ir.model,name:tiny_hr_attendance.model_website_menu
+msgid "Website Menu"
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_form
+msgid "Xem trên bản đồ"
+msgstr "View on map"
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/models/hr_employee.py:0
+msgid ""
+"You are %(distance)s m away from %(location)s, the allowed distance is "
+"%(radius)s m."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-python
+#: code:addons/tiny_hr_attendance/models/hr_employee.py:0
+msgid ""
+"Your attendance status has changed. Please check it below and try again."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#. odoo-javascript
+#. odoo-python
+#: code:addons/tiny_hr_attendance/controller/main.py:0
+#: code:addons/tiny_hr_attendance/static/src/widgets/current_position.js:0
+msgid ""
+"Your position could not be read. Please allow location access and try again."
+msgstr ""
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_form
+msgid "Điều kiện điểm danh"
+msgstr "Conditions"
+
+#. module: tiny_hr_attendance
+#: model:website.menu,name:tiny_hr_attendance.website_menu_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_breadcrumbs_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_home_attendance
+msgid "Điểm danh"
+msgstr "Attendance"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.tiny_attendance_location_view_search
+msgid "Đã lưu trữ"
+msgstr "Archived"
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Đã ra ca thành công."
+msgstr "You have checked out."
+
+#. module: tiny_hr_attendance
+#: model_terms:ir.ui.view,arch_db:tiny_hr_attendance.portal_my_attendance
+msgid "Đã vào ca thành công."
+msgstr "You have checked in."

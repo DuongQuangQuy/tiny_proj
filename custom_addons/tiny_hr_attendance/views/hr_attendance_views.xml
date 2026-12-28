@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_attendance_view_form_inherit_tiny" model="ir.ui.view">
+        <field name="name">hr.attendance.form.inherit.tiny</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Điểm danh portal luôn có GPS, kể cả khi công ty không bật theo dõi thiết bị -->
+            <xpath expr="//field[@name='in_location']/.." position="attributes">
+                <attribute name="invisible">in_mode == 'manual' or (not device_tracking_enabled and in_mode != 'portal')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='out_location']/.." position="attributes">
+                <attribute name="invisible">out_mode == 'manual' or (not device_tracking_enabled and out_mode != 'portal')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='in_mode']" position="after">
+                <field name="in_attendance_location_id" invisible="in_mode != 'portal'"/>
+                <field name="in_distance" invisible="in_mode != 'portal'"/>
+                <field name="in_accuracy" invisible="in_mode != 'portal'"/>
+            </xpath>
+            <xpath expr="//field[@name='out_mode']" position="after">
+                <field name="out_attendance_location_id" invisible="out_mode != 'portal'"/>
+                <field name="out_distance" invisible="out_mode != 'portal'"/>
+                <field name="out_accuracy" invisible="out_mode != 'portal'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_attendance_tree_inherit_tiny" model="ir.ui.view">
+        <field name="name">hr.attendance.list.inherit.tiny</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='in_mode']" position="before">
+                <field name="in_attendance_location_id" optional="show"/>
+                <field name="out_attendance_location_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

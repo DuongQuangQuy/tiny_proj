@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tiny_attendance_location_user,tiny.attendance.location.user,model_tiny_attendance_location,base.group_user,1,0,0,0
+access_tiny_attendance_location_manager,tiny.attendance.location.manager,model_tiny_attendance_location,hr_attendance.group_hr_attendance_manager,1,1,1,1

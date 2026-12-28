@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tiny_hr_attendance.CurrentPosition">
+        <button type="button" class="btn btn-secondary" t-att-disabled="state.loading or props.readonly" t-on-click="onClick">
+            <i t-attf-class="fa me-1 {{ state.loading ? 'fa-spinner fa-spin' : 'fa-crosshairs' }}"/>Lấy vị trí hiện tại
+        </button>
+    </t>
+</templates>
