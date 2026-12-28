@@ -17,8 +17,16 @@ class PurchaseOrderLine(models.Model):
         route = self.env['stock.route'].search([('is_mrp', '=', True)], limit=1)
         res.update({
             'route_ids': route.ids,
+            'purchase_line_multi_origin_id': self.id,
         })
         return res
+
+    def _get_open_receipt_moves(self, product):
+        """Dịch chuyển nhận hàng từ nhà cung cấp chưa xong của dòng PO (không tính phiếu trả hàng)."""
+        return self.move_ids.filtered(
+            lambda move: move.state not in ('done', 'cancel') and move.product_id == product
+            and move.picking_code in ('incoming', 'dropship') and move.picking_id
+            and not move.origin_returned_move_id).sorted('id')
 
     def _find_candidate(self, product_id, product_qty, product_uom, location_id, name, origin, company_id, values):
         """Công ty thương mại: chỉ cộng số lượng vào dòng PO của chính dòng SO đó, không cộng vào dòng cùng sản phẩm."""

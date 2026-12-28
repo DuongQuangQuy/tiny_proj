@@ -42,3 +42,50 @@ msgstr "Là sản xuất"
 #: model:ir.model,name:tiny_sale_purchase_stock.model_purchase_order_line
 msgid "Purchase Order Line"
 msgstr "Dòng đơn mua hàng"
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model,name:tiny_sale_purchase_stock.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model,name:tiny_sale_purchase_stock.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Dòng đơn bán hàng"
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model,name:tiny_sale_purchase_stock.model_stock_move
+msgid "Stock Move"
+msgstr "Dịch chuyển tồn kho"
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model,name:tiny_sale_purchase_stock.model_stock_picking
+msgid "Transfer"
+msgstr "Phiếu kho"
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model.fields,field_description:tiny_sale_purchase_stock.field_res_company__sync_delivery_receipt
+msgid "Synchronize Deliveries to Receipts"
+msgstr "Tự nhận hàng theo phiếu giao công ty sản xuất"
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model.fields,help:tiny_sale_purchase_stock.field_res_company__sync_delivery_receipt
+msgid "When the manufacturing company validates a delivery, the receipt of the matching purchase order in this company is validated automatically with the same quantities."
+msgstr "Khi công ty sản xuất xác nhận phiếu giao, phiếu nhận của đơn mua tương ứng ở công ty này tự xác nhận theo đúng số lượng giao."
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model.fields,field_description:tiny_sale_purchase_stock.field_sale_order_line__purchase_line_multi_origin_id
+msgid "Origin Purchase Line"
+msgstr "Dòng đơn mua gốc"
+
+#. module: tiny_sale_purchase_stock
+#. odoo-python
+#: code:addons/tiny_sale_purchase_stock/models/stock_picking.py:0
+msgid "Validated automatically from delivery %(delivery)s of %(company)s."
+msgstr "Tự xác nhận theo phiếu giao %(delivery)s của %(company)s."
+
+#. module: tiny_sale_purchase_stock
+#. odoo-python
+#: code:addons/tiny_sale_purchase_stock/models/stock_picking.py:0
+msgid "No open receipt found on %(purchase)s (%(company)s) for: %(products)s. Please check the receipt manually."
+msgstr "Không tìm thấy phiếu nhận đang mở trên %(purchase)s (%(company)s) cho: %(products)s. Vui lòng kiểm tra phiếu nhận bằng tay."

@@ -1,0 +1,205 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* tiny_account_inter_company
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_res_company__sync_intercompany_invoice
+msgid "Synchronize Inter-Company Invoices"
+msgstr "Tự ra hóa đơn đối ứng giữa 2 công ty"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_res_company__sync_intercompany_invoice
+msgid "When this company or the manufacturing company confirms an invoice for the other one, the counterpart invoice is created and confirmed in the other company."
+msgstr "Khi công ty này hoặc công ty sản xuất xác nhận hóa đơn cho bên kia, hóa đơn đối ứng tự được tạo và xác nhận ở công ty còn lại."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_res_company__sync_intercompany_invoice_state
+msgid "Inter-Company Invoice Status"
+msgstr "Trạng thái hóa đơn đối ứng"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_res_company__sync_intercompany_invoice_state
+msgid "Status of the invoice created automatically in the other company."
+msgstr "Trạng thái của hóa đơn tự tạo ở công ty còn lại."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields.selection,name:tiny_account_inter_company.selection__res_company__sync_intercompany_invoice_state__posted
+msgid "Posted"
+msgstr "Đã xác nhận"
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_move.py:0
+msgid "The invoice %(counterpart)s of %(counterpart_company)s is kept in draft: its order already has other invoices for the same lines. Please check it is not a duplicate before confirming it."
+msgstr "Hóa đơn %(counterpart)s của %(counterpart_company)s được để nháp: đơn hàng bên đó đã có hóa đơn khác cho cùng các dòng này. Vui lòng kiểm tra có bị trùng không trước khi xác nhận."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_payment.py:0
+msgid "The counterpart payment was not created in %(company)s: the counterpart invoice is missing or is already paid there. Please check it manually."
+msgstr "Không tạo thanh toán đối ứng ở %(company)s: bên đó chưa có hóa đơn đối ứng hoặc đã ghi nhận thanh toán rồi. Vui lòng kiểm tra bằng tay."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_res_company__sync_intercompany_payment
+msgid "Synchronize Inter-Company Payments"
+msgstr "Tự ghi thanh toán đối ứng giữa 2 công ty"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_res_company__sync_intercompany_payment
+msgid "When this company or the manufacturing company confirms a payment with the other one, the counterpart payment is created in the other company and matched with the counterpart invoices."
+msgstr "Khi công ty này hoặc công ty sản xuất xác nhận thanh toán với bên kia, thanh toán đối ứng tự được tạo ở công ty còn lại và khớp vào hóa đơn đối ứng."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_res_company__intercompany_payment_journal_id
+msgid "Inter-Company Payment Journal"
+msgstr "Sổ ghi thanh toán đối ứng"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_res_company__intercompany_payment_journal_id
+msgid "Journal of this company used for the payments created automatically from the other company. If empty, the first journal of the same type as the original payment is used."
+msgstr "Sổ của công ty này dùng để ghi các thanh toán tự tạo từ công ty kia. Để trống thì lấy sổ đầu tiên cùng loại với thanh toán gốc."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_journal__intercompany_journal_id
+msgid "Inter-Company Journal"
+msgstr "Sổ của công ty đối ứng"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_account_journal__intercompany_journal_id
+msgid "Journal of the other company used for the counterpart payment. If empty, the inter-company payment journal set on the other company is used."
+msgstr "Sổ của công ty kia dùng để ghi thanh toán đối ứng. Để trống thì lấy sổ ghi thanh toán đối ứng cấu hình trên công ty kia."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_move__intercompany_move_id
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_bank_statement_line__intercompany_move_id
+msgid "Inter-Company Invoice"
+msgstr "Hóa đơn đối ứng"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_move__intercompany_move_name
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_bank_statement_line__intercompany_move_name
+msgid "Inter-Company Invoice Number"
+msgstr "Số hóa đơn đối ứng"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_payment__intercompany_payment_id
+msgid "Inter-Company Payment"
+msgstr "Thanh toán đối ứng"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_account_payment__intercompany_payment_name
+msgid "Inter-Company Payment Number"
+msgstr "Số thanh toán đối ứng"
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: model:ir.model.fields.selection,name:tiny_account_inter_company.selection__res_company__sync_intercompany_invoice_state__draft
+#: code:addons/tiny_account_inter_company/models/account_move.py:0
+#: code:addons/tiny_account_inter_company/models/account_payment.py:0
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_move.py:0
+msgid "The counterpart invoice %(invoice)s of %(company)s has been reset to draft or cancelled. Please check this invoice."
+msgstr "Hóa đơn đối ứng %(invoice)s của %(company)s đã bị đưa về nháp hoặc hủy. Vui lòng kiểm tra hóa đơn này."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_move.py:0
+msgid "The totals of the inter-company invoices are different: %(invoice)s (%(company)s) %(total)s, %(counterpart)s (%(counterpart_company)s) %(counterpart_total)s. Please check the taxes and confirm the draft invoice manually."
+msgstr "Hai hóa đơn đối ứng lệch tổng tiền: %(invoice)s (%(company)s) %(total)s, %(counterpart)s (%(counterpart_company)s) %(counterpart_total)s. Vui lòng kiểm tra thuế và xác nhận tay hóa đơn còn nháp."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_move.py:0
+msgid "Confirmed automatically from invoice %(invoice)s of %(company)s."
+msgstr "Tự xác nhận theo hóa đơn %(invoice)s của %(company)s."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_payment.py:0
+msgid "The counterpart payment %(payment)s of %(company)s has been reset to draft or cancelled. Please check this payment."
+msgstr "Thanh toán đối ứng %(payment)s của %(company)s đã bị đưa về nháp hoặc hủy. Vui lòng kiểm tra thanh toán này."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_payment.py:0
+msgid "The amount is different from the counterpart payment %(payment)s of %(company)s. Please check it."
+msgstr "Số tiền khác với thanh toán đối ứng %(payment)s của %(company)s. Vui lòng kiểm tra."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_payment.py:0
+msgid "No suitable journal found in %(company)s for the counterpart payment. Please set the inter-company payment journal on that company or create the payment manually."
+msgstr "Không tìm thấy sổ phù hợp ở %(company)s cho thanh toán đối ứng. Vui lòng chọn Sổ ghi thanh toán đối ứng trên công ty đó hoặc tạo thanh toán bằng tay."
+
+#. module: tiny_account_inter_company
+#. odoo-python
+#: code:addons/tiny_account_inter_company/models/account_payment.py:0
+msgid "Confirmed automatically from payment %(payment)s of %(company)s."
+msgstr "Tự xác nhận theo thanh toán %(payment)s của %(company)s."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_purchase_order__is_intercompany_order
+msgid "Inter-Company Order"
+msgstr "Đơn mua giữa 2 công ty"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_purchase_order__intercompany_payment_ids
+msgid "Deposits and Bill Payments"
+msgstr "Đặt cọc và thanh toán hóa đơn"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_purchase_order__intercompany_amount_billed
+msgid "Total Billed"
+msgstr "Tổng hóa đơn"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_purchase_order__intercompany_amount_billed
+msgid "Total of the confirmed bills of this order, credit notes deducted."
+msgstr "Tổng các hóa đơn đã xác nhận của đơn này, đã trừ giấy báo có."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_purchase_order__intercompany_amount_paid
+msgid "Paid on Bills"
+msgstr "Đã trả trên hóa đơn"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_purchase_order__intercompany_amount_paid
+msgid "Amount paid on these bills, including the payments waiting for the bank reconciliation."
+msgstr "Số tiền đã trả cho các hóa đơn này, gồm cả thanh toán đang chờ đối soát sao kê."
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_purchase_order__intercompany_amount_due
+msgid "Remaining on Bills"
+msgstr "Còn nợ trên hóa đơn"
+
+#. module: tiny_account_inter_company
+#: model_terms:ir.ui.view,arch_db:tiny_account_inter_company.view_purchase_order_form_inherit_tiny_account_inter_company
+msgid "Inter-Company Payments"
+msgstr "Thanh toán giữa 2 công ty"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,field_description:tiny_account_inter_company.field_purchase_order__intercompany_amount_advance
+msgid "Deposits Not Yet Applied"
+msgstr "Đặt cọc chưa cấn trừ"
+
+#. module: tiny_account_inter_company
+#: model:ir.model.fields,help:tiny_account_inter_company.field_purchase_order__intercompany_amount_advance
+msgid "Deposits of the sales order of the manufacturing company which are not matched with a bill yet."
+msgstr "Tiền đặt cọc trên đơn bán của công ty sản xuất chưa được khớp vào hóa đơn."
+
+#. module: tiny_account_inter_company
+#: model_terms:ir.ui.view,arch_db:tiny_account_inter_company.view_purchase_order_form_inherit_tiny_account_inter_company
+msgid "Payment Status"
+msgstr "Trạng thái"

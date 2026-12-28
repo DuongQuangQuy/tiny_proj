@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_form_inherit_tiny_account_inter_company" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.tiny.account.inter.company</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                <page string="Inter-Company Payments" name="intercompany_payments"
+                      invisible="not is_intercompany_order or state != 'purchase'">
+                    <field name="is_intercompany_order" invisible="1"/>
+                    <field name="intercompany_payment_ids" readonly="1">
+                        <list create="false" edit="false" delete="false"
+                              decoration-info="state == 'draft'" decoration-muted="state in ('canceled', 'rejected')">
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="date"/>
+                            <field name="name"/>
+                            <field name="payment_type"/>
+                            <field name="journal_id"/>
+                            <field name="memo" optional="hide"/>
+                            <field name="intercompany_payment_name"/>
+                            <field name="amount"/>
+                            <field name="state" string="Payment Status" widget="badge" decoration-info="state == 'draft'"
+                                   decoration-warning="state == 'in_process'" decoration-success="state == 'paid'"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group/>
+                        <group class="oe_subtotal_footer">
+                            <field name="intercompany_amount_advance"/>
+                            <field name="intercompany_amount_billed"/>
+                            <field name="intercompany_amount_paid"/>
+                            <field name="intercompany_amount_due"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_inherit_tiny_account_inter_company" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.tiny.account.inter.company</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="tiny_sale_purchase_stock.view_company_form_inherit_tiny_sale_purchase_stock"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sync_delivery_receipt']" position="after">
+                <field name="sync_intercompany_invoice" invisible="not is_service"/>
+                <field name="sync_intercompany_invoice_state" widget="radio"
+                       invisible="not is_service or not sync_intercompany_invoice"/>
+                <field name="sync_intercompany_payment" invisible="not is_service"/>
+                <field name="intercompany_payment_journal_id" options="{'no_create': True}"
+                       invisible="not is_service and not is_mrp"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

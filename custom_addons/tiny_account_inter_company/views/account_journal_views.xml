@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_journal_form_inherit_tiny_account_inter_company" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit.tiny.account.inter.company</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='bank_account_number']" position="before">
+                <group invisible="type not in ('bank', 'cash')" groups="base.group_multi_company">
+                    <field name="intercompany_journal_id" options="{'no_create': True}"
+                           domain="[('company_id', '!=', company_id), ('type', 'in', ('bank', 'cash'))]"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
