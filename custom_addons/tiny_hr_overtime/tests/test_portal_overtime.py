@@ -40,12 +40,9 @@ class TestPortalOvertime(HttpCase):
         self.env.invalidate_all()
         return res
 
-    def _request(self, day=None, hour_from='17:30', hour_to='20:00', **data):
-        # Form chọn giờ (00-23) và phút riêng
-        (from_hour, from_minute), (to_hour, to_minute) = hour_from.split(':'), hour_to.split(':')
+    def _request(self, day=None, **data):
         return self._post('/my/overtime/new', {
-            'date': day or self.today, 'hour_from_hour': from_hour, 'hour_from_minute': from_minute,
-            'hour_to_hour': to_hour, 'hour_to_minute': to_minute, 'ot_category': 'workshop_request',
+            'date': day or self.today, 'hour_from': '17:30', 'hour_to': '20:00', 'ot_category': 'workshop_request',
             'description': 'Chạy thêm đơn in', **data})
 
     def _overtimes(self):
@@ -55,10 +52,9 @@ class TestPortalOvertime(HttpCase):
         res = self.url_open('/my/overtime')
         self.assertEqual(res.status_code, 200)
         self.assertIn('/my/overtime/new', res.text)
-        # Ô giờ là danh sách 00-23, không phụ thuộc AM/PM của trình duyệt
+        # Ô giờ gõ tay dạng 24 giờ, không phụ thuộc AM/PM của trình duyệt
         res = self.url_open('/my/overtime/new')
-        self.assertIn('name="hour_from_hour"', res.text)
-        self.assertIn('<option value="23"', res.text)
+        self.assertIn('placeholder="18:20"', res.text)
 
         res = self._request()
         self.assertIn('alert-success', res.text)
@@ -88,7 +84,14 @@ class TestPortalOvertime(HttpCase):
         self.assertIn('alert-danger', res.text)
         res = self._request(description=' ')
         self.assertIn('alert-danger', res.text)
+        res = self._request(hour_from='25:00')
+        self.assertIn('alert-danger', res.text)
         self.assertFalse(self._overtimes())
+
+    def test_hour_formats(self):
+        self._request(hour_from='18h20', hour_to='2200')
+        overtime = self._overtimes()
+        self.assertEqual((round(overtime.hour_from, 4), overtime.hour_to), (round(18 + 20 / 60, 4), 22))
 
     def test_other_employee_request_hidden(self):
         other = self.env['tiny.overtime.request'].create({

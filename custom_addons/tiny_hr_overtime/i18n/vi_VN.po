@@ -1,6 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* tiny_hr_overtime
 #
 msgid ""
 msgstr ""
@@ -42,16 +39,6 @@ msgstr "%s giờ"
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
 msgid "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
 msgstr "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
-
-#. module: tiny_hr_overtime
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid "<option value=\"\">Giờ</option>"
-msgstr "<option value=\"\">Giờ</option>"
-
-#. module: tiny_hr_overtime
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid "<span class=\"input-group-text\">:</span>"
-msgstr "<span class=\"input-group-text\">:</span>"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
@@ -331,18 +318,13 @@ msgstr "Từ giờ"
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
 msgid "Giờ"
 msgstr "Giờ"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid ""
-"Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
-"                                tự xác định theo lịch làm việc."
-msgstr ""
-"Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
-"                                tự xác định theo lịch làm việc."
+msgid "Giờ dạng 24 giờ, VD 18:20 hoặc 22:00"
+msgstr "Giờ dạng 24 giờ, VD 18:20 hoặc 22:00"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
@@ -358,6 +340,15 @@ msgstr "Giờ đăng ký"
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
 msgid "Giờ được duyệt"
 msgstr "Giờ được duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid ""
+"Gõ giờ theo định dạng 24 giờ, VD 18:20 hoặc 22:00. Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"                                tự xác định theo lịch làm việc."
+msgstr ""
+"Gõ giờ theo định dạng 24 giờ, VD 18:20 hoặc 22:00. Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"                                tự xác định theo lịch làm việc."
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
@@ -810,11 +801,6 @@ msgid "Phòng ban"
 msgstr "Phòng ban"
 
 #. module: tiny_hr_overtime
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid "Phút"
-msgstr "Phút"
-
-#. module: tiny_hr_overtime
 #. odoo-python
 #: code:addons/tiny_hr_overtime/controller/main.py:0
 msgid "Please choose the overtime category."
@@ -823,8 +809,8 @@ msgstr "Vui lòng chọn phân loại tăng ca."
 #. module: tiny_hr_overtime
 #. odoo-python
 #: code:addons/tiny_hr_overtime/controller/main.py:0
-msgid "Please enter the %s."
-msgstr "Vui lòng nhập %s."
+msgid "Please enter the %s in 24-hour format, e.g. 18:20."
+msgstr "Vui lòng nhập %s theo định dạng 24 giờ, VD 18:20."
 
 #. module: tiny_hr_overtime
 #. odoo-python

@@ -39,16 +39,6 @@ msgid "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
 msgstr "<i class=\"fa fa-plus me-1\"/>Request Overtime"
 
 #. module: tiny_hr_overtime
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid "<option value=\"\">Giờ</option>"
-msgstr "<option value=\"\">Hour</option>"
-
-#. module: tiny_hr_overtime
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid "<span class=\"input-group-text\">:</span>"
-msgstr "<span class=\"input-group-text\">:</span>"
-
-#. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
 msgid "<span class=\"me-2\">Mỗi ngày</span>"
 msgstr "<span class=\"me-2\">Per day</span>"
@@ -329,13 +319,8 @@ msgstr "Hours"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid ""
-"Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
-"                                tự xác định theo lịch làm việc."
-msgstr ""
-"Times use the 24-hour format (e.g. 17:30, 21:00). An end time before the "
-"start time means overtime past midnight. The overtime type (working day, day"
-" off, holiday) is set from the working schedule."
+msgid "Giờ dạng 24 giờ, VD 18:20 hoặc 22:00"
+msgstr "24-hour time, e.g. 18:20 or 22:00"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
@@ -351,6 +336,16 @@ msgstr "Requested hours"
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
 msgid "Giờ được duyệt"
 msgstr "Approved hours"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid ""
+"Gõ giờ theo định dạng 24 giờ, VD 18:20 hoặc 22:00. Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"                                tự xác định theo lịch làm việc."
+msgstr ""
+"Type times in 24-hour format, e.g. 18:20 or 22:00. An end time before the "
+"start time means overtime past midnight. The overtime type (working day, day"
+" off, holiday) is set from the working schedule."
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
@@ -797,11 +792,6 @@ msgid "Phòng ban"
 msgstr "Department"
 
 #. module: tiny_hr_overtime
-#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
-msgid "Phút"
-msgstr "Minute"
-
-#. module: tiny_hr_overtime
 #. odoo-python
 #: code:addons/tiny_hr_overtime/controller/main.py:0
 msgid "Please choose the overtime category."
@@ -810,7 +800,7 @@ msgstr ""
 #. module: tiny_hr_overtime
 #. odoo-python
 #: code:addons/tiny_hr_overtime/controller/main.py:0
-msgid "Please enter the %s."
+msgid "Please enter the %s in 24-hour format, e.g. 18:20."
 msgstr ""
 
 #. module: tiny_hr_overtime

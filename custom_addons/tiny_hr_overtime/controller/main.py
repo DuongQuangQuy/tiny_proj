@@ -1,3 +1,5 @@
+import re
+
 from dateutil.relativedelta import relativedelta
 
 from odoo import fields, http, _
@@ -72,19 +74,13 @@ class OvertimePortal(CustomerPortal):
         })
 
     def _parse_overtime_hour(self, value, label):
-        try:
-            hour, minute = (int(part) for part in value.split(':')[:2])
-        except (AttributeError, ValueError):
-            hour = minute = -1
+        """Giờ dạng 24 giờ: 18:20, 18h20, 18.20, 1820 hoặc 18 (= 18:00)."""
+        match = re.fullmatch(r'\s*(\d{1,2})\s*(?:[:hH.]\s*(\d{2})|(\d{2}))?\s*', value or '')
+        hour = int(match.group(1)) if match else -1
+        minute = int(match.group(2) or match.group(3) or 0) if match else -1
         if not (0 <= hour < 24 and 0 <= minute < 60):
-            raise UserError(_("Please enter the %s.", label))
+            raise UserError(_("Please enter the %s in 24-hour format, e.g. 18:20.", label))
         return hour + minute / 60
-
-    def _get_post_time(self, post, name):
-        """Giờ dạng HH:MM: form chọn giờ (00-23) và phút riêng, hoặc một ô HH:MM."""
-        if post.get('%s_hour' % name):
-            return '%s:%s' % (post['%s_hour' % name], post.get('%s_minute' % name) or '00')
-        return post.get(name)
 
     def _parse_overtime_vals(self, employee, post):
         """Đổi dữ liệu form thành giá trị của tiny.overtime.request, chỉ nhận các trường cho phép."""
@@ -102,8 +98,8 @@ class OvertimePortal(CustomerPortal):
                 "Please contact your manager.", days_after))
         if date > today + relativedelta(days=_MAX_DAYS_AHEAD):
             raise UserError(_("Overtime can be requested at most %s days in advance.", _MAX_DAYS_AHEAD))
-        hour_from = self._parse_overtime_hour(self._get_post_time(post, 'hour_from'), _("start time"))
-        hour_to = self._parse_overtime_hour(self._get_post_time(post, 'hour_to'), _("end time"))
+        hour_from = self._parse_overtime_hour(post.get('hour_from'), _("start time"))
+        hour_to = self._parse_overtime_hour(post.get('hour_to'), _("end time"))
         category = post.get('ot_category')
         if category not in dict(employee.env['tiny.overtime.request']._fields['ot_category'].selection):
             raise UserError(_("Please choose the overtime category."))
