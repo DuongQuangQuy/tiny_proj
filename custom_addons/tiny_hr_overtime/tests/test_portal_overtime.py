@@ -40,9 +40,12 @@ class TestPortalOvertime(HttpCase):
         self.env.invalidate_all()
         return res
 
-    def _request(self, day=None, **data):
+    def _request(self, day=None, hour_from='17:30', hour_to='20:00', **data):
+        # Form chọn giờ (00-23) và phút riêng
+        (from_hour, from_minute), (to_hour, to_minute) = hour_from.split(':'), hour_to.split(':')
         return self._post('/my/overtime/new', {
-            'date': day or self.today, 'hour_from': '17:30', 'hour_to': '20:00', 'ot_category': 'workshop_request',
+            'date': day or self.today, 'hour_from_hour': from_hour, 'hour_from_minute': from_minute,
+            'hour_to_hour': to_hour, 'hour_to_minute': to_minute, 'ot_category': 'workshop_request',
             'description': 'Chạy thêm đơn in', **data})
 
     def _overtimes(self):
@@ -52,6 +55,10 @@ class TestPortalOvertime(HttpCase):
         res = self.url_open('/my/overtime')
         self.assertEqual(res.status_code, 200)
         self.assertIn('/my/overtime/new', res.text)
+        # Ô giờ là danh sách 00-23, không phụ thuộc AM/PM của trình duyệt
+        res = self.url_open('/my/overtime/new')
+        self.assertIn('name="hour_from_hour"', res.text)
+        self.assertIn('<option value="23"', res.text)
 
         res = self._request()
         self.assertIn('alert-success', res.text)

@@ -1,6 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* tiny_hr_overtime
 #
 msgid ""
 msgstr ""
@@ -40,6 +37,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
 msgid "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
 msgstr "<i class=\"fa fa-plus me-1\"/>Request Overtime"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "<option value=\"\">Giờ</option>"
+msgstr "<option value=\"\">Hour</option>"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "<span class=\"input-group-text\">:</span>"
+msgstr "<span class=\"input-group-text\">:</span>"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
@@ -323,11 +330,12 @@ msgstr "Hours"
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
 msgid ""
-"Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
 "                                tự xác định theo lịch làm việc."
 msgstr ""
-"An end time before the start time means overtime past midnight. The overtime"
-" type (working day, day off, holiday) is set from the working schedule."
+"Times use the 24-hour format (e.g. 17:30, 21:00). An end time before the "
+"start time means overtime past midnight. The overtime type (working day, day"
+" off, holiday) is set from the working schedule."
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
@@ -787,6 +795,11 @@ msgstr "Overtime category"
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
 msgid "Phòng ban"
 msgstr "Department"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Phút"
+msgstr "Minute"
 
 #. module: tiny_hr_overtime
 #. odoo-python

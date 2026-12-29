@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e-20260415\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 14:08+0000\n"
-"PO-Revision-Date: 2026-12-29 14:08+0000\n"
+"POT-Creation-Date: 2026-12-29 14:27+0000\n"
+"PO-Revision-Date: 2026-12-29 14:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: vi_VN\n"
@@ -42,6 +42,16 @@ msgstr "%s giờ"
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
 msgid "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
 msgstr "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "<option value=\"\">Giờ</option>"
+msgstr "<option value=\"\">Giờ</option>"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "<span class=\"input-group-text\">:</span>"
+msgstr "<span class=\"input-group-text\">:</span>"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
@@ -321,16 +331,17 @@ msgstr "Từ giờ"
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
 msgid "Giờ"
 msgstr "Giờ"
 
 #. module: tiny_hr_overtime
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
 msgid ""
-"Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
 "                                tự xác định theo lịch làm việc."
 msgstr ""
-"Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
 "                                tự xác định theo lịch làm việc."
 
 #. module: tiny_hr_overtime
@@ -797,6 +808,11 @@ msgstr "Phân loại tăng ca"
 #: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
 msgid "Phòng ban"
 msgstr "Phòng ban"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Phút"
+msgstr "Phút"
 
 #. module: tiny_hr_overtime
 #. odoo-python

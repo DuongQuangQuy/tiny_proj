@@ -80,6 +80,12 @@ class OvertimePortal(CustomerPortal):
             raise UserError(_("Please enter the %s.", label))
         return hour + minute / 60
 
+    def _get_post_time(self, post, name):
+        """Giờ dạng HH:MM: form chọn giờ (00-23) và phút riêng, hoặc một ô HH:MM."""
+        if post.get('%s_hour' % name):
+            return '%s:%s' % (post['%s_hour' % name], post.get('%s_minute' % name) or '00')
+        return post.get(name)
+
     def _parse_overtime_vals(self, employee, post):
         """Đổi dữ liệu form thành giá trị của tiny.overtime.request, chỉ nhận các trường cho phép."""
         try:
@@ -96,8 +102,8 @@ class OvertimePortal(CustomerPortal):
                 "Please contact your manager.", days_after))
         if date > today + relativedelta(days=_MAX_DAYS_AHEAD):
             raise UserError(_("Overtime can be requested at most %s days in advance.", _MAX_DAYS_AHEAD))
-        hour_from = self._parse_overtime_hour(post.get('hour_from'), _("start time"))
-        hour_to = self._parse_overtime_hour(post.get('hour_to'), _("end time"))
+        hour_from = self._parse_overtime_hour(self._get_post_time(post, 'hour_from'), _("start time"))
+        hour_to = self._parse_overtime_hour(self._get_post_time(post, 'hour_to'), _("end time"))
         category = post.get('ot_category')
         if category not in dict(employee.env['tiny.overtime.request']._fields['ot_category'].selection):
             raise UserError(_("Please choose the overtime category."))

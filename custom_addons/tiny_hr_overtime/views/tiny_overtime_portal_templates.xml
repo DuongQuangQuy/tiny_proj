@@ -118,17 +118,37 @@
                                        t-att-value="post.get('date')"/>
                             </div>
                             <div class="col-6 col-md-4">
-                                <label class="form-label" for="hour_from">Từ giờ</label>
-                                <input type="time" id="hour_from" name="hour_from" class="form-control" required="required"
-                                       t-att-value="post.get('hour_from')"/>
+                                <label class="form-label" for="hour_from_hour">Từ giờ</label>
+                                <div class="input-group">
+                                    <select id="hour_from_hour" name="hour_from_hour" class="form-select" required="required" aria-label="Giờ">
+                                        <option value="">Giờ</option>
+                                        <option t-foreach="range(24)" t-as="h" t-att-value="'%02d' % h"
+                                                t-att-selected="post.get('hour_from_hour') == '%02d' % h" t-out="'%02d' % h"/>
+                                    </select>
+                                    <span class="input-group-text">:</span>
+                                    <select id="hour_from_minute" name="hour_from_minute" class="form-select" required="required" aria-label="Phút">
+                                        <option t-foreach="range(0, 60, 5)" t-as="m" t-att-value="'%02d' % m"
+                                                t-att-selected="post.get('hour_from_minute') == '%02d' % m" t-out="'%02d' % m"/>
+                                    </select>
+                                </div>
                             </div>
                             <div class="col-6 col-md-4">
-                                <label class="form-label" for="hour_to">Đến giờ</label>
-                                <input type="time" id="hour_to" name="hour_to" class="form-control" required="required"
-                                       t-att-value="post.get('hour_to')"/>
+                                <label class="form-label" for="hour_to_hour">Đến giờ</label>
+                                <div class="input-group">
+                                    <select id="hour_to_hour" name="hour_to_hour" class="form-select" required="required" aria-label="Giờ">
+                                        <option value="">Giờ</option>
+                                        <option t-foreach="range(24)" t-as="h" t-att-value="'%02d' % h"
+                                                t-att-selected="post.get('hour_to_hour') == '%02d' % h" t-out="'%02d' % h"/>
+                                    </select>
+                                    <span class="input-group-text">:</span>
+                                    <select id="hour_to_minute" name="hour_to_minute" class="form-select" required="required" aria-label="Phút">
+                                        <option t-foreach="range(0, 60, 5)" t-as="m" t-att-value="'%02d' % m"
+                                                t-att-selected="post.get('hour_to_minute') == '%02d' % m" t-out="'%02d' % m"/>
+                                    </select>
+                                </div>
                             </div>
                             <div class="col-12 form-text mt-1">
-                                Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)
+                                Giờ theo định dạng 24 giờ (VD 17:30, 21:00). Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)
                                 tự xác định theo lịch làm việc.
                             </div>
                             <fieldset class="col-12">
