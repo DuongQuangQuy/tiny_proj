@@ -35,6 +35,23 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   (`_is_purchase_from_mrp_company`). Khi đó dòng SO sản xuất lấy hình, mã họa tiết và hình họa tiết theo sản phẩm
   (`_vals_pattern_from_product`); migrate `19.0.0.2` điền cho các đơn đã tạo trước đó.
 - `tiny_sale_purchase_stock`: dòng SO công ty sản xuất lấy route có `stock.route.is_mrp = True`.
+- `tiny_sale_purchase_stock`: cờ `res.company.sync_delivery_receipt` trên công ty thương mại (mặc định tắt). Bật thì phiếu giao
+  của SO công ty sản xuất xác nhận xong (`stock.picking._action_done`) sẽ tự xác nhận phiếu nhận của PO gốc đúng số lượng giao:
+  tạo phiếu giao bù thì có phiếu nhận bù, đóng phần thiếu thì phiếu nhận cũng đóng. Ghép dòng theo
+  `sale.order.line.purchase_line_multi_origin_id`, đơn cũ chưa có thì theo thứ tự dòng cùng sản phẩm. Không thấy phiếu nhận đang mở
+  thì ghi chatter trên phiếu giao. Phiếu trả hàng và phiếu giao bù bị hủy riêng thì không đồng bộ. Không dùng module core
+  `sale_purchase_stock_inter_company_rules` (dựa trên `client_order_ref`, tạo SO/PO theo cách khác), đừng cài song song.
+- `tiny_account_inter_company`: cờ `sync_intercompany_invoice` và `sync_intercompany_payment` trên công ty thương mại (mặc định tắt),
+  áp dụng cho cả hai chiều. Bên nào xác nhận hóa đơn cho bên kia (`account.move._post`) thì hóa đơn đối ứng tự tạo và xác nhận,
+  hai bên nối bằng `intercompany_move_id`, dòng gắn đúng dòng PO/SO. Thuế theo thuế suất của hóa đơn gốc, không theo PO/SO
+  (`account.tax._get_intercompany_taxes`). Bên kia đã có hóa đơn cùng dòng đơn hàng, cùng số lượng thì dùng lại, không tạo thêm.
+  Lệch tổng tiền thì hóa đơn đối ứng để nháp và ghi chatter. Thanh toán (`account.payment.action_post`) tạo thanh toán đối ứng
+  (`intercompany_payment_id`) ở sổ `account.journal.intercompany_journal_id`, trống thì
+  `res.company.intercompany_payment_journal_id` của công ty nhận, trống nữa thì sổ đầu tiên cùng loại; khớp hóa đơn bên này
+  (wizard, nút Thêm) thì bên kia khớp theo (`_match_intercompany_payment`). Đưa về nháp/hủy chỉ ghi chatter bên kia, không tự hủy.
+  Dữ liệu cũ: hóa đơn trước khi bật cờ chỉ được nối khi trùng dòng, số lượng, tổng tiền (`_link_existing_intercompany_invoice`);
+  không có hóa đơn đối ứng hoặc bên kia đã trả rồi thì không tạo thanh toán đối ứng; đơn bên kia đã xuất hóa đơn dư thì để nháp.
+  Dòng sao kê khớp thẳng vào hóa đơn và phần chênh lệch xóa sổ trên wizard không đồng bộ.
 - Dòng SO dùng chung sản phẩm (khác vải, số đo) không được gộp: mỗi dòng SO thương mại = một dòng PO = một dòng SO sản xuất = một MO.
   `tiny_sale_purchase_stock` tách dòng PO theo `sale_line_id` (`_get_procurements_to_merge_groupby`, `_find_candidate`, chỉ công ty `is_service`);
   `tiny_sale_mrp` thêm `sale_line_id` vào `_make_mo_get_domain`. Tăng số lượng thì cộng vào đúng dòng PO nháp/MO của dòng đó.
@@ -64,14 +81,64 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   Trạng thái Nháp/Xác nhận/Đã hủy: chỉ hủy được phiếu Nháp, do người tạo hoặc NV kho (`_user_can_cancel`); phiếu đã xác nhận không hủy.
 - `tiny_mrp`: `mrp.production.priority_id` ("Mức ưu tiên", cùng master `mrp.workorder.priority` với công đoạn, đặt dưới tiêu đề
   form cạnh ô sao `priority` chuẩn). Portal `/my/productions` có cột Mức ưu tiên và xếp lệnh theo thứ tự master (chưa gán
-  xếp cuối); trang chi tiết lệnh có badge. Mức đầu master là badge đỏ có sao (`_is_top_priority`).
-- `tiny_mrp` portal `/my/productions`: badge "Đã xong ..." (`last_done_workorder_name`) màu vàng khi công đoạn xong sau cùng là
-  công đoạn rập (`is_pattern`, `_get_last_done_badge_class`) để kho thấy lệnh cần xuất kho, công đoạn khác màu xanh.
+  xếp cuối), cùng mức thì Đang thực hiện, Đã xác nhận, Nháp, rồi lệnh mới trước; trang chi tiết lệnh có badge. Mức đầu master là badge đỏ có sao (`_is_top_priority`).
+- `tiny_mrp`: `mrp.production.last_done_workorder_name` = tên công đoạn xong sau cùng theo thứ tự công đoạn
+  (xong rập, cắt, may thì là "May"), compute lưu DB. Hiện trên list lệnh sản xuất, portal (bảng `/my/productions`
+  và trang chi tiết lệnh) dạng "Đã xong May". Trên portal, xong công đoạn rập (`is_pattern`) thì badge màu vàng
+  (`_get_last_done_badge_class`) để kho thấy lệnh cần xuất kho, công đoạn khác màu xanh.
 - `tiny_mrp` portal `/my/workorders` (`_sort_portal_workorders`): công đoạn làm được ngay (Đang thực hiện, hoặc Sẵn sàng và không có
   `_get_flow_block_reason`) lên trước, sau đó mới theo mức ưu tiên, ngày bắt đầu lệnh. `tiny_approvals_mrp` sắp lại sau khi thêm công đoạn chỉnh lại.
 - `tiny_mrp` portal lệnh sản xuất: cột "Còn khả dụng" và trang chi tiết dòng NVL dùng `stock.move._get_portal_stock_qty()`
   (tồn thực tế, khả dụng = tồn thực tế - đã giữ hàng, theo kho của lệnh). Kho thêm/sửa chi tiết (move line) mà phần tăng thêm
   vượt khả dụng thì `_check_portal_free_qty` báo lỗi, yêu cầu tạo yêu cầu phê duyệt. Chọn theo lô có sẵn đã tự giới hạn theo tồn lô.
+
+- `tiny_account_inter_company`: PO công ty thương mại mua của công ty sản xuất có tab "Thanh toán giữa 2 công ty"
+  (`purchase.order.intercompany_payment_ids`, compute từ `invoice_ids.reconciled_payment_ids` và thanh toán đối ứng của
+  các khoản cọc `account_payment_ids` trên SO sản xuất). Danh sách chỉ hiện với nhóm kế toán,
+  nhân viên mua hàng thấy các số tổng. Thanh toán chưa có bút toán vẫn tính là đã trả (`_get_intercompany_pending_amount`).
+
+## Phê duyệt mua hàng / bổ sung hàng
+
+- `tiny_approvals_mrp`: hai loại `approval.category.approval_type` (`MRP_APPROVAL_TYPES`): `mrp_stock` = phê duyệt mua hàng
+  (nút trên lệnh sản xuất), `mrp_replenishment` = phê duyệt bổ sung hàng (trang `/my/approvals`). Nút chỉ chọn sẵn loại, user đổi lại được ở ô Danh mục (`approval_type` trong form). Mỗi loại cần một danh mục
+  ở công ty sản xuất; migration 19.0.0.4 tự tạo danh mục bổ sung hàng từ danh mục mua hàng.
+  Ô Ghi chú trên form portal lưu vào `reason` của phiếu. Nút "Đưa về nháp" trên backend (`action_mrp_draft`) dùng cho phiếu chờ duyệt / bị từ chối;
+  phiếu đã duyệt phải rút duyệt trước.
+- `tiny_approvals_mrp_purchase`: khi phiếu đủ người duyệt, mua hàng tạo PO nháp riêng cho từng nhà cung cấp (không gộp PO có sẵn),
+  thiếu nhà cung cấp thì chặn duyệt; bổ sung hàng cộng tồn kho bằng stock move điều chỉnh (`approval.product.line._add_stock`),
+  không tạo PO để khỏi cộng tồn hai lần. Hàng theo lô chỉ cộng vào lô khi đang có đúng một lô, còn lại cộng vào dòng không lô.
+  Phiếu đã cộng tồn thì không rút duyệt/hủy được. Phiếu mua hàng rút duyệt thì xóa PO nháp, PO đã xử lý thì chặn.
+
+## tiny_stock_portal: nhận hàng / xuất kho trên portal
+
+- Nhân viên kho (`res.users.is_mrp_stock`, tài khoản portal cũng được) nhập số lượng và xác nhận `stock.picking` của các công ty
+  trong `company_ids`. Hai trang riêng theo `picking_type_id.code`: `/my/stock/receipts` (incoming), `/my/stock/deliveries` (outgoing);
+  mở phiếu sai đường dẫn thì 404. Phiếu nội bộ và phiếu nháp không hiện.
+- Menu website "Nhận hàng", "Xuất kho" (`views/menus.xml`) chỉ hiện với nhân viên kho, lọc theo url trong `website.menu._compute_visible`.
+  "Xuất kho" đang tạm ẩn qua `_HIDDEN_MENU_URLS`.
+- `_portal_set_quantities` ghi số lượng (hàng theo lô/serial nhập từng lô), `_portal_validate` gọi `button_validate` của core. Thiếu hàng
+  thì hỏi tạo phiếu cho phần còn lại hay đóng luôn. Xuất kho: phần tăng thêm không được vượt tồn chưa giữ; nhận hàng được nhập nhiều hơn yêu cầu.
+- Module khác chặn xác nhận bằng wizard (chất lượng, hạn dùng, SMS) thì portal báo lỗi, phải xác nhận trên backend.
+
+## tiny_hr_attendance: điểm danh trên portal
+
+- Dựa trên `hr.attendance` của core. Trang `/my/attendance` (menu "Điểm danh") có nút Vào ca/Ra ca, chỉ dùng được khi tài khoản đã gắn
+  nhân viên (`hr.employee.user_id`). Tìm nhân viên bằng `res.users._get_portal_attendance_employee`, không dùng `employee_id`
+  vì trường đó theo công ty của website.
+- Vị trí cấu hình ở Chấm công > Cấu hình > Vị trí điểm danh (`tiny.attendance.location`): tọa độ, bán kính, sai số GPS tối đa, công ty
+  (trống = dùng chung). Kiểm tra ở server cả lúc vào và ra (`hr.employee._check_attendance_position`), chưa có vị trí nào thì chặn.
+- Form gửi kèm hành động đang hiện trên nút (`check_in`/`check_out`), khác trạng thái thật thì báo lỗi thay vì tự đảo.
+- Route `/hr_attendance/systray_check_in_out` của core chạy sudo, không kiểm tra GPS, nên bị chặn với tài khoản portal (`controller/systray.py`).
+- Trình duyệt chỉ cho đọc GPS trên https hoặc localhost.
+
+## tiny_hr_holidays: xin nghỉ phép trên portal
+
+- Dựa trên `hr.leave` của core, không có model mới. Trang `/my/time-off` (menu "Nghỉ phép"): số phép còn lại, danh sách đơn, xin nghỉ, hủy đơn.
+  Chỉ dùng được khi tài khoản đã gắn nhân viên (`res.users._get_portal_time_off_employee`). Duyệt trên backend, app Nghỉ phép.
+- Chạy bằng sudo nên phải tự lọc: đơn theo nhân viên đang đăng nhập, loại nghỉ theo công ty/quốc gia và phép đã cấp
+  (`hr.employee._get_portal_leave_types`). Đủ phép, trùng ngày, ngày bắt buộc đi làm do `hr.leave` kiểm tra khi tạo.
+- Không dùng `can_cancel` của core trên portal vì với sudo luôn đúng, dùng `_can_portal_cancel` (chờ duyệt/đã duyệt, chưa qua ngày bắt đầu).
+- Form đổi ô theo `request_unit` của loại nghỉ; nghỉ theo giờ chỉ trong một ngày. Giấy tờ (ảnh, PDF) chỉ hiện khi loại nghỉ bật `support_document`.
 
 ## tiny_sale_mrp: phiếu dự toán
 
