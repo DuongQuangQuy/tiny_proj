@@ -142,6 +142,24 @@ chuyển thành khách hàng. Phần số chạy liên tục qua các năm (mã 
 Sequence `res.partner.code` dùng date range theo năm, nên trước khi lấy số `_sync_partner_sequence_with_codes` đẩy bộ đếm
 lên số lớn nhất đang có + 1 (tìm bằng SQL, kể cả KH lưu trữ). Bộ đếm đã lớn hơn thì giữ nguyên.
 
+## tiny_hr_overtime: phiếu tăng ca
+
+Nhân viên tự đăng ký tăng ca trên portal (`/my/overtime`), quản lý duyệt ở backend (Chấm công > Tăng ca).
+Giờ tăng ca tính lương = `hours_approved` trên phiếu (`tiny.overtime.request`), không tách từ giờ chấm công,
+nên hồ sơ nhân viên nên để trống Overtime Ruleset để Odoo không tự sinh OT.
+
+- Trạng thái: Nháp > Chờ duyệt > Đã duyệt > Đã chốt lương (`done`, khoá phiếu, chỉ quản trị chấm công chốt/bỏ chốt);
+  Bị từ chối (wizard nhập lý do) / Đã hủy. Phiếu từ portal gửi duyệt luôn, nhân viên chỉ hủy được khi còn Chờ duyệt.
+- Người duyệt mặc định `employee.attendance_manager_id`. Duyệt/từ chối: người duyệt của phiếu hoặc nhóm
+  "Officer: Manage all attendances" (`can_approve`). Duyệt thì `hours_approved` = giờ đăng ký nếu chưa nhập.
+- `ot_category`: Theo yêu cầu xưởng / Bù tiến độ, chỉ để phân loại báo cáo, không ảnh hưởng tỷ lệ.
+- `tiny.overtime.type` (mã `code`, `rate` %, `day_type`): phiếu tự chọn loại theo ngày (`_get_day_type`: ngày nghỉ chung
+  của công ty trong `resource.calendar.leaves` là ngày lễ, ngày lịch làm việc không làm là ngày nghỉ hằng tuần).
+  `rate` chép sang phiếu khi tạo/đổi loại, sửa danh mục về sau không đổi phiếu cũ.
+- Giờ nhập theo múi giờ nhân viên; giờ kết thúc nhỏ hơn giờ bắt đầu là qua đêm (`_get_local_period`). Không trùng giờ với
+  phiếu chưa hủy/từ chối. Trần giờ ngày/tháng và hạn đăng ký trễ trên portal cấu hình ở Cài đặt Chấm công (`res.company.overtime_*`).
+- Tính lương về sau gọi `tiny.overtime.request._get_overtime_summary(date_from, date_to)`: giờ và giờ quy đổi theo nhân viên, mã loại.
+
 ## Lưu ý khi sửa code
 
 - Dữ liệu của công ty sản xuất phải đọc bằng `sudo().with_company(...)`. `standard_price` phụ thuộc công ty

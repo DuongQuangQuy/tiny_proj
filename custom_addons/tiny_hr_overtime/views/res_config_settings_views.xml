@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.tiny_hr_overtime</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='overtime_settings']" position="after">
+                <block title="Đăng ký tăng ca" name="tiny_overtime_settings">
+                    <setting string="Trần giờ tăng ca" company_dependent="1"
+                             help="Tổng giờ tăng ca (gồm phiếu chờ duyệt) của một nhân viên. Để 0 là không giới hạn.">
+                        <div class="mt8">
+                            <span class="me-2">Mỗi ngày</span><field name="overtime_max_hours_day" widget="float_time" class="text-center" style="width: 8ch;"/>
+                            <span class="ms-3 me-2">Mỗi tháng</span><field name="overtime_max_hours_month" widget="float_time" class="text-center" style="width: 8ch;"/>
+                        </div>
+                    </setting>
+                    <setting string="Hạn đăng ký trên portal" company_dependent="1"
+                             help="Nhân viên đăng ký được tăng ca đã làm trong số ngày này, tính từ ngày tăng ca.">
+                        <div class="mt8">
+                            <field name="overtime_request_days_after" class="text-center" style="width: 6ch;"/><span class="ms-2">ngày</span>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tiny_overtime_type_user,tiny.overtime.type user,model_tiny_overtime_type,base.group_user,1,0,0,0
+access_tiny_overtime_type_manager,tiny.overtime.type manager,model_tiny_overtime_type,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_tiny_overtime_request_user,tiny.overtime.request user,model_tiny_overtime_request,base.group_user,1,0,0,0
+access_tiny_overtime_request_officer,tiny.overtime.request officer,model_tiny_overtime_request,hr_attendance.group_hr_attendance_officer,1,1,1,1
+access_tiny_overtime_refuse_wizard_officer,tiny.overtime.refuse.wizard officer,model_tiny_overtime_refuse_wizard,hr_attendance.group_hr_attendance_officer,1,1,1,0

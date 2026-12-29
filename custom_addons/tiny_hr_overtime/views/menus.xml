@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="menu_tiny_overtime_root" name="Tăng ca" parent="hr_attendance.menu_hr_attendance_root" sequence="7"
+              groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_tiny_overtime_to_approve" name="Chờ duyệt" parent="menu_tiny_overtime_root" sequence="1"
+              action="tiny_overtime_request_action_to_approve"/>
+    <menuitem id="menu_tiny_overtime_request" name="Phiếu tăng ca" parent="menu_tiny_overtime_root" sequence="2"
+              action="tiny_overtime_request_action"/>
+    <menuitem id="menu_tiny_overtime_report" name="Tăng ca" parent="hr_attendance.menu_hr_attendance_reporting" sequence="20"
+              action="tiny_overtime_request_action_report"/>
+    <menuitem id="menu_tiny_overtime_type" name="Loại tăng ca" parent="hr_attendance.menu_hr_attendance_configuration" sequence="310"
+              action="tiny_overtime_type_action"/>
+
+    <data noupdate="1">
+        <record id="website_menu_overtime" model="website.menu">
+            <field name="name">Tăng ca</field>
+            <field name="url">/my/overtime</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence" type="int">72</field>
+        </record>
+    </data>
+</odoo>

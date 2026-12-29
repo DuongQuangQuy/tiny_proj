@@ -1,0 +1,1215 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* tiny_hr_overtime
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e-20260415\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 14:08+0000\n"
+"PO-Revision-Date: 2026-12-29 14:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid ""
+"%(employee)s already has overtime %(reference)s on %(date)s that overlaps "
+"this period."
+msgstr ""
+"%(employee)s đã có phiếu tăng ca %(reference)s ngày %(date)s trùng khoảng "
+"giờ này."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "%(label)s would be %(total)s hours, over the limit of %(limit)s hours."
+msgstr "%(label)s sẽ là %(total)s giờ, vượt trần %(limit)s giờ."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "%s hours"
+msgstr "%s giờ"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+msgid "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
+msgstr "<i class=\"fa fa-plus me-1\"/>Đăng ký tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid "<span class=\"me-2\">Mỗi ngày</span>"
+msgstr "<span class=\"me-2\">Mỗi ngày</span>"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid "<span class=\"ms-2\">ngày</span>"
+msgstr "<span class=\"ms-2\">ngày</span>"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid "<span class=\"ms-3 me-2\">Mỗi tháng</span>"
+msgstr "<span class=\"ms-3 me-2\">Mỗi tháng</span>"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "<span>→</span>"
+msgstr "<span>→</span>"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_needaction
+msgid "Action Needed"
+msgstr "Cần thực hiện"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__active
+msgid "Active"
+msgstr "Đang dùng"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_ids
+msgid "Activities"
+msgstr "Hoạt động"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Trang trí hoạt động ngoại lệ"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_state
+msgid "Activity State"
+msgstr "Trạng thái hoạt động"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Biểu tượng loại hoạt động"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__hour_to
+msgid "An end before the start means the next day."
+msgstr "Giờ kết thúc trước giờ bắt đầu là sang ngày hôm sau."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__day_type
+msgid "Applies To"
+msgstr "Áp dụng cho"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Approve overtime of %s"
+msgstr "Duyệt tăng ca của %s"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__state__approved
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__hours_approved
+msgid "Approved Hours"
+msgstr "Giờ được duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__hours_weighted
+msgid "Approved hours multiplied by the rate."
+msgstr "Giờ được duyệt nhân tỷ lệ."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__approver_id
+msgid "Approver"
+msgstr "Người duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_attachment_count
+msgid "Attachment Count"
+msgstr "Số tệp đính kèm"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__source__backend
+msgid "Backend"
+msgstr "Backend"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__approver_id
+msgid "By default the attendance manager of the employee."
+msgstr "Mặc định là người quản lý chấm công của nhân viên."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Bù tiến độ"
+msgstr "Bù tiến độ"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+msgid "Bạn chưa có phiếu tăng ca nào."
+msgstr "Bạn chưa có phiếu tăng ca nào."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_state
+msgid "Bị từ chối"
+msgstr "Bị từ chối"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Bỏ chốt"
+msgstr "Bỏ chốt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__can_approve
+msgid "Can Approve"
+msgstr "Được duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__cancel_reason
+msgid "Cancellation Reason"
+msgstr "Lý do hủy"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__state__cancel
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__ot_category__catch_up
+msgid "Catch up on schedule"
+msgstr "Bù tiến độ"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.actions.act_window,help:tiny_hr_overtime.tiny_overtime_request_action
+msgid "Chưa có phiếu tăng ca"
+msgstr "Chưa có phiếu tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Chưa hủy"
+msgstr "Chưa hủy"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_list
+msgid "Chốt lương"
+msgstr "Chốt lương"
+
+#. module: tiny_hr_overtime
+#: model:ir.actions.act_window,name:tiny_hr_overtime.tiny_overtime_request_action_to_approve
+#: model:ir.ui.menu,name:tiny_hr_overtime.menu_tiny_overtime_to_approve
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_state
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_summary
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Chờ duyệt"
+msgstr "Chờ duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__code
+msgid "Code"
+msgstr "Mã"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__company_id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cấu hình"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__rate
+msgid ""
+"Copied from the overtime type, then kept: changing the type later does not "
+"change this request."
+msgstr ""
+"Chép từ loại tăng ca rồi giữ nguyên: sửa loại về sau không làm đổi phiếu "
+"này."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__create_uid
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__create_uid
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__create_uid
+msgid "Created by"
+msgstr "Được tạo bởi"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__create_date
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__create_date
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__create_date
+msgid "Created on"
+msgstr "Được tạo vào"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Công việc cần làm thêm giờ, đơn hàng nào..."
+msgstr "Công việc cần làm thêm giờ, đơn hàng nào..."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__date
+msgid "Date"
+msgstr "Ngày"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__department_id
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_company__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_users__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__display_name
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_website_menu__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__state__draft
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_list
+msgid "Duyệt"
+msgstr "Duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_hr_employee
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__employee_id
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_follower_ids
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Người theo dõi (Đối tác)"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Biểu tượng Font Awesome, VD fa-tasks"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__hour_from
+msgid "From"
+msgstr "Từ giờ"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Giờ"
+msgstr "Giờ"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid ""
+"Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"                                tự xác định theo lịch làm việc."
+msgstr ""
+"Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)\n"
+"                                tự xác định theo lịch làm việc."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Giờ tăng ca"
+msgstr "Giờ tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Giờ đăng ký"
+msgstr "Giờ đăng ký"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Giờ được duyệt"
+msgstr "Giờ được duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Gửi duyệt"
+msgstr "Gửi duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Gửi đăng ký"
+msgstr "Gửi đăng ký"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__has_message
+msgid "Has Message"
+msgstr "Có tin nhắn"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__hours_approved
+msgid ""
+"Hours paid as overtime. Filled with the requested hours on approval, can be "
+"lowered by the approver."
+msgstr ""
+"Số giờ trả lương tăng ca. Khi duyệt lấy bằng giờ đăng ký, người duyệt giảm "
+"được."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid "Hạn đăng ký trên portal"
+msgstr "Hạn đăng ký trên portal"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_refuse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Hủy"
+msgstr "Hủy"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Hủy phiếu"
+msgstr "Hủy phiếu"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_hr_employee__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_company__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_config_settings__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_users__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__id
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_website_menu__id
+msgid "ID"
+msgstr "ID"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_exception_icon
+msgid "Icon"
+msgstr "Biểu tượng"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Biểu tượng chỉ hoạt động ngoại lệ."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Nếu chọn, tin nhắn mới cần bạn chú ý."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__message_has_error
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Nếu chọn, một số tin nhắn gửi bị lỗi."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_is_follower
+msgid "Is Follower"
+msgstr "Đang theo dõi"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__write_uid
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__write_uid
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__write_date
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__write_date
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối vào"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_company__overtime_request_days_after
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_config_settings__overtime_request_days_after
+msgid "Late Overtime Request (days)"
+msgstr "Hạn đăng ký tăng ca (ngày)"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_type__company_id
+msgid "Leave empty to use it in all companies."
+msgstr "Để trống để dùng cho mọi công ty."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+msgid "Loại"
+msgstr "Loại"
+
+#. module: tiny_hr_overtime
+#: model:ir.actions.act_window,name:tiny_hr_overtime.tiny_overtime_type_action
+#: model:ir.ui.menu,name:tiny_hr_overtime.menu_tiny_overtime_type
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_type_view_list
+msgid "Loại tăng ca"
+msgstr "Loại tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Lý do / công việc"
+msgstr "Lý do / công việc"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Lý do hủy"
+msgstr "Lý do hủy"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Lý do từ chối"
+msgstr "Lý do từ chối"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_refuse_wizard_view_form
+msgid "Lý do từ chối, nhân viên sẽ thấy trên portal"
+msgstr "Lý do từ chối, nhân viên sẽ thấy trên portal"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_calendar
+msgid "Lịch tăng ca"
+msgstr "Lịch tăng ca"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_company__overtime_max_hours_day
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_config_settings__overtime_max_hours_day
+msgid "Max Overtime Hours per Day"
+msgstr "Trần giờ tăng ca mỗi ngày"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_company__overtime_max_hours_month
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_res_config_settings__overtime_max_hours_month
+msgid "Max Overtime Hours per Month"
+msgstr "Trần giờ tăng ca mỗi tháng"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_res_company__overtime_max_hours_day
+#: model:ir.model.fields,help:tiny_hr_overtime.field_res_config_settings__overtime_max_hours_day
+msgid "Maximum overtime hours of an employee in one day. 0 means no limit."
+msgstr ""
+"Số giờ tăng ca tối đa của một nhân viên trong một ngày. 0 là không giới hạn."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_res_company__overtime_max_hours_month
+#: model:ir.model.fields,help:tiny_hr_overtime.field_res_config_settings__overtime_max_hours_month
+msgid "Maximum overtime hours of an employee in one month. 0 means no limit."
+msgstr ""
+"Số giờ tăng ca tối đa của một nhân viên trong một tháng. 0 là không giới "
+"hạn."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_has_error
+msgid "Message Delivery error"
+msgstr "Lỗi gửi tin nhắn"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_ids
+msgid "Messages"
+msgstr "Tin nhắn"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Hạn hoạt động của tôi"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.actions.act_window,help:tiny_hr_overtime.tiny_overtime_type_action
+msgid ""
+"Mỗi loại có một tỷ lệ trả và mã dùng khi tính lương. Loại gắn với ngày làm việc, ngày nghỉ hoặc ngày lễ\n"
+"                được tự chọn cho phiếu theo lịch làm việc của nhân viên."
+msgstr ""
+"Mỗi loại có một tỷ lệ trả và mã dùng khi tính lương. Loại gắn với ngày làm việc, ngày nghỉ hoặc ngày lễ\n"
+"                được tự chọn cho phiếu theo lịch làm việc của nhân viên."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Mở lại phiếu đã chốt lương? Bảng lương đã tính có thể không khớp nữa."
+msgstr "Mở lại phiếu đã chốt lương? Bảng lương đã tính có thể không khớp nữa."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Hạn hoạt động tiếp theo"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_summary
+msgid "Next Activity Summary"
+msgstr "Tóm tắt hoạt động tiếp theo"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_type_id
+msgid "Next Activity Type"
+msgstr "Loại hoạt động tiếp theo"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Ngày"
+msgstr "Ngày"
+
+#. module: tiny_hr_overtime
+#: model:tiny.overtime.type,name:tiny_hr_overtime.overtime_type_holiday
+msgid "Ngày lễ, Tết"
+msgstr "Ngày lễ, Tết"
+
+#. module: tiny_hr_overtime
+#: model:tiny.overtime.type,name:tiny_hr_overtime.overtime_type_weekend
+msgid "Ngày nghỉ hằng tuần"
+msgstr "Ngày nghỉ hằng tuần"
+
+#. module: tiny_hr_overtime
+#: model:tiny.overtime.type,name:tiny_hr_overtime.overtime_type_workday
+msgid "Ngày thường"
+msgstr "Ngày thường"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Ngày tăng ca"
+msgstr "Ngày tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Người duyệt"
+msgstr "Người duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_state
+msgid "Nháp"
+msgstr "Nháp"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Nhân viên"
+msgstr "Nhân viên"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.actions.act_window,help:tiny_hr_overtime.tiny_overtime_request_action
+msgid ""
+"Nhân viên đăng ký tăng ca trên portal (Tài khoản &gt; Tăng ca), quản lý "
+"duyệt ở đây."
+msgstr ""
+"Nhân viên đăng ký tăng ca trên portal (Tài khoản &gt; Tăng ca), quản lý "
+"duyệt ở đây."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid ""
+"Nhân viên đăng ký được tăng ca đã làm trong số ngày này, tính từ ngày tăng "
+"ca."
+msgstr ""
+"Nhân viên đăng ký được tăng ca đã làm trong số ngày này, tính từ ngày tăng "
+"ca."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Số hành động"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_res_company__overtime_request_days_after
+#: model:ir.model.fields,help:tiny_hr_overtime.field_res_config_settings__overtime_request_days_after
+msgid ""
+"Number of days after the overtime date during which employees can still "
+"request it on the portal."
+msgstr "Số ngày sau ngày tăng ca mà nhân viên vẫn đăng ký được trên portal."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_has_error_counter
+msgid "Number of errors"
+msgstr "Số lỗi"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Số tin nhắn cần xử lý"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Số tin nhắn gửi lỗi"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Only attendance administrators can close overtime for payroll."
+msgstr "Chỉ quản trị chấm công được chốt lương tăng ca."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Only attendance administrators can reopen overtime closed for payroll."
+msgstr "Chỉ quản trị chấm công được bỏ chốt phiếu tăng ca đã chốt lương."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Only draft or cancelled overtime requests can be deleted."
+msgstr "Chỉ xoá được phiếu tăng ca nháp hoặc đã hủy."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Only draft overtime requests can be submitted."
+msgstr "Chỉ gửi duyệt được phiếu tăng ca nháp."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Only draft, waiting or approved overtime can be cancelled."
+msgstr "Chỉ hủy được phiếu tăng ca nháp, chờ duyệt hoặc đã duyệt."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Only refused or cancelled overtime can be reset to draft."
+msgstr "Chỉ đưa về nháp được phiếu tăng ca bị từ chối hoặc đã hủy."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid ""
+"Only the approver of the employee or an attendance officer for all employees"
+" can approve or refuse this overtime."
+msgstr ""
+"Chỉ người duyệt của nhân viên hoặc cán bộ chấm công toàn bộ nhân viên được "
+"duyệt hoặc từ chối phiếu tăng ca này."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__ot_category
+msgid "Overtime Category"
+msgstr "Phân loại tăng ca"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_tiny_overtime_request
+msgid "Overtime Request"
+msgstr "Phiếu tăng ca"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__request_ids
+msgid "Overtime Requests"
+msgstr "Phiếu tăng ca"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_tiny_overtime_type
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__overtime_type_id
+msgid "Overtime Type"
+msgstr "Loại tăng ca"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "Overtime can be requested at most %s days in advance."
+msgstr "Chỉ đăng ký tăng ca trước tối đa %s ngày."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Overtime closed for payroll cannot be modified."
+msgstr "Phiếu tăng ca đã chốt lương không sửa được."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Overtime hours must be between 00:00 and 23:59."
+msgstr "Giờ tăng ca phải trong khoảng 00:00 đến 23:59."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Overtime in %s"
+msgstr "Tăng ca tháng %s"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid ""
+"Overtime must be requested at the latest %s days after the overtime date. "
+"Please contact your manager."
+msgstr ""
+"Phải đăng ký tăng ca chậm nhất %s ngày sau ngày tăng ca. Vui lòng liên hệ "
+"quản lý."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Overtime on %s"
+msgstr "Tăng ca ngày %s"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_type__rate
+msgid "Overtime pay rate, 150 means 150%."
+msgstr "Tỷ lệ trả lương tăng ca, 150 là 150%."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__state__done
+msgid "Payroll Closed"
+msgstr "Đã chốt lương"
+
+#. module: tiny_hr_overtime
+#: model:ir.actions.act_window,name:tiny_hr_overtime.tiny_overtime_request_action
+#: model:ir.ui.menu,name:tiny_hr_overtime.menu_tiny_overtime_request
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_list
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Phiếu tăng ca"
+msgstr "Phiếu tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Phân loại"
+msgstr "Phân loại"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Phân loại tăng ca"
+msgstr "Phân loại tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Phòng ban"
+msgstr "Phòng ban"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "Please choose the overtime category."
+msgstr "Vui lòng chọn phân loại tăng ca."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "Please enter the %s."
+msgstr "Vui lòng nhập %s."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "Please enter the overtime date."
+msgstr "Vui lòng nhập ngày tăng ca."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "Please enter the reason for the cancellation."
+msgstr "Vui lòng nhập lý do hủy."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "Please enter the reason for the overtime."
+msgstr "Vui lòng nhập lý do tăng ca."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__source__portal
+msgid "Portal"
+msgstr "Portal"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_type__day_type__holiday
+msgid "Public holiday"
+msgstr "Ngày lễ"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Quay lại"
+msgstr "Quay lại"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__rate
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__rate
+msgid "Rate (%)"
+msgstr "Tỷ lệ (%)"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_refuse_wizard__reason
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__description
+msgid "Reason / Work"
+msgstr "Lý do / công việc"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__name
+msgid "Reference"
+msgstr "Số phiếu"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__refuse_reason
+msgid "Refusal Reason"
+msgstr "Lý do từ chối"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+#: model:ir.model,name:tiny_hr_overtime.model_tiny_overtime_refuse_wizard
+msgid "Refuse Overtime"
+msgstr "Từ chối tăng ca"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__state__refused
+msgid "Refused"
+msgstr "Bị từ chối"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__hours_requested
+msgid "Requested Hours"
+msgstr "Giờ đăng ký"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_type__day_type
+msgid ""
+"Requests on this kind of day get this type by default. Leave empty for types"
+" chosen by hand."
+msgstr ""
+"Phiếu vào loại ngày này tự lấy loại tăng ca này. Để trống nếu chỉ chọn tay."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__activity_user_id
+msgid "Responsible User"
+msgstr "Người phụ trách"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Lỗi gửi SMS"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_type__sequence
+msgid "Sequence"
+msgstr "Thứ tự"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__source
+msgid "Source"
+msgstr "Nguồn"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_type__code
+msgid "Stable code used to map overtime hours to payroll, e.g. OT_NORMAL."
+msgstr "Mã cố định để đưa giờ tăng ca vào bảng lương, VD OT_NORMAL."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__time_start
+msgid "Start"
+msgstr "Bắt đầu"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Trạng thái theo hoạt động\n"
+"Quá hạn: đã qua hạn\n"
+"Hôm nay: hạn là hôm nay\n"
+"Đã lên kế hoạch: hoạt động sắp tới."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__time_stop
+msgid "Stop"
+msgstr "Kết thúc"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__overtime_type_id
+msgid ""
+"Suggested from the working schedule of the employee: working day, weekly day"
+" off or public holiday."
+msgstr ""
+"Gợi ý theo lịch làm việc của nhân viên: ngày làm việc, ngày nghỉ hằng tuần "
+"hoặc ngày lễ."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+msgid "Số giờ"
+msgstr "Số giờ"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.constraint,message:tiny_hr_overtime.constraint_tiny_overtime_request_hours_approved_positive
+msgid "The approved hours cannot be negative."
+msgstr "Giờ được duyệt không được âm."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "The approved hours cannot exceed the requested hours."
+msgstr "Giờ được duyệt không được lớn hơn giờ đăng ký."
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "The end time must be different from the start time."
+msgstr "Giờ kết thúc phải khác giờ bắt đầu."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.constraint,message:tiny_hr_overtime.constraint_tiny_overtime_type_rate_positive
+msgid "The overtime rate must be positive."
+msgstr "Tỷ lệ tăng ca phải lớn hơn 0."
+
+#. module: tiny_hr_overtime
+#: model:ir.model.constraint,message:tiny_hr_overtime.constraint_tiny_overtime_type_code_company_uniq
+msgid "The overtime type code must be unique per company."
+msgstr "Mã loại tăng ca không được trùng trong một công ty."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Theo yêu cầu xưởng"
+msgstr "Theo yêu cầu xưởng"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/models/tiny_overtime_request.py:0
+msgid "This overtime can no longer be cancelled. Please contact your manager."
+msgstr "Phiếu tăng ca này không hủy được nữa. Vui lòng liên hệ quản lý."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Tháng"
+msgstr "Tháng"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__hour_to
+msgid "To"
+msgstr "Đến giờ"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__state__to_approve
+msgid "To Approve"
+msgstr "Chờ duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Trạng thái"
+msgstr "Trạng thái"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid "Trần giờ tăng ca"
+msgstr "Trần giờ tăng ca"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Loại hoạt động ngoại lệ trên bản ghi."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+msgid ""
+"Tài khoản của bạn chưa được gắn với nhân viên nào. Vui lòng liên hệ quản lý."
+msgstr ""
+"Tài khoản của bạn chưa được gắn với nhân viên nào. Vui lòng liên hệ quản lý."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Tính lương"
+msgstr "Tính lương"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Tôi duyệt"
+msgstr "Tôi duyệt"
+
+#. module: tiny_hr_overtime
+#: model:ir.ui.menu,name:tiny_hr_overtime.menu_tiny_overtime_report
+#: model:ir.ui.menu,name:tiny_hr_overtime.menu_tiny_overtime_root
+#: model:website.menu,name:tiny_hr_overtime.website_menu_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_breadcrumbs_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_home_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_graph
+msgid "Tăng ca"
+msgstr "Tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.actions.act_window,help:tiny_hr_overtime.tiny_overtime_type_action
+msgid "Tạo loại tăng ca"
+msgstr "Tạo loại tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_list
+msgid "Tổng"
+msgstr "Tổng"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid ""
+"Tổng giờ tăng ca (gồm phiếu chờ duyệt) của một nhân viên. Để 0 là không giới"
+" hạn."
+msgstr ""
+"Tổng giờ tăng ca (gồm phiếu chờ duyệt) của một nhân viên. Để 0 là không giới"
+" hạn."
+
+#. module: tiny_hr_overtime
+#: model:ir.actions.act_window,name:tiny_hr_overtime.tiny_overtime_request_action_report
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_pivot
+msgid "Tổng hợp tăng ca"
+msgstr "Tổng hợp tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_refuse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_list
+msgid "Từ chối"
+msgstr "Từ chối"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_refuse_wizard_view_form
+msgid "Từ chối tăng ca"
+msgstr "Từ chối tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Từ giờ"
+msgstr "Từ giờ"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_res_users
+msgid "User"
+msgstr "Người dùng"
+
+#. module: tiny_hr_overtime
+#: model:ir.model,name:tiny_hr_overtime.model_website_menu
+msgid "Website Menu"
+msgstr "Menu website"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__website_message_ids
+msgid "Website Messages"
+msgstr "Tin nhắn website"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,help:tiny_hr_overtime.field_tiny_overtime_request__website_message_ids
+msgid "Website communication history"
+msgstr "Lịch sử trao đổi trên website"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_type__day_type__weekend
+msgid "Weekly day off"
+msgstr "Ngày nghỉ hằng tuần"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields,field_description:tiny_hr_overtime.field_tiny_overtime_request__hours_weighted
+msgid "Weighted Hours"
+msgstr "Giờ quy đổi"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_type__day_type__workday
+msgid "Working day"
+msgstr "Ngày làm việc"
+
+#. module: tiny_hr_overtime
+#: model:ir.model.fields.selection,name:tiny_hr_overtime.selection__tiny_overtime_request__ot_category__workshop_request
+msgid "Workshop request"
+msgstr "Theo yêu cầu xưởng"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Xác nhận hủy"
+msgstr "Xác nhận hủy"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "end time"
+msgstr "giờ kết thúc"
+
+#. module: tiny_hr_overtime
+#. odoo-python
+#: code:addons/tiny_hr_overtime/controller/main.py:0
+msgid "start time"
+msgstr "giờ bắt đầu"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_state
+msgid "Đã chốt lương"
+msgstr "Đã chốt lương"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_state
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_search
+msgid "Đã duyệt"
+msgstr "Đã duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_summary
+msgid "Đã duyệt tháng"
+msgstr "Đã duyệt tháng"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Đã gửi đăng ký tăng ca. Bạn sẽ thấy kết quả duyệt ở đây."
+msgstr "Đã gửi đăng ký tăng ca. Bạn sẽ thấy kết quả duyệt ở đây."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_state
+msgid "Đã hủy"
+msgstr "Đã hủy"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_detail
+msgid "Đã hủy phiếu tăng ca."
+msgstr "Đã hủy phiếu tăng ca."
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_breadcrumbs_overtime
+msgid "Đăng ký"
+msgstr "Đăng ký"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.res_config_settings_view_form
+msgid "Đăng ký tăng ca"
+msgstr "Đăng ký tăng ca"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_my_home_overtime
+msgid "Đăng ký tăng ca và xem trạng thái duyệt"
+msgstr "Đăng ký tăng ca và xem trạng thái duyệt"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.tiny_overtime_request_view_form
+msgid "Đưa về nháp"
+msgstr "Đưa về nháp"
+
+#. module: tiny_hr_overtime
+#: model_terms:ir.ui.view,arch_db:tiny_hr_overtime.portal_overtime_form
+msgid "Đến giờ"
+msgstr "Đến giờ"

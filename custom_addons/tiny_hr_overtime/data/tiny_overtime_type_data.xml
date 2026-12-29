@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Tỷ lệ mặc định theo Bộ luật Lao động 2019, điều 98. Công ty sửa lại trong Cấu hình > Loại tăng ca -->
+    <data noupdate="1">
+        <record id="overtime_type_workday" model="tiny.overtime.type">
+            <field name="name">Ngày thường</field>
+            <field name="code">OT_NORMAL</field>
+            <field name="sequence">10</field>
+            <field name="day_type">workday</field>
+            <field name="rate">150</field>
+        </record>
+        <record id="overtime_type_weekend" model="tiny.overtime.type">
+            <field name="name">Ngày nghỉ hằng tuần</field>
+            <field name="code">OT_WEEKEND</field>
+            <field name="sequence">20</field>
+            <field name="day_type">weekend</field>
+            <field name="rate">200</field>
+        </record>
+        <record id="overtime_type_holiday" model="tiny.overtime.type">
+            <field name="name">Ngày lễ, Tết</field>
+            <field name="code">OT_HOLIDAY</field>
+            <field name="sequence">30</field>
+            <field name="day_type">holiday</field>
+            <field name="rate">300</field>
+        </record>
+    </data>
+</odoo>

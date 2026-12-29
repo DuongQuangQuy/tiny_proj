@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="portal_my_home_overtime" inherit_id="portal.portal_my_home" customize_show="True" name="Tăng ca">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-if="request.env.user._get_portal_overtime_employee()" t-call="portal.portal_docs_entry">
+                <t t-set="title">Tăng ca</t>
+                <t t-set="text">Đăng ký tăng ca và xem trạng thái duyệt</t>
+                <t t-set="url" t-value="'/my/overtime'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_breadcrumbs_overtime" inherit_id="portal.portal_breadcrumbs" name="Breadcrumb tăng ca">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'overtime'" class="breadcrumb-item active">Tăng ca</li>
+            <t t-if="page_name in ('overtime_form', 'overtime_detail')">
+                <li class="breadcrumb-item"><a href="/my/overtime">Tăng ca</a></li>
+                <li t-if="page_name == 'overtime_form'" class="breadcrumb-item active">Đăng ký</li>
+                <li t-else="" class="breadcrumb-item active" t-out="overtime.name"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_overtime_state" name="Overtime State">
+        <span t-if="overtime.state == 'to_approve'" class="badge text-bg-warning">Chờ duyệt</span>
+        <span t-elif="overtime.state == 'approved'" class="badge text-bg-success">Đã duyệt</span>
+        <span t-elif="overtime.state == 'done'" class="badge text-bg-info">Đã chốt lương</span>
+        <span t-elif="overtime.state == 'refused'" class="badge text-bg-danger">Bị từ chối</span>
+        <span t-elif="overtime.state == 'draft'" class="badge text-bg-secondary">Nháp</span>
+        <span t-else="" class="badge text-bg-secondary">Đã hủy</span>
+    </template>
+
+    <template id="portal_overtime_summary" name="Overtime Summary">
+        <div t-if="summary" class="row g-2 mb-3">
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body p-3">
+                        <div class="small text-muted">Đã duyệt tháng <t t-out="summary['month']"/></div>
+                        <div class="fs-5 fw-bold text-success" t-out="fmt_hours(summary['approved'])"/>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body p-3">
+                        <div class="small text-muted">Chờ duyệt</div>
+                        <div class="fs-5 fw-bold text-warning-emphasis" t-out="fmt_hours(summary['to_approve'])"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="portal_my_overtime" name="My Overtime">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_my_overtime mt-3">
+                <div t-if="not employee" class="alert alert-warning" role="alert">
+                    Tài khoản của bạn chưa được gắn với nhân viên nào. Vui lòng liên hệ quản lý.
+                </div>
+                <t t-else="">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Tăng ca</h4>
+                        <a href="/my/overtime/new" class="btn btn-primary"><i class="fa fa-plus me-1"/>Đăng ký tăng ca</a>
+                    </div>
+                    <t t-call="tiny_hr_overtime.portal_overtime_summary"/>
+
+                    <div t-if="not overtimes" class="alert alert-info" role="alert">Bạn chưa có phiếu tăng ca nào.</div>
+                    <div t-else="" class="card">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Ngày</th>
+                                        <th>Giờ</th>
+                                        <th>Loại</th>
+                                        <th>Phân loại</th>
+                                        <th class="text-end">Số giờ</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="overtimes" t-as="overtime">
+                                        <td class="text-nowrap"><a t-attf-href="/my/overtime/#{overtime.id}" t-out="fmt_date(overtime.date)"/></td>
+                                        <td class="text-nowrap" t-out="fmt_period(overtime)"/>
+                                        <td t-out="overtime.overtime_type_id.display_name or '—'"/>
+                                        <td><span t-field="overtime.ot_category"/></td>
+                                        <td class="text-end text-nowrap"
+                                            t-out="fmt_hours(overtime.hours_approved if overtime.state in ('approved', 'done') else overtime.hours_requested)"/>
+                                        <td><t t-call="tiny_hr_overtime.portal_overtime_state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="pager['page_count'] > 1" class="d-flex justify-content-center my-3">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_overtime_form" name="Overtime Request">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_overtime_form mt-3">
+                <h4 class="mb-3">Đăng ký tăng ca</h4>
+                <div t-if="error" class="alert alert-danger" role="alert" style="white-space: pre-line" t-out="error"/>
+                <t t-call="tiny_hr_overtime.portal_overtime_summary"/>
+                <div class="card">
+                    <form action="/my/overtime/new" method="POST" class="o_overtime_form card-body">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="date">Ngày tăng ca</label>
+                                <input type="date" id="date" name="date" class="form-control" required="required"
+                                       t-att-value="post.get('date')"/>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label" for="hour_from">Từ giờ</label>
+                                <input type="time" id="hour_from" name="hour_from" class="form-control" required="required"
+                                       t-att-value="post.get('hour_from')"/>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label" for="hour_to">Đến giờ</label>
+                                <input type="time" id="hour_to" name="hour_to" class="form-control" required="required"
+                                       t-att-value="post.get('hour_to')"/>
+                            </div>
+                            <div class="col-12 form-text mt-1">
+                                Giờ kết thúc nhỏ hơn giờ bắt đầu là tăng ca qua đêm. Loại tăng ca (ngày thường, ngày nghỉ, ngày lễ)
+                                tự xác định theo lịch làm việc.
+                            </div>
+                            <fieldset class="col-12">
+                                <legend class="form-label fs-6 mb-2">Phân loại tăng ca</legend>
+                                <div t-foreach="categories" t-as="category" class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="ot_category" required="required"
+                                           t-att-id="'ot_category_%s' % category[0]" t-att-value="category[0]"
+                                           t-att-checked="post.get('ot_category') == category[0]"/>
+                                    <label class="form-check-label" t-att-for="'ot_category_%s' % category[0]" t-out="category[1]"/>
+                                </div>
+                            </fieldset>
+                            <div class="col-12">
+                                <label class="form-label" for="description">Lý do / công việc</label>
+                                <textarea id="description" name="description" class="form-control" rows="3" required="required"
+                                          placeholder="Công việc cần làm thêm giờ, đơn hàng nào..." t-out="post.get('description', '')"/>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">Gửi đăng ký</button>
+                            <a href="/my/overtime" class="btn btn-light ms-2">Quay lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_overtime_detail" name="Overtime Detail">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_overtime_detail mt-3">
+                <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
+                <div t-if="done == 'request' and overtime.state == 'to_approve'" class="alert alert-success" role="status">
+                    Đã gửi đăng ký tăng ca. Bạn sẽ thấy kết quả duyệt ở đây.
+                </div>
+                <div t-if="done == 'cancel' and overtime.state == 'cancel'" class="alert alert-success" role="status">Đã hủy phiếu tăng ca.</div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h4 class="mb-0" t-out="overtime.name"/>
+                            <t t-call="tiny_hr_overtime.portal_overtime_state"/>
+                        </div>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">Ngày</dt>
+                            <dd class="col-sm-9" t-out="fmt_date(overtime.date)"/>
+                            <dt class="col-sm-3">Giờ</dt>
+                            <dd class="col-sm-9" t-out="fmt_period(overtime)"/>
+                            <dt class="col-sm-3">Giờ đăng ký</dt>
+                            <dd class="col-sm-9" t-out="fmt_hours(overtime.hours_requested)"/>
+                            <t t-if="overtime.state in ('approved', 'done')">
+                                <dt class="col-sm-3">Giờ được duyệt</dt>
+                                <dd class="col-sm-9" t-out="fmt_hours(overtime.hours_approved)"/>
+                            </t>
+                            <dt class="col-sm-3">Loại tăng ca</dt>
+                            <dd class="col-sm-9" t-out="overtime.overtime_type_id.display_name or '—'"/>
+                            <dt class="col-sm-3">Phân loại</dt>
+                            <dd class="col-sm-9"><span t-field="overtime.ot_category"/></dd>
+                            <dt class="col-sm-3">Lý do / công việc</dt>
+                            <dd class="col-sm-9" style="white-space: pre-line" t-out="overtime.description"/>
+                            <t t-if="overtime.approver_id">
+                                <dt class="col-sm-3">Người duyệt</dt>
+                                <dd class="col-sm-9" t-out="overtime.approver_id.name"/>
+                            </t>
+                            <t t-if="overtime.refuse_reason">
+                                <dt class="col-sm-3">Lý do từ chối</dt>
+                                <dd class="col-sm-9" t-out="overtime.refuse_reason"/>
+                            </t>
+                            <t t-if="overtime.cancel_reason">
+                                <dt class="col-sm-3">Lý do hủy</dt>
+                                <dd class="col-sm-9" t-out="overtime.cancel_reason"/>
+                            </t>
+                        </dl>
+                    </div>
+                </div>
+
+                <details t-if="overtime._can_portal_cancel()" class="mt-3" t-att-open="'open' if error else None">
+                    <summary class="btn btn-outline-danger">Hủy phiếu</summary>
+                    <form t-attf-action="/my/overtime/#{overtime.id}/cancel" method="POST" class="o_overtime_cancel_form card card-body mt-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label class="form-label" for="reason">Lý do hủy</label>
+                        <textarea id="reason" name="reason" class="form-control mb-3" rows="2" required="required"/>
+                        <div><button type="submit" class="btn btn-danger">Xác nhận hủy</button></div>
+                    </form>
+                </details>
+            </div>
+        </t>
+    </template>
+</odoo>

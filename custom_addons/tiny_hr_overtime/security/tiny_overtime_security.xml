@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="tiny_overtime_type_rule_company" model="ir.rule">
+            <field name="name">Overtime type: multi-company</field>
+            <field name="model_id" ref="model_tiny_overtime_type"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="tiny_overtime_request_rule_company" model="ir.rule">
+            <field name="name">Overtime request: multi-company</field>
+            <field name="model_id" ref="model_tiny_overtime_request"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Nhân viên: chỉ xem phiếu của mình -->
+        <record id="tiny_overtime_request_rule_own" model="ir.rule">
+            <field name="name">Overtime request: own requests</field>
+            <field name="model_id" ref="model_tiny_overtime_request"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- Quản lý chấm công: phiếu của nhân viên mình quản lý, cộng phiếu của mình -->
+        <record id="tiny_overtime_request_rule_officer" model="ir.rule">
+            <field name="name">Overtime request: managed employees</field>
+            <field name="model_id" ref="model_tiny_overtime_request"/>
+            <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.attendance_manager_id', '=', user.id), ('approver_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_officer'))]"/>
+        </record>
+
+        <record id="tiny_overtime_request_rule_all" model="ir.rule">
+            <field name="name">Overtime request: all employees</field>
+            <field name="model_id" ref="model_tiny_overtime_request"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_user'))]"/>
+        </record>
+    </data>
+</odoo>
