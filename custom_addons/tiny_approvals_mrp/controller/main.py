@@ -1,6 +1,7 @@
 from odoo import http, fields, _
 from odoo.http import request
 from odoo.exceptions import UserError
+from odoo.tools import plaintext2html
 from odoo.addons.tiny_mrp.controller.main import (
     MrpPortal, _PRODUCTION_STATE_LABEL, _PRODUCTION_STATE_COLOR, _make_fmt_dt
 )
@@ -95,6 +96,7 @@ class MrpApprovalsPortal(MrpPortal):
         if not category:
             raise UserError(_('The approval type "MRP Purchase Approval" is not configured for the manufacturing company. Please contact your administrator.'))
         product_line_vals = self._parse_approval_lines()
+        note = (request.httprequest.form.get('note') or '').strip()
         source_name = production.name if production else user.name
         if approval_type == 'mrp_stock':
             name = _('Purchase Approval - %s') % source_name
@@ -109,6 +111,7 @@ class MrpApprovalsPortal(MrpPortal):
                 'category_id': category.id,
                 'mrp_production_id': production.id if production else False,
                 'request_owner_id': user.id,
+                'reason': plaintext2html(note) if note else False,
                 'product_line_ids': product_line_vals,
             })
             approval.action_confirm()

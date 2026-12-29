@@ -466,8 +466,10 @@ msgid "From Work Order"
 msgstr "Từ công đoạn"
 
 #. module: tiny_approvals_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.portal_approval_detail
 #: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.portal_review_detail
 #: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.portal_workorder_detail_review
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.stock_approval_modal
 msgid "Ghi chú"
 msgstr "Ghi chú"
 
@@ -1920,3 +1922,8 @@ msgstr "Phê duyệt mua hàng"
 #: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.stock_approval_modal
 msgid "Yêu cầu phê duyệt"
 msgstr "Yêu cầu phê duyệt"
+
+#. module: tiny_approvals_mrp
+#: model_terms:ir.ui.view,arch_db:tiny_approvals_mrp.approval_request_view_form_mrp
+msgid "Đưa về nháp"
+msgstr "Đưa về nháp"

@@ -154,6 +154,13 @@
                                     <dd class="col-sm-7">
                                         <t t-esc="fmt_dt(approval.date_confirmed)"/>
                                     </dd>
+
+                                    <t t-if="approval.reason">
+                                        <dt class="col-sm-5 text-muted">Ghi chú</dt>
+                                        <dd class="col-sm-7">
+                                            <div t-field="approval.reason"/>
+                                        </dd>
+                                    </t>
                                 </dl>
                             </div>
                         </div>

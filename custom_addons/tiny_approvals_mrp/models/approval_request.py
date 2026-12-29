@@ -33,6 +33,22 @@ class ApprovalRequest(models.Model):
                 _logger.exception('Could not notify approvers of approval request %s', self.id)
         return res
 
+    def action_draft(self):
+        res = super().action_draft()
+        # Bỏ hoạt động nhắc duyệt của lần nộp cũ, nếu không nộp lại sẽ có hai lời nhắc
+        self.filtered(lambda r: r.approval_type in MRP_APPROVAL_TYPES).sudo()._cancel_activities()
+        return res
+
+    def action_mrp_draft(self):
+        """Nút "Đưa về nháp" trên backend: người yêu cầu, người duyệt hoặc quản lý phê duyệt đưa phiếu
+        đang chờ duyệt / bị từ chối về nháp để sửa. Phiếu đã duyệt phải rút duyệt trước."""
+        self.ensure_one()
+        self.check_access('write')
+        if self.approval_type not in MRP_APPROVAL_TYPES or self.request_status not in ('pending', 'refused'):
+            raise UserError(_('Cannot reset to draft from the current state.'))
+        # sudo: người duyệt chỉ có quyền ghi dòng duyệt của chính mình, phiếu có thể có nhiều người duyệt
+        self.sudo().action_draft()
+
     def _notify_mrp_stock_approvers(self, approvers):
         self.ensure_one()
         partners = approvers.user_id.partner_id

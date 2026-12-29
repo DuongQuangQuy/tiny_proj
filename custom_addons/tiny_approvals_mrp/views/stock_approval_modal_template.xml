@@ -105,6 +105,13 @@
                                             id="o_add_approval_line">
                                         <i class="fa fa-plus me-1"/> Thêm dòng
                                     </button>
+
+                                    <!-- Ghi chú chung của người yêu cầu, lưu vào trường Mô tả (reason) của phiếu -->
+                                    <div class="mt-3">
+                                        <label class="form-label fw-semibold small" for="o_approval_note">Ghi chú</label>
+                                        <textarea id="o_approval_note" name="note" rows="3"
+                                                  class="form-control form-control-sm"/>
+                                    </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary"

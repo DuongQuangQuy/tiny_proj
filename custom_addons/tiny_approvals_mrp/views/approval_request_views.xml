@@ -7,6 +7,11 @@
         <field name="model">approval.request</field>
         <field name="inherit_id" ref="approvals.approval_request_view_form"/>
         <field name="arch" type="xml">
+            <!-- Phiếu mua hàng / bổ sung hàng: đưa về nháp để sửa rồi nộp lại (core chỉ cho khi phiếu đã hủy) -->
+            <button name="action_refuse" position="after">
+                <button name="action_mrp_draft" type="object" string="Đưa về nháp"
+                        invisible="approval_type not in ('mrp_stock', 'mrp_replenishment') or request_status not in ('pending', 'refused')"/>
+            </button>
             <div name="button_box" position="inside">
                 <button name="action_view_mrp_production" type="object" class="oe_stat_button" icon="fa-wrench"
                         invisible="not mrp_production_id" groups="mrp.group_mrp_user">
