@@ -198,3 +198,38 @@ class TestSyncDeliveryReceipt(TransactionCase):
         self.assertEqual(returned.state, 'done')
         self.assertEqual(purchase.order_line.qty_received, 3)
         self.assertEqual(self._open(purchase.picking_ids).move_ids.product_uom_qty, 2)
+
+    def test_origin_partner(self):
+        """SO công ty sản xuất hiện khách của đơn gốc, kể cả với người chỉ thuộc công ty sản xuất."""
+        self.customer.company_id = self.service_company
+        order, _purchase, mrp_order = self._confirm_order((self.product, 1))
+        self.assertEqual(mrp_order.partner_id, self.service_company.partner_id)
+        self.assertEqual(mrp_order.origin_partner_id, self.customer)
+        self.assertFalse(order.origin_partner_id)
+
+        sale_user = new_test_user(
+            self.env, login='mrp_sale_user', groups='sales_team.group_sale_salesman_all_leads',
+            company_id=self.mrp_company.id, company_ids=[Command.set(self.mrp_company.ids)])
+        self.env.flush_all()
+        self.env.invalidate_all()
+        orders = self.env['sale.order'].with_user(sale_user).with_context(allowed_company_ids=self.mrp_company.ids)
+        result = orders.web_search_read(
+            [('origin_partner_id', 'ilike', 'Khach le')], {'origin_partner_id': {'fields': {'display_name': {}}}})
+        self.assertEqual([r['id'] for r in result['records']], mrp_order.ids)
+        self.assertIn('Khach le', result['records'][0]['origin_partner_id']['display_name'])
+        form = orders.browse(mrp_order.id).web_read({'origin_partner_id': {'fields': {'display_name': {}}}})
+        self.assertIn('Khach le', form[0]['origin_partner_id']['display_name'])
+        groups = orders.web_read_group([('id', '=', mrp_order.id)], ['origin_partner_id'])
+        self.assertEqual(groups['groups'][0]['origin_partner_id'][0], self.customer.id)
+
+    def test_origin_partner_manual_purchase(self):
+        """PO tạo tay không có đơn gốc thì không có khách."""
+        purchase = self.env['purchase.order'].with_company(self.service_company).create({
+            'partner_id': self.mrp_company.partner_id.id,
+            'company_id': self.service_company.id,
+            'order_line': [Command.create({'product_id': self.product.id, 'product_qty': 1, 'price_unit': 10})],
+        })
+        purchase.button_confirm()
+        mrp_order = self.env['sale.order'].search([('purchase_multi_origin', '=', purchase.name)])
+        self.assertEqual(len(mrp_order), 1)
+        self.assertFalse(mrp_order.origin_partner_id)

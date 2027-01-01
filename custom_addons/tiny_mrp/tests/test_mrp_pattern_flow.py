@@ -105,3 +105,33 @@ class TestMrpPatternFlow(TransactionCase):
         self.assertEqual(production.state_pattern, 'draft', 'Lệnh không có rập thì bỏ qua bước xác nhận NVL rập')
         sewing_wo.button_start(bypass=True)
         self.assertEqual(sewing_wo.state, 'progress')
+
+    def test_03_manual_operators_kept_when_saving_planned_order(self):
+        """Lệnh đã chạy, công đoạn sau chưa có lịch: lưu lệnh thì core tự lên lịch, không được trả lại nhân viên mặc định."""
+        users = self.env['res.users'].create([
+            {'name': f'Operator {i}', 'login': f'operator_keep_{i}'} for i in range(3)])
+        self.workcenter_sewing.user_mrp_ids = users
+        other_workcenter = self.env['mrp.workcenter'].create({
+            'name': 'Vẽ test', 'code': 'TEST_VE', 'user_mrp_ids': [(6, 0, users[2].ids)]})
+        production = self._create_production([('Cắt rập', self.workcenter_pattern), ('May', self.workcenter_sewing)])
+        production.action_confirm()
+        pattern_wo = self._workorder(production, 'Cắt rập')
+        sewing_wo = self._workorder(production, 'May')
+        self.assertEqual(sewing_wo.user_mrp_ids, users, 'Mặc định lấy theo khu vực')
+        pattern_wo.button_start(bypass=True)
+        pattern_wo.button_finish()
+        self.assertTrue(production.is_planned)
+        self.assertFalse(sewing_wo.leave_id)
+
+        production.write({'workorder_ids': [(1, sewing_wo.id, {
+            'user_mrp_ids': [(3, users[0].id), (3, users[1].id)], 'is_pattern': True})]})
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertTrue(sewing_wo.leave_id, 'Core đã tự lên lịch công đoạn khi lưu')
+        self.assertEqual(sewing_wo.user_mrp_ids, users[2])
+        self.assertTrue(sewing_wo.is_pattern)
+
+        # Đổi sang khu vực khác thật thì vẫn lấy nhân viên của khu vực mới
+        sewing_wo.user_mrp_ids = users[0]
+        sewing_wo.workcenter_id = other_workcenter
+        self.assertEqual(sewing_wo.user_mrp_ids, users[2])

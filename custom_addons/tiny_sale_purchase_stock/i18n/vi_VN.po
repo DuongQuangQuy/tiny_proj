@@ -89,3 +89,9 @@ msgstr "Tự xác nhận theo phiếu giao %(delivery)s của %(company)s."
 #: code:addons/tiny_sale_purchase_stock/models/stock_picking.py:0
 msgid "No open receipt found on %(purchase)s (%(company)s) for: %(products)s. Please check the receipt manually."
 msgstr "Không tìm thấy phiếu nhận đang mở trên %(purchase)s (%(company)s) cho: %(products)s. Vui lòng kiểm tra phiếu nhận bằng tay."
+
+#. module: tiny_sale_purchase_stock
+#: model:ir.model.fields,field_description:tiny_sale_purchase_stock.field_sale_order__origin_partner_id
+#: model_terms:ir.ui.view,arch_db:tiny_sale_purchase_stock.view_sales_order_filter_inherit_tiny_sale_purchase_stock
+msgid "Trading Company Customer"
+msgstr "Khách công ty thương mại"

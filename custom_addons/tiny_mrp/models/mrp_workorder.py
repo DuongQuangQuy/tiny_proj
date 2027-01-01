@@ -32,6 +32,19 @@ class MrpWorkorder(models.Model):
             # Work order thêm tay không có công đoạn BOM thì lấy theo khu vực sản xuất
             record.is_pattern = (record.operation_id or record.workcenter_id).is_pattern
 
+    def write(self, vals):
+        # Core ghi lại workcenter_id dù khu vực không đổi khi tự lên lịch công đoạn (_plan_workorder, chạy mỗi lần lưu
+        # lệnh đã lên kế hoạch). ORM coi đó là đổi khu vực và tính lại nhân viên thực hiện, cờ rập theo khu vực,
+        # làm mất giá trị sửa tay. Bỏ workcenter_id với các công đoạn không đổi khu vực.
+        if 'workcenter_id' in vals:
+            unchanged = self.filtered(lambda wo: wo.workcenter_id.id == vals['workcenter_id'])
+            if unchanged:
+                other_vals = {name: value for name, value in vals.items() if name != 'workcenter_id'}
+                super(MrpWorkorder, unchanged).write(other_vals)
+                changed = self - unchanged
+                return super(MrpWorkorder, changed).write(vals) if changed else True
+        return super().write(vals)
+
     def _get_image_target_workorders(self):
         """Các công đoạn khác cùng lệnh sản xuất có thể nhận ảnh từ công đoạn này."""
         self.ensure_one()

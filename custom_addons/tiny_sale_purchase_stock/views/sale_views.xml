@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Khách của đơn gốc ở công ty thương mại, trống với đơn không thuộc luồng liên công ty -->
+    <record id="sale_order_tree_inherit_tiny_sale_purchase_stock" model="ir.ui.view">
+        <field name="name">sale.order.list.inherit.tiny.sale.purchase.stock</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="origin_partner_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_form_inherit_tiny_sale_purchase_stock" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.tiny.sale.purchase.stock</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='partner_details']/field[@name='partner_id']" position="after">
+                <field name="origin_partner_id" invisible="not origin_partner_id" options="{'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_inherit_tiny_sale_purchase_stock" model="ir.ui.view">
+        <field name="name">sale.order.search.inherit.tiny.sale.purchase.stock</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="origin_partner_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='customer']" position="after">
+                <filter name="origin_customer" string="Trading Company Customer" context="{'group_by': 'origin_partner_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

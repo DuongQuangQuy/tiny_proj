@@ -41,6 +41,8 @@ SO (thương mại) -> PO (route MTO + Mua, tự xác nhận) -> SO (sản xuấ
   `sale.order.line.purchase_line_multi_origin_id`, đơn cũ chưa có thì theo thứ tự dòng cùng sản phẩm. Không thấy phiếu nhận đang mở
   thì ghi chatter trên phiếu giao. Phiếu trả hàng và phiếu giao bù bị hủy riêng thì không đồng bộ. Không dùng module core
   `sale_purchase_stock_inter_company_rules` (dựa trên `client_order_ref`, tạo SO/PO theo cách khác), đừng cài song song.
+- `tiny_sale_purchase_stock`: `sale.order.origin_partner_id` ("Khách công ty thương mại") trên SO công ty sản xuất = khách của SO gốc
+  (SO sản xuất -> PO -> SO gốc), compute lưu DB, PO tạo tay thì trống.
 - `tiny_account_inter_company`: cờ `sync_intercompany_invoice` và `sync_intercompany_payment` trên công ty thương mại (mặc định tắt),
   áp dụng cho cả hai chiều. Bên nào xác nhận hóa đơn cho bên kia (`account.move._post`) thì hóa đơn đối ứng tự tạo và xác nhận,
   hai bên nối bằng `intercompany_move_id`, dòng gắn đúng dòng PO/SO. Thuế theo thuế suất của hóa đơn gốc, không theo PO/SO

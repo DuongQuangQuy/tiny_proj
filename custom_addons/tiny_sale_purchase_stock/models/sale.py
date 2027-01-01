@@ -1,4 +1,28 @@
-from odoo import fields, models
+from odoo import api, fields, models
+
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    # Khách của đơn gốc ở công ty thương mại. Người dùng chỉ thuộc công ty sản xuất vẫn phải tìm được theo khách này.
+    origin_partner_id = fields.Many2one(
+        'res.partner', string='Trading Company Customer', compute='_compute_origin_partner_id', store=True,
+        compute_sudo=True, index='btree_not_null', bypass_search_access=True)
+
+    @api.depends('purchase_multi_origin')
+    def _compute_origin_partner_id(self):
+        """SO công ty sản xuất -> PO công ty thương mại (purchase_multi_origin) -> SO gốc -> khách.
+        PO tạo tay không có SO gốc thì để trống."""
+        purchases = self.env['purchase.order'].search([
+            ('name', 'in', [name for name in self.mapped('purchase_multi_origin') if name]),
+            ('company_id.is_service', '=', True),
+        ])
+        partners = {}
+        for purchase in purchases:
+            sale_orders = purchase._get_sale_orders().filtered(lambda so: so.company_id == purchase.company_id)
+            partners.setdefault(purchase.name, sale_orders[:1].partner_id)
+        for order in self:
+            order.origin_partner_id = partners.get(order.purchase_multi_origin, False)
 
 
 class SaleOrderLine(models.Model):
